@@ -11,6 +11,8 @@ static struct tiny mktiny(int c) { struct tiny t; t.c = c; return t; }
 static struct big mkbig(int k) { struct big b; int i; for (i = 0; i < 20; i++) b.a[i] = i * k; b.tail[0] = k; b.tail[1] = k+1; b.tail[2] = k+2; return b; }
 static int sumbig(int before, struct big b, int after) { int i, s = before * 1000 + after; for (i = 0; i < 20; i++) s += b.a[i]; b.a[0] = 99; return s + b.tail[0] + b.tail[1] * 2 + b.tail[2] * 3; }
 static int sumodd(struct odd o, struct three t, struct tiny y, struct pt p) { return o.s + o.c[0] + o.c[4] * 2 + t.c[0] + t.c[2] * 3 + y.c * 5 + p.x * 7 + p.y; }
+static int twopts(struct pt a, struct pt b) { int s = a.x * 27 + a.y * 9 + b.x * 3 + b.y; a.x = b.x = 0; return s; }
+static struct pt swap(struct pt p) { int t = p.x; p.x = p.y; p.y = t; return p; } static struct pt other(int x, int y) { struct pt p; p.x = y; p.y = x; return p; }
 static int add(int a, int b) { return a + b; } static int sub(int a, int b) { return a - b; } static int mul(int a, int b) { return a * b; }
 static int (*const ops[])(int, int) = { add, sub, mul };
 struct op { const char *name; int (*fn)(int, int); } optab[] = { { "add", add }, { "sub", sub }, { "mul", mul } };
@@ -43,6 +45,8 @@ int main(void)
 	show("mid", *mid + mid[3]); show("text", text[1] * 256 + sizeof(text)); put(names[2]); putchar('\n'); show("sh", sh[0] + sh[2] * 10); show("second", second->x + second[-1].y);
 	ip = &matrix[0][0]; ip += 5; show("ptr", *ip++ * 100 + *ip); show("diff", &matrix[2][1] - ip); *--ip = 77; show("store", matrix[1][1]); cp = text; *cp++ = 'j'; cp[3] = 'y'; put(text); putchar('\n'); sp = sh + 3; *sp-- += 5; show("short", sh[3] * 10 + *sp);
 	uninit += 5; global *= 2; show("glob", global + uninit); show("total", total(4, 10, 20, 30, 40)); { static int count = 3; count++; show("static", count); } { char local[300]; for (i = 0; i < 300; i++) local[i] = i; for (i = j = 0; i < 300; i++) j += local[i]; show("local", j); }
+	show("two calls", mkpt(1, 2).x * 1000 + mkpt(3, 4).y * 100 + twopts(mkpt(5, 6), mkpt(7, 8)));
+	p = mkpt(8, 9); p = swap(p); show("swap", p.x * 10 + p.y); p = swap(swap(mkpt(1, 2))); show("nested", p.x * 10 + p.y); show("fn", (i ? mkpt : other)(3, 5).y);
 	i = 2; pts[i - 1].y = 8; pts[0] = pts[i - 1]; show("pts", pts[0].x * 10 + pts[0].y); matrix[i][i] += i; matrix[i][i]++; show("elem", matrix[2][2]); show("neg", (&matrix[2][0])[-i]);
 	return 0;
 }
