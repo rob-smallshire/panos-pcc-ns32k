@@ -6,7 +6,7 @@ set -eu
 project_dirpath=$(cd "$(dirname "$0")/.." && pwd)
 out_dirpath=$1; shift
 pcc="$project_dirpath/build/${BUILD:-one}/ns32k-acorn-panos"
-: "${PANASM:=$project_dirpath/../panasm/.venv/bin/panasm}"
+: "${PANASM:=uvx --default-index https://pypi.org/simple panasm==0.3.0}"      # a command, which may have arguments
 flags="-xuchar -xtemps -xdeljumps"
 defines=
 mkdir -p "$out_dirpath"
@@ -20,5 +20,5 @@ for argument in "$@"; do
     else
         "$pcc-ccom" $flags "$stem.i" "$stem.s"
     fi
-    "$PANASM" asm "$stem.s" --format aof -o "$stem.aof"
+    $PANASM asm "$stem.s" --format aof -o "$stem.aof"
 done

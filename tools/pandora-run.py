@@ -20,7 +20,7 @@ ROOT_DIRPATH = Path(__file__).resolve().parent.parent
 CODE_DIRPATH = ROOT_DIRPATH.parent
 BUILD_DIRPATH = Path(os.environ.get("PCC_BUILD_DIRPATH", ROOT_DIRPATH / "build"))
 # A released version, as the working tree of panasm may be in the middle of a change
-PANASM = [os.environ["PANASM"]] if "PANASM" in os.environ else ["uvx", "panasm==0.2.0"]
+PANASM = [os.environ["PANASM"]] if "PANASM" in os.environ else ["uvx", "--default-index", "https://pypi.org/simple", "panasm==0.3.0"]
 BEEBIUM_PYTHON_FILEPATH = CODE_DIRPATH / "beebium/clients/beebium-python-client/.venv/bin/python"
 BEEBIUM_RUN_FILEPATH = CODE_DIRPATH / "ns32k-probe/tools/beebium-run.py"
 
