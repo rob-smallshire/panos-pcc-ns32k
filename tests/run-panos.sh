@@ -10,8 +10,8 @@ work_dirpath=build/panos
 console() { tools/console.sh "$@"; }
 panos() { console run "$1" --prompt "->" --timeout "${2:-60}" | tr -d '\r'; }
 
-tools/panos-compile.sh $work_dirpath tests/panos/floats.c tests/panos/abi-main.c lib/longlong.c
-tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
+MAIN= tools/panos-compile.sh $work_dirpath tests/panos/floats.c tests/panos/abi-main.c lib/longlong.c
+MAIN= tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
 
 console read >/dev/null 2>&1 || {
     console launch --preset model-b-plus-32016-copro -- --speed 10 >/dev/null

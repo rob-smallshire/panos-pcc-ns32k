@@ -72,7 +72,8 @@ def compile_c(c_filepath, work_dirpath, build, options):
     """Compile one C file to assembler text."""
     i_filepath = work_dirpath / (c_filepath.stem + ".i")
     s_filepath = work_dirpath / (c_filepath.stem + ".s")
-    run([tool(build, "cpp"), "-D__PCC__=1", "-D__ns32k__=1", "-DPANDORA=1", "-I", ROOT_DIRPATH / "tests/pandora", c_filepath, i_filepath])
+    run([tool(build, "cpp"), "-D__PCC__=1", "-D__ns32k__=1", "-DPANDORA=1", "-I", ROOT_DIRPATH / "tests/pandora",
+         "-I", ROOT_DIRPATH / "lib/include", c_filepath, i_filepath])
     options = ["-xuchar", *options]         # as the cc driver does for this target
     if build == "two":
         mid_filepath = work_dirpath / (c_filepath.stem + ".mid")
