@@ -59,10 +59,12 @@ when it is loaded into the 32016: use ADFS 1.40.
 ## What works, and what doesn't
 
 - PCC compiles itself on Panos. The native `pcpp`, `pcc0` and `pcc1` give exactly the same results as the cross-compiler
-  for all of PCC's own sources but one, and for the test programs. The largest is `trees.c`, 78,550 bytes after preprocessing.
-- The exception is `cgram.c`, PCC's own parser: `pcc0` compiles it, but `pcc1` runs out of memory. The whole of a function
-  is in memory at once, and for its largest, `yyparse`, `pcc1` needs 1,178 KB, or 802 KB without optimisation. The most that
-  has fitted is 610 KB, for `yylex` in `scan.c`, and that only just.
+  for all of PCC's own sources, and for the test programs. 1 MB of memory is enough for all of them but one. The largest of
+  those is `trees.c`, 78,550 bytes after preprocessing.
+- The one that needs more is `cgram.c`, PCC's own parser, 127,244 bytes. In 1 MB `pcc0` compiles it, but `pcc1` runs out of
+  memory. The whole of a function is in memory at once, and for its largest, `yyparse`, `pcc1` needs 1,178 KB, or 802 KB
+  without optimisation. The most that has fitted is 610 KB, for `yylex` in `scan.c`, and that only just. `cgram.c` compiles
+  on the 4 MB board of the Acorn Cambridge Workstation, as Beebium emulates it.
 - Code follows the conventions of Acorn's cc 1.6, so objects of both can be linked in one program.
 - PCC can call Panos's own procedures by name, but not through a pointer (see [below](#calling-panos)).
 - The clock isn't read yet: `time` always gives 0.
@@ -222,7 +224,12 @@ Acorn's compiler has `asm` for this. It works for calls by name, not through a p
 | `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |
 
 `tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The last two need `tools/build-self.sh` first. To try
-the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`.
+the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`. `cgram.i` needs the 4 MB board,
+which no released Beebium has yet, so it takes one built from source (see below):
+
+```
+BEEBIUM_DIRPATH=../beebium PRESET=model-b-plus-large-32016-copro LIMIT=6000 tests/run-self.sh build/self/cgram.i
+```
 
 [GitHub Actions](.github/workflows/test.yml) runs all of them for every change, on Panos in Beebium. To use a Beebium that you have
 built yourself, set `BEEBIUM_DIRPATH` to its source tree.

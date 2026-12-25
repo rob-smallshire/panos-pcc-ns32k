@@ -7,6 +7,7 @@
 # FILE may also be preprocessed: build/self/*.i are PCC's own sources, after tools/build-self.sh.
 #
 # Each is compiled on a machine of its own, JOBS at a time. LIMIT is in emulated seconds, for one pass.
+# PRESET is the Beebium machine: model-b-plus-large-32016-copro has 4 MB, which PCC's cgram.c needs.
 set -eu
 cd "$(dirname "$0")/.."
 root_dirpath=$PWD
@@ -49,7 +50,7 @@ esac
 cp build/self/panos.dat "$work_dirpath/disc.dat"
 cp build/self/panos.dsc "$work_dirpath/disc.dsc"
 tools/adfs-file.sh put "$work_dirpath/disc.dat" "$work_dirpath/$name-c" "work.$name-c"
-console launch --preset model-b-plus-32016-copro -- --speed 50 \
+console launch --preset "${PRESET:-model-b-plus-32016-copro}" -- --speed 50 \
     --scsi-hdd "id=disc:image=$work_dirpath/disc.dat" >> "$log_filepath" 2>&1
 console run "*Panos" --prompt "->" --timeout 120 >/dev/null
 panos "set dir adfs::0.\$.work"
