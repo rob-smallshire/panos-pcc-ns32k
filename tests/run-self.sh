@@ -48,33 +48,26 @@ esac
 
 cp build/self/panos.dat "$work_dirpath/disc.dat"
 cp build/self/panos.dsc "$work_dirpath/disc.dsc"
-tools/blank-floppy.py "$work_dirpath/floppy.dsd"
-console launch --preset model-b-plus-32016-copro -- --speed 50 --floppy "0:$work_dirpath/floppy.dsd" \
+tools/adfs-file.sh put "$work_dirpath/disc.dat" "$work_dirpath/$name-c" "work.$name-c"
+console launch --preset model-b-plus-32016-copro -- --speed 50 \
     --scsi-hdd "id=disc:image=$work_dirpath/disc.dat" >> "$log_filepath" 2>&1
 console run "*Panos" --prompt "->" --timeout 120 >/dev/null
-panos "create -dir adfs::0.\$.work"
 panos "set dir adfs::0.\$.work"
-console put "$work_dirpath/$name-c" --as "::2.$name-c" >/dev/null
-panos "copy dfs::2.$name-c -to $name-c"
 # Panos would take the -c in "name-c" for an option of its own, if the arguments weren't in quotes
 panos "adfs::0.\$.cpp \"$name-c $name-i\"" "${LIMIT:-600}"
 panos "adfs::0.\$.cc0 \"$flags $name-i $name-m\"" "${LIMIT:-600}"
 panos "adfs::0.\$.cc1 \"$flags $name-m $name-s\"" "${LIMIT:-600}"
+console stop >/dev/null
 result=
 status=0
 for kind in i m s; do
-    # one at a time, for they may be large
-    panos "copy $name-$kind -to dfs::2.result-c -force"
-    console get --to "$work_dirpath/panos" ::2.result-c >> "$log_filepath" 2>&1 || true
-    console rm ::2.result-c >/dev/null 2>&1 || true
-    for got_filepath in "$work_dirpath"/panos/*esult*; do
-        [ ! -f "$got_filepath" ] || mv "$got_filepath" "$work_dirpath/panos/$name-$kind"
-    done
+    tools/adfs-file.sh get "$work_dirpath/disc.dat" "work.$name-$kind" "$work_dirpath/panos/$name-$kind" || true
     if cmp -s "$work_dirpath/$name-$kind" "$work_dirpath/panos/$name-$kind"; then
         result="$result $kind same"
     else
         result="$result $kind DIFFERENT"; status=1
     fi
 done
+grep "error" "$log_filepath" | sed "s/^/$name: /" || true
 echo "$name ($(wc -c < "$work_dirpath/$name-c" | tr -d ' ') bytes):$result"
 exit $status
