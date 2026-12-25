@@ -4,6 +4,8 @@
 #
 #   tests/run-self.sh FILE.c ...     default: all of tests/pandora
 #
+# FILE may also be preprocessed: build/self/*.i are PCC's own sources, after tools/build-self.sh.
+#
 # Each is compiled on a machine of its own, JOBS at a time. LIMIT is in emulated seconds, for one pass.
 set -eu
 cd "$(dirname "$0")/.."
@@ -19,7 +21,7 @@ if [ "${1:-}" != --one ]; then
 fi
 
 c_filepath=$2
-name=$(basename "$c_filepath" .c | cut -c1-7)
+name=$(basename "${c_filepath%.[ci]}" | cut -c1-7)
 work_dirpath=$root_dirpath/build/selftest/$name
 rm -rf "$work_dirpath"
 mkdir -p "$work_dirpath/panos"
@@ -38,7 +40,10 @@ panos() {
 }
 
 # Both compile a file with its headers already in it, so that names and lines agree
-"$cross-cpp" -P -D__PCC__=1 -D__ns32k__=1 -D__panos__=1 ${INCLUDES:--I tests/pandora -I lib/include} "$c_filepath" "$work_dirpath/$name-c"
+case $c_filepath in
+*.i) sed '/^# [0-9]/d' "$c_filepath" > "$work_dirpath/$name-c" ;;
+*) "$cross-cpp" -P -D__PCC__=1 -D__ns32k__=1 -D__panos__=1 ${INCLUDES:--I tests/pandora -I lib/include} "$c_filepath" "$work_dirpath/$name-c" ;;
+esac
 (cd "$work_dirpath" && "$cross-cpp" "$name-c" "$name-i" && "$cross-cc0" $flags "$name-i" "$name-m" && "$cross-cc1" $flags "$name-m" "$name-s")
 
 cp build/self/panos.dat "$work_dirpath/disc.dat"

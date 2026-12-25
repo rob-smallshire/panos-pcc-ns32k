@@ -22,4 +22,5 @@
 #define WCHAR_TYPE INT
 #define WCHAR_SIZE 4
 #define SIZEOF_INT_P 4
+#define MEMCHUNKSZ 8184		/* with its header, two of the 4 KB units that malloc gets from Panos */
 #define YYTEXT_POINTER 1

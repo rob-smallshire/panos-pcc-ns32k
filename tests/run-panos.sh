@@ -13,6 +13,8 @@ panos() { console run "$1" --prompt "->" --timeout "${2:-60}" | tr -d '\r'; }
 MAIN= tools/panos-compile.sh $work_dirpath tests/panos/floats.c tests/panos/abi-main.c lib/longlong.c
 MAIN= tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
 
+tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
+
 console read >/dev/null 2>&1 || {
     console launch --preset model-b-plus-32016-copro -- --speed 10 >/dev/null
     console run "*Panos" --prompt "->" --timeout 120 >/dev/null
@@ -23,6 +25,13 @@ console put $work_dirpath/abi-main.aof --as abimain-aof
 console put $work_dirpath/abi-half.aof --as abipcc-aof
 console put tests/panos/abi-half.c --as abicc-c
 console put tests/panos/abi.h --as abi-h
+n=0
+for aof_filepath in $work_dirpath/lib/*.aof; do
+    n=$((n + 1))
+    name=$(basename "$aof_filepath" .aof)
+    [ "$name" = files ] || name=$(printf 'k%d%.4s' $n "$name")
+    console put "$aof_filepath" --as "$name-aof" >/dev/null
+done
 {
     # Acorn's compiler needs a hard disc for its temporary file
     panos "create -dir adfs::0.\$.pcctest"
@@ -33,11 +42,12 @@ console put tests/panos/abi.h --as abi-h
     panos "copy abicc-aof -to dfs::0.abicc-aof -force"
     panos "set dir dfs::0"
     panos "link floats,llong c,pas"
+    panos "link files,k* c,pas"
     panos "link abimain,abipcc,abicc c,pas"
 } > $work_dirpath/build.txt
 status=0
-for program in floats abimain; do
-    panos "$program" | sed -e "/^$program\$/d" -e '/^-> *$/d' > "$work_dirpath/$program.out"
+for program in floats abimain files; do
+    panos "$program abc" | grep -v "^heap [0-9]" | sed -e "/^$program abc\$/d" -e '/^-> *$/d' > "$work_dirpath/$program.out"
     if diff "tests/panos/$program.expected" "$work_dirpath/$program.out"; then
         echo "$program: ok"
     else
