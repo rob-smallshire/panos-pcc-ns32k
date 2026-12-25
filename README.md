@@ -68,8 +68,15 @@ when it is loaded into the 32016: use ADFS 1.40.
 - Code follows the conventions of Acorn's cc 1.6, so objects of both can be linked in one program.
 - PCC can call Panos's own procedures by name, but not through a pointer (see [below](#calling-panos)).
 - The clock isn't read yet: `time` always gives 0.
-- Compiling has not been timed at the speed of a real machine. It is slow: panasm's author estimates 6 to 7 minutes to
-  assemble the 138 KB that the compiler makes of `trees.c`.
+- It is slow. These are times in Beebium's model of the two boards, measured by the panasm project with version 0.1.0, with
+  loading and the disc included. Nobody has timed it on real hardware.
+
+  | | 6 MHz, 1 MB | 10 MHz, 4 MB |
+  |---|---|---|
+  | `pcc` on panasm's table of instructions, `patab.c` | 5 min 10 s | 3 min 34 s |
+  | `pcc` on the slowest of panasm's files, `paenc.c` | 16 min 26 s | 11 min 20 s |
+  | all 12 files of panasm, compiled and linked | 77 min | 53 min |
+  | `panasm` alone, on the 138 KB that the compiler makes of `trees.c` | 6 min 6 s | 4 min 13 s |
 
 ## Getting started
 
