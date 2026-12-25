@@ -6,7 +6,7 @@ set -eu
 project_dirpath=$(cd "$(dirname "$0")/.." && pwd)
 out_dirpath=$1; shift
 pcc="$project_dirpath/build/${BUILD:-one}/ns32k-acorn-panos"
-: "${PANASM:=uvx --default-index https://pypi.org/simple panasm==0.3.0}"      # a command, which may have arguments
+: "${PANASM:=uv run --quiet --locked --project $project_dirpath panasm}"      # a command, which may have arguments
 main=${MAIN--Dmain=ansi_main}      # see lib/include/stdio.h; MAIN= for a program that uses only Acorn's library
 flags="-xuchar -xtemps -xdeljumps"
 defines=

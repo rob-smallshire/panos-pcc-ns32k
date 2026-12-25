@@ -1,61 +1,194 @@
 # PCC for Acorn Panos
 
-The [Portable C Compiler](https://github.com/PortableCC) for the Acorn 32016 second processor of the BBC Micro,
-under Panos. One source makes two compilers:
+[![Test](https://github.com/rob-smallshire/panos-pcc-ns32k/actions/workflows/test.yml/badge.svg)](https://github.com/rob-smallshire/panos-pcc-ns32k/actions/workflows/test.yml)
+
+An ANSI C compiler for a computer of 1985: the [Portable C Compiler](https://github.com/PortableCC/pcc) for Acorn's 32016
+Second Processor for the BBC Micro, running the Panos operating system. One source makes two compilers:
 
 - a **cross-compiler**, which runs on a modern computer, and
-- a **native compiler**, which runs on Panos itself in 1 MB. The cross-compiler builds it.
+- a **native compiler**, which runs on Panos itself, in 1 MB of memory. The cross-compiler builds it.
 
-The compiler's own source is in a clone of PCC beside this directory, `../pcc`, on the branch `ns32k`. Here are the
-C library that Panos programs need beyond Acorn's, the tools and the tests.
+```
+-> pcc hello
+-> link hello,PanosLib:pcc.* c,pas
+-> hello
+```
 
-## What works
+- [The machine](#the-machine)
+- [Where to run it](#where-to-run-it)
+- [What works, and what doesn't](#what-works-and-what-doesnt)
+- [Getting started](#getting-started)
+- [Using `pcc` on Panos](#using-pcc-on-panos)
+- [How it fits together](#how-it-fits-together)
+- [The library](#the-library)
+- [Tests](#tests)
+- [See also](#see-also)
 
-- Code follows the conventions of Acorn's own compiler, cc 1.6, so objects of both can be linked in one program.
-- On Panos 1.40 the native `pcpp`, `pcc0` and `pcc1` give exactly the same results as the cross-compiler, for the test
-  programs and for all but one of PCC's own sources. The largest is `trees.c`, 78,550 bytes after preprocessing.
-- The native compiler can't compile `cgram.c`, PCC's own parser, or `patab.c`, panasm's table of
-  instructions: it runs out of memory. What counts is mostly the size of
-  the largest function, and of a file's initialised tables.
-- The command `pcc` compiles a file on Panos, and Panos's `link` makes a program of it. The assembler is
-  [panasm](https://github.com/rob-smallshire/panasm)'s C version, from a clone in `../panasm`.
+## The machine
 
-## Use
+The BBC Micro has a connector, the Tube, for a second processor: a computer in a box of its own, for which the BBC Micro
+handles the keyboard, the screen and the discs. Acorn's 32016 Second Processor, later sold as the
+[Cambridge Co-Processor](https://chrisacorns.computinghistory.org.uk/8bit_Upgrades/Acorn_ANC06_CamCoPro.html), has a National
+Semiconductor NS32016 at 6 MHz, a 32-bit processor with a 16-bit bus, and at most 1 MB of memory. It can have an NS32081
+for floating point, which this compiler's code needs for `float` and `double`.
 
-    tools/build-pcc.sh                  build the cross-compiler, in build/one (one pass) and build/two (two passes)
-    tools/panos-compile.sh OUT FILE.c   compile for Panos, to OUT/FILE.aof
-    tools/build-self.sh                 build the native compiler, and link it on an emulated machine
+Its firmware is Pandora. Panos, the operating system, is loaded from disc. It came with compilers for C, FORTRAN 77 and
+Pascal, with Lisp and with BASIC. Acorn's C compiler, "cc version 1.6", is of the time before ANSI C, runs out of memory on
+large files, and has [faults that give wrong code](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/c/compiler-faults.md).
+That is what this project is for.
 
-The last makes `build/self/panos.dat` (and `.dsc`), a hard disc with Panos 1.40 and the compiler. In `$.PanosLib` it has
-`pcc-cmd`, `pcpp-rif`, `pcc0-rif`, `pcc1-rif` and `panasm-rif`, and in `$.PanosLib.pcc` the headers and the library's objects.
-Compile `hello-c` and run it like this:
+## Where to run it
 
-    pcc hello
-    link hello,PanosLib:pcc.* c,pas
-    hello
+Everything here was developed and tested on **[Beebium](https://github.com/rob-smallshire/beebium)**, an emulator made for
+developing software. Its machine "Model B+, 32016 Copro (6 MHz)" has Panos 1.40 on a hard disc, ready to use. The tools here
+install Beebium for themselves, from PyPI. It also has apps for macOS and Linux.
 
-Or with macros and a directory of headers, each of which may be a list in quotes:
+These should be able to run it too, but **nobody has tried yet**. Please open an issue if you do, whatever happens.
+
+| | |
+|---|---|
+| Original hardware | a BBC Micro or Master with a 32016 Second Processor or Cambridge Co-Processor, 1 MB, and a hard disc or a file server for Panos |
+| [PiTubeDirect](https://github.com/hoglet67/PiTubeDirect/wiki) | a Raspberry Pi on the Tube of a real BBC Micro: its co-processor 13 is a 32016, which can have more than 1 MB |
+| [B-Em](https://github.com/stardot/b-em) | an emulator of the BBC Micro, which has a 32016 second processor |
+| [MAME](https://www.mamedev.org/) | it has Acorn's 32016 second processor among the BBC Micro's Tube devices |
+
+The compiled programs are ordinary Panos programs. The compiler itself is too big for floppies to be practical. With an
+ordinary ADFS [the end of a file may be lost](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/panos/adfs.md)
+when it is loaded into the 32016: use ADFS 1.40.
+
+## What works, and what doesn't
+
+- PCC compiles itself on Panos. The native `pcpp`, `pcc0` and `pcc1` give exactly the same results as the cross-compiler
+  for all of PCC's own sources but one, and for the test programs. The largest is `trees.c`, 78,550 bytes after preprocessing.
+- The exception is `cgram.c`, PCC's own parser. The native compiler runs out of memory on that and on `patab.c`, panasm's
+  table of instructions. What counts is mostly the size of the largest function, and of a file's initialised tables.
+- Code follows the conventions of Acorn's cc 1.6, so objects of both can be linked in one program.
+- PCC can call Panos's own procedures by name, but not through a pointer (see [below](#calling-panos)).
+- The clock isn't read yet: `time` always gives 0.
+- Compiling has not been timed at the speed of a real machine. It is slow: panasm's author estimates 6 to 7 minutes to
+  assemble the 138 KB that the compiler makes of `trees.c`.
+
+## Getting started
+
+You need a Mac, or Linux with glibc 2.41 or newer (such as Ubuntu 26.04 or Debian 13), and `git`, `make`, a C compiler, `bison`,
+`flex`, `python3` and [uv](https://docs.astral.sh/uv/). On Ubuntu or Debian:
+
+```sh
+sudo apt install git build-essential bison flex python3
+```
+
+Clone three repositories side by side: this one, the [fork of PCC](https://github.com/rob-smallshire/pcc) with the NS32016
+target, on its branch `ns32k`, and the assembler [panasm](https://github.com/rob-smallshire/panasm):
+
+```sh
+git clone -b ns32k https://github.com/rob-smallshire/pcc.git
+git clone -b v0.3.1 https://github.com/rob-smallshire/panasm.git
+git clone https://github.com/rob-smallshire/panos-pcc-ns32k.git
+cd panos-pcc-ns32k
+```
+
+If they are somewhere else, set `PCC_DIRPATH` and `PANASM_DIRPATH`. Then build both compilers, which takes a minute or two:
+
+```sh
+tools/build-pcc.sh      # the cross-compiler, in build/one (one pass) and build/two (two passes)
+tools/build-self.sh     # the native compiler, linked by Acorn's linker on an emulated machine
+```
+
+uv fetches the emulator, the disc with Panos, and panasm, in the versions that `uv.lock` gives, when they are first needed.
+
+The result is `build/self/panos.dat`, with `panos.dsc`: a hard disc with Panos 1.40 and the compiler. The programs alone are
+`build/self/*.rif`.
+
+### Compile and run a program on Panos
+
+Write a program, `hello.c`:
+
+```c
+#include <stdio.h>
+
+int main(int argc, char **argv)
+{
+	printf("Hello from the %d\n", 32016);
+	return 0;
+}
+```
+
+Copy it to the hard disc, where Panos will call it `hello-c`, in the directory `work`. Do this while no machine is using the disc:
+
+```sh
+tools/adfs-file.sh put build/self/panos.dat hello.c work.hello-c
+```
+
+Start a machine with that disc, at 20 times its real speed, and type at it from the shell:
+
+```sh
+tools/console.sh launch --preset model-b-plus-32016-copro -- --speed 20 --scsi-hdd "id=disc:image=$PWD/build/self/panos.dat"
+tools/console.sh run '*Panos' --prompt '->' --timeout 120
+tools/console.sh run 'set dir adfs::0.$.work' --prompt '->'
+tools/console.sh run 'pcc hello' --prompt '->' --timeout 600
+tools/console.sh run 'link hello,PanosLib:pcc.* c,pas' --prompt '->' --timeout 300
+tools/console.sh run 'hello' --prompt '->'
+tools/console.sh stop
+```
+
+`tools/console.sh` is Beebium's `beebium-console`; `tools/console.sh --help` tells more. `--speed 1` gives the speed of the real
+machine. `tools/build-self.sh` makes the disc anew, so keep a copy of anything you want from it: `tools/adfs-file.sh get`
+copies a file back.
+
+### Cross-compile
+
+```sh
+tools/panos-compile.sh out hello.c
+```
+
+This makes `out/hello.aof`, an Acorn object. There is no linker for it outside Panos, so copy it to the disc as `work.hello-aof`,
+and link it there as above.
+
+## Using `pcc` on Panos
+
+`pcc NAME` compiles `NAME-c` to the object `NAME-aof`. With macros and a directory of headers, each of which may be a list in
+quotes:
 
     pcc hello -define "DEBUG,SIZE=100" -include adfs::0.$.headers
 
-`pcc` is a command file, so nothing of it stays in memory with the compiler. It stops at the first error, and then leaves the
-files `-i`, `-m` and `-s` of the passes that ran. `#include "sys/stat.h"` reads `sys.stat-h`: from the current directory, not
-the source's, then from the `-include` directories, then `PanosLib:pcc`.
+It stops at the first error, and then leaves the files `-i`, `-m` and `-s` of the passes that ran.
 
-To run a pass by hand, write `+` for the `-` of an option, and `hello.i` for `hello-i`, as `pcc-cmd` does. Otherwise Panos
+`#include "sys/stat.h"` reads `sys.stat-h`: from the current directory, not the source's, then from the `-include`
+directories, then `PanosLib:pcc`.
+
+Link with `link NAME,PanosLib:pcc.* c,pas`: the library's modules here, then Acorn's C library, and the Pascal library that it needs.
+Several objects can be listed, with commas. The linker's warnings of "no use made of file" are harmless: it leaves out the
+modules of the library that the program doesn't use. Acorn's `cc` is still there, under its own name.
+
+To run a pass by hand, write `+` for the `-` of an option, and `hello.i` for `hello-i`, as the command does. Otherwise Panos
 takes the `-i` for an option of its own. Quotes round all the arguments also prevent that.
 
-## Tests
+## How it fits together
 
-| command | what it tests |
+Each pass is a program of its own, to fit in 1 MB:
+
+| program | reads | writes | |
+|---|---|---|---|
+| `pcpp` | `hello-c` | `hello-i` | the preprocessor |
+| `pcc0` | `hello-i` | `hello-m` | pass 1: C to PCC's intermediate code |
+| `pcc1` | `hello-m` | `hello-s` | pass 2: assembly language |
+| `panasm` | `hello-s` | `hello-aof` | the assembler, an Acorn object |
+| Acorn's `link` | `hello-aof` | `hello-rif` | the linker, a program |
+
+`pcc` is a Panos command file, [`pcc.cmd`](lib/panos/pcc.cmd), which runs the first four, so nothing of it stays in memory with them.
+The cross-compiler uses the Python version of panasm; the native compiler, its version in C, compiled by PCC.
+
+On the disc, `$.PanosLib` has the programs and the command, and `$.PanosLib.pcc` the headers and the library's objects.
+
+| | |
 |---|---|
-| `tests/run-pandora.py` | the code of both compilers, run on an emulated 32016 without Panos |
-| `tests/run-pandora.py --random N` | the same with random programs, compared with the host's compiler |
-| `tests/run-panos.sh` | linking, calls to and from code by cc 1.6, floating point, and the library, on Panos |
-| `tests/run-pcc.sh` | the command `pcc`: compile, link and run a program on Panos, and stop at errors |
-| `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |
+| `lib/` | the C library, its headers, and in `lib/panos/` what the native compiler needs to run on Panos |
+| `tests/` | the tests, below |
+| `tools/build-pcc.sh`, `build-self.sh` | build the compilers |
+| `tools/panos-compile.sh` | the cross-compiler and assembler in one command |
+| `tools/console.sh`, `adfs-file.sh` | an emulated machine, and files on its hard disc |
 
-The emulator is [Beebium](https://github.com/rob-smallshire/beebium), in `../beebium`.
+The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
 
 ## The library
 
@@ -64,14 +197,47 @@ and its `free` damages the heap when it is given `NULL`. The headers give the ne
 because Panos's linker refuses a name that is defined both in a program and in a library.
 
 It also replaces the start of a program, Acorn's module `C_INIT`, which can overwrite a byte of Panos when a program is run
-from a command file with a `.key` line. A program linked without this library still has that fault.
+from a command file with a `.key` line
+([issue 31](https://github.com/rob-smallshire/acorn-32016-notes/issues/31)). A program linked without this library still has that fault.
 
-PCC can call Panos's own procedures, which remove their arguments themselves. Declare them so:
+### Calling Panos
 
-    int SaveFile(const char *name, size_t length, size_t size, const char *data) __attribute__((stdcall));
+Panos's own procedures remove their arguments themselves. Declare them so:
+
+```c
+int SaveFile(const char *name, size_t length, size_t size, const char *data) __attribute__((stdcall));
+```
 
 Acorn's compiler has `asm` for this. It works for calls by name, not through a pointer.
 
+## Tests
+
+| command | what it tests |
+|---|---|
+| `tests/run-pandora.py` | the code of both forms of the cross-compiler, run on an emulated 32016 without Panos |
+| `tests/run-pandora.py --random N` | the same with random programs, compared with the host's compiler |
+| `tests/run-panos.sh` | linking, calls to and from code by cc 1.6, floating point, and the library, on Panos |
+| `tests/run-pcc.sh` | the command `pcc`: compile, link and run a program on Panos, and stop at errors |
+| `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |
+
+`tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The last two need `tools/build-self.sh` first. To try
+the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`.
+
+[GitHub Actions](.github/workflows/test.yml) runs all of them for every change, on Panos in Beebium. To use a Beebium that you have
+built yourself, set `BEEBIUM_DIRPATH` to its source tree.
+
+## See also
+
+- [Notes on the Acorn 32016 Second Processor](https://github.com/rob-smallshire/acorn-32016-notes): faults and quirks of Panos and
+  Acorn's compilers, and how to port a program. What this project finds is reported there.
+- [NS32000 Guide](https://rob-smallshire.github.io/ns32000-guide/): the processors.
+- [panasm](https://rob-smallshire.github.io/panasm/): the assembler.
+- [Cambridge Chess](https://github.com/rob-smallshire/cambridge-chess) and [CambZ](https://github.com/rob-smallshire/cambz): a chess
+  program and a player of Infocom's games for Panos, both compiled by Acorn's cc.
+- [Chris's Acorns](https://chrisacorns.computinghistory.org.uk/8bit_Upgrades/Acorn_ANC05_320162ndproc.html): pictures of the hardware,
+  and Acorn's manuals.
+
 ## Licence
 
-[BSD 2-Clause](LICENSE). PCC itself, panasm and the emulator have licences of their own, and Panos is Acorn's: no part of it is here.
+[BSD 2-Clause](LICENSE). `tools/pandora-disc.py` comes from [ns32k-probe](https://github.com/rob-smallshire/ns32k-probe), by the same author.
+PCC, panasm and Beebium have licences of their own. Panos is Acorn's: no part of it is here.

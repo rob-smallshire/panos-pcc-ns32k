@@ -13,9 +13,11 @@ panasm_dirpath=${PANASM_DIRPATH:-../panasm}
 renamed="-Dansi_fopen=pcc_fopen -Dansi_freopen=pcc_freopen -Daccess=pcc_access"
 compile() { tools/panos-compile.sh $work_dirpath "$@" >$work_dirpath.txt 2>&1 || { cat $work_dirpath.txt; exit 1; }; }
 compile lib/*.c lib/panos/pccmain.c
-MAIN=-Dmain=pcc_main compile $renamed "$panasm_dirpath"/core/*.c
+export MAIN=-Dmain=pcc_main
+compile $renamed "$panasm_dirpath"/core/*.c
+unset MAIN
 for s_filepath in $work_dirpath/*.s; do echo "${s_filepath%.s}"; done | xargs -P 8 -I{} sh -c \
-    'uvx --default-index https://pypi.org/simple panasm==0.3.0 asm {}.s --format aof -o {}.aof >{}.log 2>&1 || cat {}.log'
+    'uv run --quiet --locked panasm asm {}.s --format aof -o {}.aof >{}.log 2>&1 || cat {}.log'
 
 library="C_INIT cheap cstdio cprintf cstdlib cstring cstrtod csystem longlong longflt"
 pcpp="pccmain cpp bltin cpc token tempfile compat"
@@ -30,7 +32,11 @@ done
 if [ -n "${CHECK_ONLY:-}" ]; then exit; fi
 
 # Link each program on a machine of its own, with the objects on its hard disc
-blank_filepath=${PANOS_DISC_FILEPATH:-${BEEBIUM_DIRPATH:-../beebium}/discs/library/panos-1_40-winchester-30mb.dat}
+blank_filepath=${PANOS_DISC_FILEPATH:-build/blank/panos.dat}
+if [ -z "${PANOS_DISC_FILEPATH:-}" ]; then
+    mkdir -p build/blank
+    uv run --quiet --locked python tools/panos-disc.py build/blank/panos
+fi
 link() {   # PROGRAM MODULE ...
     program=$1; shift
     link_dirpath=$PWD/$work_dirpath/link/$program

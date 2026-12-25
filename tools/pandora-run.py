@@ -17,12 +17,10 @@ import tempfile
 from pathlib import Path
 
 ROOT_DIRPATH = Path(__file__).resolve().parent.parent
-CODE_DIRPATH = ROOT_DIRPATH.parent
 BUILD_DIRPATH = Path(os.environ.get("PCC_BUILD_DIRPATH", ROOT_DIRPATH / "build"))
 # A released version, as the working tree of panasm may be in the middle of a change
-PANASM = [os.environ["PANASM"]] if "PANASM" in os.environ else ["uvx", "--default-index", "https://pypi.org/simple", "panasm==0.3.0"]
-BEEBIUM_PYTHON_FILEPATH = CODE_DIRPATH / "beebium/clients/beebium-python-client/.venv/bin/python"
-BEEBIUM_RUN_FILEPATH = CODE_DIRPATH / "ns32k-probe/tools/beebium-run.py"
+PANASM = [os.environ["PANASM"]] if "PANASM" in os.environ else ["uv", "run", "--quiet", "--locked", "--project", ROOT_DIRPATH, "panasm"]
+RUN_DISC = [ROOT_DIRPATH / "tools/beebium.sh", "python", ROOT_DIRPATH / "tools/pandora-disc.py"]
 
 START = """
         .org    H'1000
@@ -139,7 +137,7 @@ def main():
             if arguments.no_run:
                 print(message.strip())
                 return
-        screen = run([BEEBIUM_PYTHON_FILEPATH, BEEBIUM_RUN_FILEPATH, disc_filepath, "TEST", "OUTPUT", "--raw",
+        screen = run([*RUN_DISC, disc_filepath, "TEST", "OUTPUT", "--raw",
                       "--output", work_dirpath, "--seconds", arguments.seconds, "--quiet-seconds", 60])
         (work_dirpath / "screen.txt").write_text(screen)
         sys.stdout.write((work_dirpath / "OUTPUT").read_text(encoding="latin-1"))
