@@ -25,11 +25,9 @@ console put $work_dirpath/abi-main.aof --as abimain-aof
 console put $work_dirpath/abi-half.aof --as abipcc-aof
 console put tests/panos/abi-half.c --as abicc-c
 console put tests/panos/abi.h --as abi-h
-n=0
 for aof_filepath in $work_dirpath/lib/*.aof; do
-    n=$((n + 1))
     name=$(basename "$aof_filepath" .aof)
-    [ "$name" = files ] || name=$(printf 'k%d%.4s' $n "$name")
+    [ "$name" = files ] || name=k$(printf '%.6s' "$name")
     console put "$aof_filepath" --as "$name-aof" >/dev/null
 done
 {
