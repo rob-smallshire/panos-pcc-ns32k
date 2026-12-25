@@ -179,7 +179,7 @@ Each pass is a program of its own, to fit in 1 MB:
 | Acorn's `link` | `hello-aof` | `hello-rif` | the linker, a program |
 
 `pcc` is a Panos command file, [`pcc.cmd`](lib/panos/pcc.cmd), which runs the first four, so nothing of it stays in memory with them.
-The cross-compiler uses the Python version of panasm; the native compiler, its version in C, compiled by PCC.
+panasm's core is in C. The cross-compiler uses it through the Python package; the native compiler, as a program compiled by PCC.
 
 On the disc, `$.PanosLib` has the programs and the command, and `$.PanosLib.pcc` the headers and the library's objects.
 
