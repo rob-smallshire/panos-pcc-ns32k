@@ -81,13 +81,14 @@ sudo apt install git build-essential bison flex python3
 ```
 
 Clone three repositories side by side: this one, the [fork of PCC](https://github.com/rob-smallshire/pcc) with the NS32016
-target, on its branch `ns32k`, and the assembler [panasm](https://github.com/rob-smallshire/panasm):
+target, at the commit in `pcc-commit.txt`, and the assembler [panasm](https://github.com/rob-smallshire/panasm):
 
 ```sh
 git clone -b ns32k https://github.com/rob-smallshire/pcc.git
-git clone -b v0.3.1 https://github.com/rob-smallshire/panasm.git
+git clone -b v0.4.1 https://github.com/rob-smallshire/panasm.git
 git clone https://github.com/rob-smallshire/panos-pcc-ns32k.git
 cd panos-pcc-ns32k
+git -C ../pcc checkout $(cat pcc-commit.txt)
 ```
 
 If they are somewhere else, set `PCC_DIRPATH` and `PANASM_DIRPATH`. Then build both compilers, which takes a minute or two:
@@ -233,6 +234,19 @@ BEEBIUM_DIRPATH=../beebium PRESET=model-b-plus-large-32016-copro LIMIT=6000 test
 
 [GitHub Actions](.github/workflows/test.yml) runs all of them for every change, on Panos in Beebium. To use a Beebium that you have
 built yourself, set `BEEBIUM_DIRPATH` to its source tree.
+
+## Versions
+
+A tag `v<version>` of this repository stands for one compiler: `pcc-commit.txt` has the commit of the fork of PCC that it is
+built from, and `pyproject.toml` the versions of panasm and Beebium. To use a known version from another project, check out
+the tag, then the other two as above.
+
+After a change to the fork, push it, put its new commit in `pcc-commit.txt`, and run the tests. To release:
+
+```sh
+uv run bump-my-version bump minor       # or patch, or major: edits the version, commits and tags
+git push --follow-tags
+```
 
 ## See also
 

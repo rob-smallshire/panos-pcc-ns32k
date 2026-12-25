@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
     inputs:
       pcc_ref:
-        description: The branch, tag or commit of rob-smallshire/pcc
-        default: ns32k
+        description: The branch, tag or commit of rob-smallshire/pcc, if not the one in pcc-commit.txt
+        required: false
 
 permissions:
   contents: read
@@ -42,10 +42,16 @@ jobs:
         with:
           path: panos-pcc-ns32k
 
+      - name: Find which PCC to build
+        id: pcc
+        env:
+          PCC_REF: ${{ inputs.pcc_ref }}
+        run: echo "ref=${PCC_REF:-$(cat pcc-commit.txt)}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
         with:
           repository: rob-smallshire/pcc
-          ref: ${{ inputs.pcc_ref || 'ns32k' }}
+          ref: ${{ steps.pcc.outputs.ref }}
           path: pcc
 
       - uses: actions/checkout@v7

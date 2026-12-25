@@ -8,6 +8,13 @@ ROOT_DIRPATH=$(cd "$(dirname "$0")/.." && pwd)
 PCC_DIRPATH=${PCC_DIRPATH:-$ROOT_DIRPATH/../pcc}
 PCC_DIRPATH=$(cd "$PCC_DIRPATH" && pwd)
 
+pinned_commit=$(cat "$ROOT_DIRPATH/pcc-commit.txt")
+if [ "$(git -C "$PCC_DIRPATH" rev-parse HEAD 2>/dev/null)" != "$pinned_commit" ]; then
+    echo "warning: $PCC_DIRPATH is not at the commit in pcc-commit.txt, $pinned_commit" >&2
+elif ! git -C "$PCC_DIRPATH" diff --quiet HEAD; then
+    echo "warning: $PCC_DIRPATH has changes which are not committed" >&2
+fi
+
 build() {
     work_dirpath=$ROOT_DIRPATH/build/$1/obj
     shift
