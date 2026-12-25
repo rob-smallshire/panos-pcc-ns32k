@@ -2,11 +2,13 @@ args 2 abc
 at 8000 word 791900
 bad 0 eof -1 0
 update 1 -5 1
+hole 0 7 end -1
 line 000 ab    |  0.00|0
 line 001 ab    |  0.33|123456789012345
 line 002 ab    |  0.67|246913578024690
 line 003 ab    |  1.00|370370367037035
 line 004 ab    |  1.33|493827156049380
 sorted 0
+heap ok 1
 jumped 42
 memory 1

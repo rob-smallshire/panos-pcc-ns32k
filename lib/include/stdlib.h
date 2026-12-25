@@ -13,6 +13,9 @@ void *bsearch(const void *, const void *, size_t, size_t, int (*)(const void *, 
 void *calloc(size_t, size_t);
 #define exit ansi_exit
 void exit(int);
+/* Acorn's own free and realloc damage the heap when they are given NULL */
+#define free ansi_free
+#define realloc ansi_realloc
 void free(void *);
 char *getenv(const char *);
 void *malloc(size_t);

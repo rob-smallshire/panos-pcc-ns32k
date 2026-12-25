@@ -13,7 +13,7 @@ tools/panos-compile.sh $work_dirpath lib/*.c >$work_dirpath.txt 2>&1 || { cat $w
 for s_filepath in $work_dirpath/*.s; do echo "${s_filepath%.s}"; done | xargs -P 8 -I{} sh -c \
     'uvx --default-index https://pypi.org/simple panasm==0.3.0 asm {}.s --format aof -o {}.aof >{}.log 2>&1 || cat {}.log'
 
-library="cstdio cprintf cstdlib cstring cstrtod csystem longlong longflt"
+library="cheap cstdio cprintf cstdlib cstring cstrtod csystem longlong longflt"
 cpp="cpp bltin cpc token tempfile compat"
 cc0="main builtins cgram code common compat complex external gcc_compat init inline local optim params pftn scan softfloat stabs symtabs trees unicode"
 cc1="main2 common2 compat external local2 match optim2 order reader regs table"
@@ -24,25 +24,37 @@ for program in ${PROGRAMS:-cpp cc0 cc1}; do
 done
 if [ -n "${CHECK_ONLY:-}" ]; then exit; fi
 console stop >/dev/null 2>&1 || true
-rm -f build/console/default.ssd         # the console makes an empty one
-console launch --preset model-b-plus-32016-copro -- --speed 10 >/dev/null
+# An empty floppy with two sides: 80 tracks of 10 sectors on each, tracks of the two alternating
+floppy_filepath=$PWD/build/console/self.dsd
+python3 - "$floppy_filepath" <<'END'
+import sys
+catalogue = bytes(256) + bytes(5) + bytes([0, 800 >> 8, 800 & 255]) + bytes(248)
+track = bytes(2560)
+sides = catalogue + track[512:]
+open(sys.argv[1], "wb").write(sides * 2 + track * 158)
+END
+console launch --preset model-b-plus-32016-copro -- --speed 50 --floppy "0:$floppy_filepath" >/dev/null
 console run "*Panos" --prompt "->" --timeout 120 >/dev/null
+n=0
+for module in $library; do      # on the second side, for all three
+    n=$((n + 1))
+    name=$(printf 'l%d%.5s' $n "$module")
+    console put $work_dirpath/$module.aof --as ::2.$name-aof >/dev/null
+done
 on_floppy=
 for program in ${PROGRAMS:-cpp cc0 cc1}; do
     eval "modules=\$$program"
     for name in $on_floppy; do console rm "$name-aof" >/dev/null; done
     on_floppy=
-    names=
     n=0
-    for module in $modules $library; do
+    for module in $modules; do
         n=$((n + 1))
-        # the first module names the program; DFS allows seven characters
-        if [ $n = 1 ]; then name=$program; else name=$(printf 'p%d%.4s' $n "$module" | tr -d _); fi
+        # DFS allows seven characters
+        name=$(printf 'p%d%.4s' $n "$module" | tr -d _)
         console put $work_dirpath/$module.aof --as $name-aof >/dev/null
-        names=$names${names:+,}$name
         on_floppy="$on_floppy $name"
     done
     panos "set dir dfs::0" >/dev/null
-    panos "link $names c,pas -image adfs::0.\$.$program-rif" 200
+    panos "link p*,dfs::2.l* c,pas -image adfs::0.\$.$program-rif" 200
 done
 panos "cat adfs::0.\$ -full"

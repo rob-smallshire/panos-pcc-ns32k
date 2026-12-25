@@ -234,6 +234,8 @@ FILE *tmpfile(void)
 
 int fseek(FILE *f, long offset, int whence)
 {
+	unsigned char *base;
+
 	settle(f);
 	f->_flag &= ~_EOF;
 	if (!(f->_flag & MEMORY))
@@ -242,8 +244,17 @@ int fseek(FILE *f, long offset, int whence)
 		offset += f->_ptr - f->_base;
 	else if (whence == SEEK_END)
 		offset += f->_end;
-	if (offset < 0 || offset > f->_end)
-		return -1;		/* no holes */
+	if (offset < 0)
+		return -1;
+	if (offset > f->_end) {		/* leaves a hole, full of zeros */
+		if (offset > f->_size) {
+			if ((base = realloc(f->_base, offset + BUFSIZ)) == NULL)
+				return -1;
+			f->_base = base;
+			f->_size = offset + BUFSIZ;
+		}
+		memset(f->_base + f->_end, 0, offset - f->_end);
+	}
 	f->_ptr = f->_base + offset;
 	return 0;
 }
