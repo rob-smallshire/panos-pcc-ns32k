@@ -1,7 +1,7 @@
 /* What Acorn's C library lacks for dealing with the system */
-#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -17,15 +17,18 @@ int stat(const char *name, struct stat *st)
 	return 0;
 }
 
-/* Only reading can be asked about */
+/* Panos's own procedures remove their arguments, and return a negative number for an error */
+int GetFileInformation(int *information, int *date, const char *name, size_t length) __attribute__((stdcall));
+
+/* Only reading can be asked about. This is less work for Panos than opening the file. */
 int access(const char *name, int mode)
 {
-	int file = open(name, O_RDONLY);
+	int information[4], date[2];
+	size_t length = strlen(name);
 
-	if (file < 0)
-		return -1;
-	close(file);
-	return 0;
+	if (length && name[length - 1] == ':')
+		return 0;		/* a device */
+	return GetFileInformation(information, date, name, length) < 0 ? -1 : 0;
 }
 
 /* The clock is not read yet */

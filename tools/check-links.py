@@ -13,6 +13,7 @@ errno exit exp fabs fclose fcvt fdopen fflush fgetc fgets floor fopen fprintf fp
 ftell fwrite gcvt getchar getenv gets getw isatty log log10 longjmp lseek malloc open perror pow printf putchar puts putw
 rand read realloc rewind sbrk scanf setbuf setjmp sin sinh sprintf sqrt srand sscanf strcat strcmp strcpy strlen strncat
 strncmp strncpy system tan tanh tolower toupper ungetc write""".split())
+PANOS = {"ArgumentInit", "DecodeEnd", "GetFileInformation", "GetNumberOfValues", "GetStringArg", "Name", "_initio"}      # Panos's own procedures, which the linker also finds
 
 defined, used, problems = {}, {}, []
 for s_filepath in map(Path, sys.argv[1:]):
@@ -26,7 +27,7 @@ for s_filepath in map(Path, sys.argv[1:]):
         defined[name] = s_filepath.stem
     for name in re.findall(r"^\t\.importp? \S+ = '(\S+)'", text, re.M):
         used.setdefault(name, s_filepath.stem)
-problems += [f"{name}: used in {user} but not defined" for name, user in used.items() if name not in defined and name not in LIBRARY]
+problems += [f"{name}: used in {user} but not defined" for name, user in used.items() if name not in LIBRARY | PANOS | set(defined)]
 for problem in problems:
     print(problem)
 sys.exit(1 if problems else 0)

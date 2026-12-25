@@ -1,59 +1,80 @@
 #!/bin/sh
-# Build PCC with itself for Panos: cpp, cc0 (pass 1) and cc1 (pass 2), as Panos programs in build/self.
-# Links them on an emulated machine, and keeps its hard disc as build/self/panos.dat, with the programs in $.
+# Build PCC with itself for Panos: pcpp, pcc0 (pass 1) and pcc1 (pass 2), and the assembler panasm in C.
+# Links them on emulated machines, and makes a hard disc with Panos and all of them, build/self/panos.dat. There $.PanosLib has the
+# programs and the command file pcc-cmd, and $.PanosLib.pcc the headers and the library's objects.
 set -eu
 cd "$(dirname "$0")/.."
 work_dirpath=${SELF_DIRPATH:-build/self}
-console() { tools/console.sh "$@"; }
-panos() { console run "$1" --prompt "->" --timeout "${2:-60}" | tr -d '\r'; }
+programs=${PROGRAMS:-pcpp pcc0 pcc1 panasm}
 
 tools/try-pcc-sources.sh >$work_dirpath.txt 2>&1
 if grep FAIL $work_dirpath.txt; then exit 1; fi
-tools/panos-compile.sh $work_dirpath lib/*.c >$work_dirpath.txt 2>&1 || { cat $work_dirpath.txt; exit 1; }
+panasm_dirpath=${PANASM_DIRPATH:-../panasm}
+renamed="-Dansi_fopen=pcc_fopen -Dansi_freopen=pcc_freopen -Daccess=pcc_access"
+compile() { tools/panos-compile.sh $work_dirpath "$@" >$work_dirpath.txt 2>&1 || { cat $work_dirpath.txt; exit 1; }; }
+compile lib/*.c lib/panos/pccmain.c
+MAIN=-Dmain=pcc_main compile $renamed "$panasm_dirpath"/core/*.c
 for s_filepath in $work_dirpath/*.s; do echo "${s_filepath%.s}"; done | xargs -P 8 -I{} sh -c \
     'uvx --default-index https://pypi.org/simple panasm==0.3.0 asm {}.s --format aof -o {}.aof >{}.log 2>&1 || cat {}.log'
 
-library="cheap cstdio cprintf cstdlib cstring cstrtod csystem longlong longflt"
-cpp="cpp bltin cpc token tempfile compat"
-cc0="main builtins cgram code common compat complex external gcc_compat init inline local optim params pftn scan softfloat stabs symtabs trees unicode"
-cc1="main2 common2 compat external local2 match optim2 order reader regs table"
+library="C_INIT cheap cstdio cprintf cstdlib cstring cstrtod csystem longlong longflt"
+pcpp="pccmain cpp bltin cpc token tempfile compat"
+pcc0="pccmain main builtins cgram code common compat complex external gcc_compat init inline local optim params pftn scan softfloat stabs symtabs trees unicode"
+pcc1="pccmain main2 common2 compat external local2 match optim2 order reader regs table"
+panasm="pccmain pautil palex papars paexpr paflt paenc patab padir paasm paaof paio pamain"
 
-for program in ${PROGRAMS:-cpp cc0 cc1}; do
+for program in $programs; do
     eval "modules=\$$program"
     tools/check-links.py $(for module in $modules $library; do echo "$work_dirpath/$module.s"; done)
 done
 if [ -n "${CHECK_ONLY:-}" ]; then exit; fi
-console stop >/dev/null 2>&1 || true
-floppy_filepath=$PWD/build/console/self.dsd
-mkdir -p build/console
-tools/blank-floppy.py "$floppy_filepath"
-console launch --preset model-b-plus-32016-copro -- --speed 50 --floppy "0:$floppy_filepath" >/dev/null
-console run "*Panos" --prompt "->" --timeout 120 >/dev/null
-n=0
-for module in $library; do      # on the second side, for all three
-    n=$((n + 1))
-    name=$(printf 'l%d%.5s' $n "$module")
-    console put $work_dirpath/$module.aof --as ::2.$name-aof >/dev/null
-done
-on_floppy=
-for program in ${PROGRAMS:-cpp cc0 cc1}; do
-    eval "modules=\$$program"
-    for name in $on_floppy; do console rm "$name-aof" >/dev/null; done
-    on_floppy=
-    n=0
-    for module in $modules; do
-        n=$((n + 1))
-        # DFS allows seven characters
-        name=$(printf 'p%d%.4s' $n "$module" | tr -d _)
-        console put $work_dirpath/$module.aof --as $name-aof >/dev/null
-        on_floppy="$on_floppy $name"
-    done
-    panos "set dir dfs::0" >/dev/null
-    panos "link p*,dfs::2.l* c,pas -image adfs::0.\$.$program-rif" 200
-done
-panos "cat adfs::0.\$ -full"
 
-# Keep the hard disc, for tests/run-self.sh
-machine_dirpath=$(python3 -c 'import json; print(json.load(open("build/console/default.json"))["machine_dirpath"])')
-for kind in dat dsc; do cp "$machine_dirpath"/panos-*."$kind" $work_dirpath/panos."$kind"; done
-console stop >/dev/null
+# Link each program on a machine of its own, with the objects on its hard disc
+blank_filepath=${PANOS_DISC_FILEPATH:-${BEEBIUM_DIRPATH:-../beebium}/discs/library/panos-1_40-winchester-30mb.dat}
+link() {   # PROGRAM MODULE ...
+    program=$1; shift
+    link_dirpath=$PWD/$work_dirpath/link/$program
+    rm -rf "$link_dirpath"
+    mkdir -p "$link_dirpath/console"
+    export BEEBIUM_CONSOLE_DIRPATH="$link_dirpath/console"
+    cp "$blank_filepath" "$link_dirpath/disc.dat"
+    cp "${blank_filepath%.dat}.dsc" "$link_dirpath/disc.dsc"
+    n=0 files=
+    for module in "$@"; do      # ADFS allows ten characters
+        n=$((n + 1))
+        files="$files $work_dirpath/$module.aof link.$(printf 'p%02d%.6s' $n "$module" | tr -d _)-aof"
+    done
+    tools/adfs-file.sh put "$link_dirpath/disc.dat" $files
+    tools/console.sh --name "link$program" launch --preset model-b-plus-32016-copro -- --speed 50 \
+        --scsi-hdd "id=disc:image=$link_dirpath/disc.dat" >/dev/null 2>&1
+    for line in "*Panos" "set dir adfs::0.\$.link" "link p* c,pas -image $program-rif"; do
+        tools/console.sh --name "link$program" run "$line" --prompt "->" --timeout 300 | tr -d '\r'
+    done > "$link_dirpath/log.txt" 2>&1
+    tools/console.sh --name "link$program" stop >/dev/null
+    tools/adfs-file.sh get "$link_dirpath/disc.dat" "link.$program-rif" "$work_dirpath/$program.rif" &&
+        ! grep -iE "error|undefined|no definition" "$link_dirpath/log.txt" || {
+            echo "$program: not linked"; cat "$link_dirpath/log.txt"; exit 1; }
+    rm -f "$link_dirpath"/disc.d*
+}
+pids=
+for program in $programs; do
+    eval "modules=\$$program"
+    rm -f "$work_dirpath/$program.rif"
+    link $program $modules $library & pids="$pids $!"
+done
+status=0
+for pid in $pids; do wait $pid || status=1; done
+[ $status = 0 ] || exit 1
+
+# The hard disc with all of it, for the tests
+cp "$blank_filepath" $work_dirpath/panos.dat
+cp "${blank_filepath%.dat}.dsc" $work_dirpath/panos.dsc
+set -- lib/panos/pcc.cmd PanosLib.pcc-cmd
+for program in $programs; do set -- "$@" $work_dirpath/$program.rif PanosLib.$program-rif; done
+for h_filepath in $(cd lib/include && find . -name '*.h'); do
+    name=${h_filepath#./}
+    set -- "$@" "lib/include/$name" "PanosLib.pcc.$(echo "${name%.h}" | tr / .)-h"
+done
+for module in $library; do set -- "$@" "$work_dirpath/$module.aof" "PanosLib.pcc.$module-aof"; done
+tools/adfs-file.sh put $work_dirpath/panos.dat "$@"
+ls -l $work_dirpath/*.rif

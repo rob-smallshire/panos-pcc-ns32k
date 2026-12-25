@@ -23,6 +23,7 @@ FILE _files[FOPEN_MAX] = {
 int ansi_main(int, char **);
 void exit(int);		/* Acorn's, which knows nothing of these streams */
 
+/* A command file goes on after a program unless its result is -64 or less (CLI$Stop), so 1 becomes -64 */
 void ansi_exit(int status)
 {
 	FILE *f;
@@ -30,7 +31,7 @@ void ansi_exit(int status)
 	for (f = _files; f < _files + FOPEN_MAX; f++)
 		if (f->_flag & USED)
 			fclose(f);
-	exit(status);
+	exit(status > 0 ? -63 - (status & 255) : status);
 }
 
 int main(int argc, char **argv)
