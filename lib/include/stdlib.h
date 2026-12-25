@@ -6,7 +6,8 @@
 int abs(int);
 int atoi(const char *);
 long atol(const char *);
-double atof(const char *);
+double atof(const char *), strtod(const char *, char **);
+#define strtold strtod
 void abort(void);
 void *bsearch(const void *, const void *, size_t, size_t, int (*)(const void *, const void *));
 void *calloc(size_t, size_t);

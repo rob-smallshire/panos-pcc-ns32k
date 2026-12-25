@@ -30,7 +30,7 @@ def expected(c_filepath):
 
 
 def pandora_run(c_filepath, variant, *options):
-    command = [sys.executable, ROOT_DIRPATH / "tools/pandora-run.py", c_filepath, ROOT_DIRPATH / "lib/longlong.c",
+    command = [sys.executable, ROOT_DIRPATH / "tools/pandora-run.py", c_filepath, ROOT_DIRPATH / "lib/longlong.c", ROOT_DIRPATH / "lib/longflt.c",
                "--keep", WORK_DIRPATH / c_filepath.stem / variant, *VARIANTS[variant], *options]
     return subprocess.run([str(argument) for argument in command], capture_output=True, encoding="latin-1")
 

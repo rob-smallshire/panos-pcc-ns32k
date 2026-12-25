@@ -10,6 +10,7 @@
 #define VERSSTR "Portable C Compiler 1.2.0.DEVEL for ns32k-acorn-panos"
 #define HOST_LITTLE_ENDIAN 1
 #define TARGET_LITTLE_ENDIAN 1
+#define HAVE_MKSTEMP 1		/* not so, but it is only for the driver */
 #define HAVE_SNPRINTF 1
 #define HAVE_VSNPRINTF 1
 #define HAVE_STDINT_H 1
