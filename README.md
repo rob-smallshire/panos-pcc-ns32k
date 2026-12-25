@@ -71,3 +71,7 @@ PCC can call Panos's own procedures, which remove their arguments themselves. De
     int SaveFile(const char *name, size_t length, size_t size, const char *data) __attribute__((stdcall));
 
 Acorn's compiler has `asm` for this. It works for calls by name, not through a pointer.
+
+## Licence
+
+[BSD 2-Clause](LICENSE). PCC itself, panasm and the emulator have licences of their own, and Panos is Acorn's: no part of it is here.
