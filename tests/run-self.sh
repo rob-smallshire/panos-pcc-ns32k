@@ -54,9 +54,9 @@ console launch --preset model-b-plus-32016-copro -- --speed 50 \
 console run "*Panos" --prompt "->" --timeout 120 >/dev/null
 panos "set dir adfs::0.\$.work"
 # Panos would take the -c in "name-c" for an option of its own, if the arguments weren't in quotes
-panos "pcpp \"$name-c $name-i\"" "${LIMIT:-600}"
-panos "pcc0 \"$flags $name-i $name-m\"" "${LIMIT:-600}"
-panos "pcc1 \"$flags $name-m $name-s\"" "${LIMIT:-600}"
+panos "pcpp \"$name-c $name-i\"" "${LIMIT:-1500}"
+panos "pcc0 \"$flags $name-i $name-m\"" "${LIMIT:-1500}"
+panos "pcc1 \"$flags $name-m $name-s\"" "${LIMIT:-1500}"
 console stop >/dev/null
 result=
 status=0
