@@ -19,7 +19,7 @@ int main(int argc, char **argv)
 	rewind(f); for (i = 0; i < 2000; i++) if (getw(f) != i * 7919) bad++;
 	printf("bad %d eof %d %d\n", bad, getw(f), feof(f) != 0);
 	fseek(f, 800L, SEEK_SET); putw(-5, f); fseek(f, 796L, SEEK_SET); printf("update %d", getw(f) == 199 * 7919); printf(" %d", getw(f)); printf(" %d\n", getw(f) == 201 * 7919); fclose(f);
-	f = tmpfile(); fseek(f, 3000L, SEEK_SET); putw(7, f); fseek(f, 2996L, SEEK_SET); i = getw(f); printf("hole %d %d end %d\n", i, getw(f), getw(f)); fclose(f);
+	f = tmpfile(); fseek(f, 3000L, SEEK_SET); putw(7, f); fseek(f, 2996L, SEEK_SET); i = getw(f); printf("hole %d", i); printf(" %d", getw(f)); printf(" end %d\n", getw(f)); fclose(f);
 	if ((f = fopen("store:lines", "w")) == NULL) return 1;
 	for (i = 0; i < 5; i++) fprintf(f, "line %03d %-6s|%6.2f|%lld\n", i, "ab", i / 3.0, 123456789012345LL * i);
 	fclose(f); f = fopen("store:lines", "r"); while (fgets(line, 80, f)) printf("%s", line); fclose(f);

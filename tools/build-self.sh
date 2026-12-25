@@ -1,9 +1,9 @@
 #!/bin/sh
 # Build PCC with itself for Panos: cpp, cc0 (pass 1) and cc1 (pass 2), as Panos programs in build/self.
-# Links them on an emulated machine, which is left running.
+# Links them on an emulated machine, and keeps its hard disc as build/self/panos.dat, with the programs in $.
 set -eu
 cd "$(dirname "$0")/.."
-work_dirpath=build/self
+work_dirpath=${SELF_DIRPATH:-build/self}
 console() { tools/console.sh "$@"; }
 panos() { console run "$1" --prompt "->" --timeout "${2:-60}" | tr -d '\r'; }
 
@@ -24,15 +24,9 @@ for program in ${PROGRAMS:-cpp cc0 cc1}; do
 done
 if [ -n "${CHECK_ONLY:-}" ]; then exit; fi
 console stop >/dev/null 2>&1 || true
-# An empty floppy with two sides: 80 tracks of 10 sectors on each, tracks of the two alternating
 floppy_filepath=$PWD/build/console/self.dsd
-python3 - "$floppy_filepath" <<'END'
-import sys
-catalogue = bytes(256) + bytes(5) + bytes([0, 800 >> 8, 800 & 255]) + bytes(248)
-track = bytes(2560)
-sides = catalogue + track[512:]
-open(sys.argv[1], "wb").write(sides * 2 + track * 158)
-END
+mkdir -p build/console
+tools/blank-floppy.py "$floppy_filepath"
 console launch --preset model-b-plus-32016-copro -- --speed 50 --floppy "0:$floppy_filepath" >/dev/null
 console run "*Panos" --prompt "->" --timeout 120 >/dev/null
 n=0
@@ -58,3 +52,8 @@ for program in ${PROGRAMS:-cpp cc0 cc1}; do
     panos "link p*,dfs::2.l* c,pas -image adfs::0.\$.$program-rif" 200
 done
 panos "cat adfs::0.\$ -full"
+
+# Keep the hard disc, for tests/run-self.sh
+machine_dirpath=$(python3 -c 'import json; print(json.load(open("build/console/default.json"))["machine_dirpath"])')
+for kind in dat dsc; do cp "$machine_dirpath"/panos-*."$kind" $work_dirpath/panos."$kind"; done
+console stop >/dev/null
