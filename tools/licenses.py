@@ -23,3 +23,8 @@ def pcc_licenses(pcc_dirpath):
     if len(wanted) != 4:
         sys.exit("LICENSE.md of PCC does not have the four parts expected")
     return "\n".join(re.sub(r"^```.*\n", "", part, flags=re.MULTILINE).strip() + "\n" for part in wanted)
+
+
+def library_licenses(root_dirpath):
+    """The license of this project, and the notices of the mathematical functions that came from elsewhere."""
+    return "\n".join((root_dirpath / name).read_text() for name in ("LICENSE", "lib/LICENSE-maths.txt"))

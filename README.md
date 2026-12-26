@@ -56,7 +56,7 @@ This puts the compiler on the hard disc of a machine that runs Panos, and compil
 
 - a 32016 with 1 MB of memory,
 - Panos on a hard disc, with Acorn's linker and its C and Pascal libraries, and
-- 750 KB free on that disc.
+- 800 KB free on that disc.
 
 ### 1. Get the floppies
 
@@ -66,7 +66,7 @@ the machine:
 | your machine | download | |
 |---|---|---|
 | any | `disc1.dsd` and `disc2.dsd` | two DFS floppies, of 80 tracks and two sides |
-| a 32016 of 8 or 10 MHz, with an ADFS that reads floppies | `.adl` | one ADFS floppy, of 640 KB |
+| a 32016 of 8 or 10 MHz, with an ADFS that reads floppies | `disc1.adl` and `disc2.adl` | two ADFS floppies, of 640 KB |
 | Panos on an Econet file server | `.zip` | see [below](#from-a-file-server) |
 
 A 6 MHz 32016 needs ADFS 1.40, which can't read floppies, so there it must be the DFS pair. For a real machine, write the images to
@@ -95,11 +95,13 @@ this for both discs instead:
 -> dfs::1.install -this dfs::1 -other dfs::3
 ```
 
-**From the ADFS floppy:** put it in drive 0, which ADFS calls drive 4 when there is a hard disc, and type
+**From the ADFS floppies:** put disc 1 in drive 0, which ADFS calls drive 4 when there is a hard disc, and type
 
 ```
 -> adfs::4.$.install
 ```
+
+When it says that disc 1 is done, change the disc and type the same again.
 
 Either way, it is done when you see
 
@@ -230,12 +232,46 @@ All the functions of ANSI C are there, but for those on multibyte characters and
 
 - `time` gives -1 if Panos's clock isn't set, and Panos accepts no year after 1999. `clock` counts hundredths of a second of real
   time, by the BBC Micro's own clock, which always runs.
-- The floating point unit has no infinities, so `HUGE_VAL` is the largest number.
+- The floating point unit has no infinities or NaNs: see [below](#mathematical-functions).
 - `signal` does nothing.
 
 It also replaces the start of a program, Acorn's module `C_INIT`, which can overwrite a byte of Panos when a program is run
 from a command file with a `.key` line
 ([issue 31](https://github.com/rob-smallshire/acorn-32016-notes/issues/31)). A program linked without this library still has that fault.
+
+### Mathematical functions
+
+`math.h` and `tgmath.h` have all the functions and macros of C99, for `double`, `float` and `long double`, which is the same as
+`double`. They replace Acorn's too, some of which are wrong: its `floor` and `ceil` don't return their results, and its `sqrt(4.0)` is
+less than 2 ([issue 36](https://github.com/rob-smallshire/acorn-32016-notes/issues/36)). There is no `fenv.h` and no `complex.h`.
+
+The NS32081 stops the program when it calculates with an infinity or a NaN, or would make one. So:
+
+- `INFINITY` and `NAN` can be stored, passed, returned and printed, and given to the functions and macros of `math.h`. Anything else
+  stops the program, such as adding, comparing with `<` or `==`, negating, or converting between `float` and `double`. Use
+  `isgreater`, `isless` and the others, and `copysign`, if a number may be one of them.
+- A result that is too large is `HUGE_VAL`, the largest number, not an infinity, and `errno` is `ERANGE`. It is the same for a pole,
+  such as `log(0)`. A result that is too small is 0, as there are no denormal numbers.
+- An argument with no result, such as `sqrt(-1)`, gives a NaN, and `errno` is `EDOM`.
+
+These functions are exact, or correctly rounded: `sqrt`, `fma`, `fmod`, `remainder`, `remquo`, `floor`, `ceil`, `trunc`, `round`,
+`rint`, `nearbyint`, `lround`, `lrint`, `llround`, `llrint`, `modf`, `frexp`, `ldexp`, `scalbn`, `scalbln`, `logb`, `ilogb`, `fabs`,
+`copysign`, `nextafter`, `nexttoward`, `fdim`, `fmax`, `fmin`, and their `float` versions. The others are approximate. This is the
+largest error found in some thousands of arguments, in units in the last place, where correct rounding gives 0.5:
+
+| functions | largest error |
+|---|---|
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `exp`, `exp2`, `expm1`, `log`, `log2`, `log10`, `log1p`, `pow`, `cbrt`, `hypot`, `erf` | 0.9 |
+| `acosh`, `atan2`, `asinh`, `cosh` | 1.2 |
+| `sinh`, `atanh`, `tanh`, `erfc` | 2.1 |
+| `tgamma` | 6.2 |
+| `lgamma` | 1,300, near its zeros at negative arguments |
+
+`sin`, `cos` and `tan` are as good for large arguments. The `float` versions calculate in `double`, so all but `lgammaf` are nearly
+always correctly rounded.
+
+On a 6 MHz 32016 most take about 1 ms, `sqrt` 1.6 ms, `pow` 3 ms, `tgamma` 6 ms, `fma` 12 ms, and `fmod` 0.5 ms for each bit that
+the quotient has.
 
 ### Calling Panos
 

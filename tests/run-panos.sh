@@ -13,10 +13,10 @@ panos() { console run "$1" --prompt "->" --timeout "${2:-60}" | tr -d '\r'; }
 MAIN= tools/panos-compile.sh $work_dirpath tests/panos/floats.c tests/panos/abi-main.c lib/longlong.c
 MAIN= tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
 
-tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/panosapi.c tests/panos/ansi.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
+tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/panosapi.c tests/panos/ansi.c tests/panos/maths.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
 
 console read >/dev/null 2>&1 || {
-    console launch --preset model-b-plus-32016-copro -- --speed 10 >/dev/null
+    console launch --preset model-b-plus-32016-copro -- --speed 50 >/dev/null
     console run "*Panos" --prompt "->" --timeout 120 >/dev/null
 }
 console put $work_dirpath/floats.aof --as floats-aof
@@ -27,7 +27,7 @@ console put tests/panos/abi-half.c --as abicc-c
 console put tests/panos/abi.h --as abi-h
 for aof_filepath in $work_dirpath/lib/*.aof; do
     name=$(basename "$aof_filepath" .aof)
-    case $name in files|panosapi|ansi) continue ;; esac
+    case $name in files|panosapi|ansi|maths) continue ;; esac
     name=k$(printf '%.6s' "$name")
     console put "$aof_filepath" --as "$name-aof" >/dev/null
 done
@@ -44,15 +44,15 @@ done
     panos "link abimain,abipcc,abicc c,pas"
 } > $work_dirpath/build.txt
 status=0
-for program in floats abimain files ansi api; do
+for program in floats abimain files ansi maths api; do
     # These are linked one at a time, as the floppy hasn't room for all of them
     source=$program libraries=c,pas
     case $program in api) source=panosapi libraries=panos,c,pas ;; esac
-    case $program in files|ansi|api)
+    case $program in files|ansi|maths|api)
         console put $work_dirpath/lib/$source.aof --as $program-aof
         panos "link $program,k* $libraries" 300 >> $work_dirpath/build.txt ;;
     esac
-    panos "$program abc" | grep -v "^heap [0-9]" | sed -e "/^$program abc\$/d" -e '/^-> *$/d' > "$work_dirpath/$program.out"
+    panos "$program abc" 300 | grep -v "^heap [0-9]" | sed -e "/^$program abc\$/d" -e '/^-> *$/d' > "$work_dirpath/$program.out"
     if diff "tests/panos/$program.expected" "$work_dirpath/$program.out"; then
         echo "$program: ok"
     else

@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT_DIRPATH = Path(__file__).resolve().parents[1]
 DRIVE = int(os.environ.get("DRIVE", "0"))
 FORMAT = os.environ.get("FORMAT", "dfs")
-SUFFIXES = {"dfs": "-disc[12].dsd", "adfs": ".adl", "zip": ".zip"}
+SUFFIXES = {"dfs": "-disc[12].dsd", "adfs": "-disc[12].adl", "zip": ".zip"}
 PRESET = "model-b-plus-large-32016-copro" if FORMAT == "adfs" else "model-b-plus-32016-copro"
 WORK_DIRPATH = ROOT_DIRPATH / f"build/floppytest-{FORMAT}{DRIVE}"
 shutil.rmtree(WORK_DIRPATH, ignore_errors=True)
@@ -30,7 +30,7 @@ from beebium.console.session import Console
 from oaknut.adfs import ADFS
 
 disc_filepaths = sorted(Path(sys.argv[1]).glob(f"panos-pcc-*{SUFFIXES[FORMAT]}"))
-if len(disc_filepaths) != (2 if FORMAT == "dfs" else 1):
+if len(disc_filepaths) != (1 if FORMAT == "zip" else 2):
     sys.exit(f"{len(disc_filepaths)} files for {FORMAT} in {sys.argv[1]}")
 floppy_filepaths = [Path(shutil.copy(path, WORK_DIRPATH)) for path in disc_filepaths]
 # The disc is in the released Beebium, not in a source tree
@@ -72,8 +72,16 @@ times = []        # emulated
 
 
 def install_from_dfs():
-    install = f"dfs::{DRIVE}.install" + (f" -this dfs::{DRIVE} -other dfs::{DRIVE + 2}" if DRIVE else "")
-    panos(f"copy dfs::{DRIVE}.readme-txt", "TO INSTALL IT", "Caldera")
+    install_from(f"dfs::{DRIVE}", f" -this dfs::{DRIVE} -other dfs::{DRIVE + 2}")
+
+
+def install_from_adfs():
+    install_from(f"adfs::{DRIVE + 4}.$", f" -from adfs::{DRIVE + 4}.$")
+
+
+def install_from(root, arguments):
+    install = f"{root}.install" + (arguments if DRIVE else "")
+    panos(f"copy {root}.readme-txt", "TO INSTALL IT", "Caldera")
     panos(install, "Disc 1 is done")
     drive = console._bbc.disc.drive(DRIVE)
     drive.eject()
@@ -83,13 +91,6 @@ def install_from_dfs():
     panos(install, "PCC is installed")
     if AGAIN:
         panos(install, "PCC is installed")
-
-
-def install_from_adfs():
-    root = f"adfs::{DRIVE + 4}.$"
-    panos(f"copy {root}.readme-txt", "TO INSTALL IT", "Caldera")
-    for _ in range(1 + AGAIN):
-        panos(f"{root}.install" + (f" -from {root}" if DRIVE else ""), "PCC is installed")
 
 
 try:

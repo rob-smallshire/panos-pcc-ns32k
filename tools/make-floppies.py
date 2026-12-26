@@ -1,9 +1,10 @@
-"""Make the floppies that install PCC on Panos, from build/self: two for DFS, or one for ADFS; and a zip for a file server.
+"""Make the floppies that install PCC on Panos, from build/self: two for DFS, or two for ADFS; and a zip for a file server.
 
     uv run --locked python tools/make-floppies.py OUTPUT_DIRPATH
 
 They are panos-pcc-VERSION-disc1.dsd and -disc2.dsd, of 80 tracks and two sides, with the tracks of the two alternating,
-and panos-pcc-VERSION.adl, of ADFS's format L, 640 KB, for a 32016 fast enough for an ADFS with a floppy driver.
+and panos-pcc-VERSION-disc1.adl and -disc2.adl, of ADFS's format L, 640 KB, for a 32016 fast enough for an ADFS with a
+floppy driver.
 panos-pcc-VERSION.zip has the files as they are when installed, with their RISC OS types, to unpack on an Econet file server.
 Run tools/build-self.sh first. PCC_DIRPATH and PANASM_DIRPATH are as for that.
 
@@ -18,7 +19,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from licenses import copyrights, pcc_licenses
+from licenses import copyrights, library_licenses, pcc_licenses
 from oaknut.adfs import ADFS, ADFS_L
 from oaknut.dfs import ACORN_DFS_80T_DOUBLE_SIDED_INTERLEAVED, DFS
 from oaknut.disc.mount import resolve_mount
@@ -60,11 +61,11 @@ When that is done, put in disc 2 and type the same again. For drive 1:
 
    dfs::1.install -this dfs::1 -other dfs::3
 """
-ADFS_INSTALL = """put the disc in drive 0, which is 4 to ADFS, and type
+ADFS_INSTALL = """put disc 1 in drive 0, which is 4 to ADFS, and type
 
    adfs::4.$.install
 
-or for drive 1:
+When that is done, put in disc 2 and type the same again. For drive 1:
 
    adfs::5.$.install -from adfs::5.$
 """
@@ -76,7 +77,7 @@ PanosLib that is there. The directory pcc has this file and an example.
 
 def documents(install):
     license_text = text("license.txt", COPYRIGHTS=copyrights(PCC_DIRPATH), PCC=pcc_licenses(PCC_DIRPATH),
-                        LIBRARY=(ROOT_DIRPATH / "LICENSE").read_text(), PANASM=(PANASM_DIRPATH / "LICENSE").read_text())
+                        LIBRARY=library_licenses(ROOT_DIRPATH), PANASM=(PANASM_DIRPATH / "LICENSE").read_text())
     return {"readme-txt": text("readme.txt", INSTALL=install), "license-txt": license_text, "hello-c": text("hello.c"),
             "pcc-cmd": (ROOT_DIRPATH / "lib/panos/pcc.cmd").read_bytes()}
 
@@ -158,13 +159,18 @@ def write_zip(filepath):
     print(f"{filepath.name}: {len(files)} files, {filepath.stat().st_size} bytes")
 
 
-def write_adfs(filepath, title):
-    """The one ADFS floppy. All is at the root, and has as few types as can be, as each directory takes 1280 bytes."""
-    files = {"install-cmd": text("install-adfs.cmd"), **documents(ADFS_INSTALL), **panos_library()}
-    files["hello-txt"] = files.pop("hello-c")
+def adfs_discs():
+    """The files of each ADFS floppy: the programs, and the library. All are at the root, so that few directories are needed."""
+    files = panos_library()
+    programs = {name: data for name, data in files.items() if name.endswith("-rif")}
+    rest = {name.removeprefix("pcc/").replace("/", "-"): data for name, data in files.items() if name not in programs}
     for name in ("stat", "types"):
-        files[f"{name}-txt"] = files.pop(f"pcc/sys/{name}-h")
-    files = {name.removeprefix("pcc/"): data for name, data in files.items()}
+        rest[f"{name}-txt"] = rest.pop(f"sys-{name}-h")
+    return [{"install-cmd": text("install-adfs1.cmd"), **documents(ADFS_INSTALL), **programs},
+            {"install-cmd": text("install-adfs2.cmd"), **rest}]
+
+
+def write_adfs(filepath, title, files):
     filepath.unlink(missing_ok=True)
     with ADFS.create_file(filepath, ADFS_L, title=title) as disc:
         for name, data in files.items():
@@ -204,5 +210,6 @@ if __name__ == "__main__":
         old_filepath.unlink()
     for number, sides in enumerate(discs(), 1):
         write(output_dirpath / f"panos-pcc-{VERSION}-disc{number}.dsd", f"PCC {VERSION} {number}"[:12], sides)
-    write_adfs(output_dirpath / f"panos-pcc-{VERSION}.adl", f"PCC {VERSION}")
+    for number, files in enumerate(adfs_discs(), 1):
+        write_adfs(output_dirpath / f"panos-pcc-{VERSION}-disc{number}.adl", f"PCC {VERSION} {number}", files)
     write_zip(output_dirpath / f"panos-pcc-{VERSION}.zip")

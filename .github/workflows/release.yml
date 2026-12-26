@@ -35,7 +35,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           version=${GITHUB_REF_NAME#v}
-          for suffix in -disc1.dsd -disc2.dsd .adl .zip -cross-{linux-x86_64,linux-aarch64,macos-universal}.tar.gz; do
+          for suffix in -disc1.dsd -disc2.dsd -disc1.adl -disc2.adl .zip -cross-{linux-x86_64,linux-aarch64,macos-universal}.tar.gz; do
             test -f "downloads/panos-pcc-$version$suffix"
           done
           (cd downloads && sha256sum -- * > SHA256SUMS)
@@ -44,12 +44,13 @@ jobs:
 
           ## To run on Panos
 
-          It needs 1 MB of memory in the 32016, Panos with Acorn's linker and libraries, and 750 KB of a hard disc or file
+          It needs 1 MB of memory in the 32016, Panos with Acorn's linker and libraries, and 800 KB of a hard disc or file
           server. There are three ways to install it:
 
           - `disc1.dsd` and `disc2.dsd`, for any machine: two DFS floppies of 80 tracks and two sides. Put disc 1 in drive 0
             and type `dfs::0.install`. When it is done, put in disc 2 and type the same again.
-          - `.adl`, for a 32016 of 8 or 10 MHz: one ADFS floppy of 640 KB. Put it in drive 0 and type `adfs::4.$.install`.
+          - `disc1.adl` and `disc2.adl`, for a 32016 of 8 or 10 MHz: two ADFS floppies of 640 KB. Put disc 1 in drive 0 and
+            type `adfs::4.$.install`. When it is done, put in disc 2 and type the same again.
             At 6 MHz use the DFS floppies, as ADFS 1.40, which a 6 MHz 32016 needs, can't read floppies.
           - `.zip`, for an Econet file server: unpack it there with an archiver that keeps RISC OS file types, such as
             SparkFS, so that its `PanosLib` joins the one that is there.

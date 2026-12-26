@@ -15,7 +15,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-from licenses import copyrights, pcc_licenses
+from licenses import copyrights, library_licenses, pcc_licenses
 
 ROOT_DIRPATH = Path(__file__).resolve().parents[1]
 PCC_DIRPATH = Path(os.environ.get("PCC_DIRPATH", ROOT_DIRPATH / "../pcc"))
@@ -68,7 +68,7 @@ def main(platform, output_dirpath):
             text("readme.txt", SYSTEM=SYSTEMS[platform], NOTE="" if linux else MACOS_NOTE))
         (package_dirpath / "LICENSES.txt").write_text(
             text("licenses.txt", MUSL=MUSL_NOTE if linux else "", COPYRIGHTS=copyrights(PCC_DIRPATH),
-                 PCC=pcc_licenses(PCC_DIRPATH), LIBRARY=(ROOT_DIRPATH / "LICENSE").read_text(),
+                 PCC=pcc_licenses(PCC_DIRPATH), LIBRARY=library_licenses(ROOT_DIRPATH),
                  PANASM=(PANASM_DIRPATH / "LICENSE").read_text()))
         subprocess.run([command_filepath, *(ROOT_DIRPATH / "lib" / f"{name}.c" for name in library)],
                        cwd=package_dirpath / "lib", check=True)

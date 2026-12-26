@@ -78,6 +78,10 @@ jobs:
         if: matrix.part == 'code'
         run: python3 tests/run-pandora.py --jobs 4
 
+      - name: Test the mathematical functions without Panos
+        if: matrix.part == 'code'
+        run: tests/check-maths.sh accuracy
+
       - name: Test its code with random programs
         if: matrix.part == 'code'
         run: python3 tests/run-pandora.py --jobs 4 --random 12
