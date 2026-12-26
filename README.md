@@ -232,7 +232,7 @@ from a command file with a `.key` line
 
 `panos.h` declares Panos's own procedures, as the
 [Panos Programmer's Reference Manual](https://chrisacorns.computinghistory.org.uk/docs/Acorn/Sci/AcornScientific_PRM.pdf)
-describes them:
+describes them. It is newer than release 0.3.0, whose downloads don't have it.
 
 ```c
 #include <stdio.h>
@@ -259,7 +259,9 @@ Name Panos's library first when you link such a program. The linker's warning th
 - A procedure's first result is the function's own, and a negative one is an error. Any other results come back through
   pointers, which go before the arguments.
 - A `STRING` is two arguments: its characters and its length. As a result it is a buffer, its size, and a pointer to where the
-  length goes. Panos puts no 0 at its end.
+  length goes, except that a `STRING` that is the first result, as of `Arguments`, has no such pointer: the function returns
+  its length. Panos puts no 0 at its end.
+- A record, such as the `BTim` of `BinaryTime`, is a `struct`, always given by a pointer to it.
 - Call the procedures by name, not through pointers to them. Don't give Panos a function of yours to call with
   arguments, as for `Expand`: PCC's functions leave them on the stack, and Panos expects them to be removed.
 - The versions whose names start with `X` aren't in `panos.h`, as they would double the time that it takes to compile. On a

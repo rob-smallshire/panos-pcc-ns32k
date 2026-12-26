@@ -22,10 +22,15 @@ copy the objects of lib to PanosLib:pcc in the same way. Then, on Panos:
     link hello,PanosLib:pcc.* c,pas
     hello
 
+For a program that includes panos.h, to call Panos itself, name Panos's
+library first:
+
+    link NAME,PanosLib:pcc.* panos,c,pas
+
 WHAT IS HERE
   bin/panos-pcc   the command, a shell script
   libexec         its programs: the preprocessor, compiler and assembler
-  include         the headers
+  include         the headers; panos.h has the prototypes of Panos's procedures
   lib             the library's objects, for the linker on Panos
 @NOTE@
 More, and where to report faults:
