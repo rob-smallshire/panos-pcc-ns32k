@@ -323,8 +323,8 @@ calls, but in the dialect of Acorn's cc, which declares the procedures with `asm
 
 - The language is that of PCC, which is still developed: C99, much of C11, such as `_Generic`, `_Static_assert` and anonymous
   unions, and many of GNU C's extensions, such as `typeof`, statement expressions, computed `goto` and ranges in `case`.
-  `__attribute__((weak))` doesn't work, as `panasm` has no weak symbols. The [library](#the-library) has all of ANSI C
-  and part of C99.
+  `__attribute__((weak))` makes an ordinary symbol, with a warning, as Acorn's object format has no weak ones: another
+  definition of the same name is an error when linking. The [library](#the-library) has all of ANSI C and part of C99.
 - PCC compiles itself on Panos. The native `pcpp`, `pcc0` and `pcc1` give exactly the same results as the cross-compiler
   for all of PCC's own sources, and for the test programs. 1 MB of memory is enough for all of them but one. The largest of
   those is `trees.c`, 78,550 bytes after preprocessing.
