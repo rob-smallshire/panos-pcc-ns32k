@@ -267,6 +267,11 @@ Name Panos's library first when you link such a program. The linker's warning th
 - The versions whose names start with `X` aren't in `panos.h`, as they would double the time that it takes to compile. On a
   6 MHz 32016 it adds about 20 seconds. `tools/make-panos-h.py NAME ...` prints the prototypes of any procedures, those too.
 
+Some of the procedures have faults: see the notes on [Panos's library](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/panos/library-faults.md)
+and [its files](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/panos/file-faults.md). The notes on
+[calling Panos from C](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/panos/calling-panos-from-c.md) have useful
+calls, but in the dialect of Acorn's cc, which declares the procedures with `asm`; with PCC, include `panos.h` instead.
+
 ## What works, and what doesn't
 
 - PCC compiles itself on Panos. The native `pcpp`, `pcc0` and `pcc1` give exactly the same results as the cross-compiler
