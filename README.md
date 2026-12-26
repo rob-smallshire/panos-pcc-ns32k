@@ -53,9 +53,9 @@ These should be able to run it too, but **nobody has tried yet**. Please open an
 | [B-Em](https://github.com/stardot/b-em) | an emulator of the BBC Micro, which has a 32016 second processor |
 | [MAME](https://www.mamedev.org/) | it has Acorn's 32016 second processor among the BBC Micro's Tube devices |
 
-The compiled programs are ordinary Panos programs. The compiler itself is too big for floppies to be practical. With an
-ordinary ADFS [the end of a file may be lost](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/panos/adfs.md)
-when it is loaded into the 32016: use ADFS 1.40.
+The compiled programs are ordinary Panos programs. The compiler itself is too big for floppies to be practical. On a
+6 MHz 32016, an ordinary ADFS [may lose the end of a file](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/panos/adfs.md)
+when it is loaded: use ADFS 1.40. At 8 or 10 MHz any ADFS will do.
 
 ## What works, and what doesn't
 
@@ -82,6 +82,17 @@ when it is loaded into the 32016: use ADFS 1.40.
   | all 12 files of panasm, compiled and linked | 77 min | 53 min |
   | PCC itself and its library: 46 files compiled, 3 programs linked | 4 h 35 min, without `pcc1` and `panasm` on `cgram.c`, and the links | 3 h 45 min |
   | `panasm` alone, on the 138 KB that the compiler makes of `trees.c` | 6 min 6 s | 4 min 13 s |
+
+## Install it on Panos
+
+Each [release](https://github.com/rob-smallshire/panos-pcc-ns32k/releases) from 0.2.0 has two floppy images, `disc1.dsd` and `disc2.dsd`,
+which install the compiler on a hard disc with Panos. They are Acorn DFS discs of 80 tracks and two sides, and hold PCC, its
+library, and panasm. Put disc 1 in drive 0 and type at Panos:
+
+    dfs::0.install
+
+When it is done, put in disc 2 and type the same again. Then `pcc hello` compiles the example. The `readme-txt` on disc 1 tells
+more. To build it yourself, read on.
 
 ## Getting started
 
@@ -235,8 +246,10 @@ Acorn's compiler has `asm` for this. It works for calls by name, not through a p
 | `tests/run-panos.sh` | linking, calls to and from code by cc 1.6, floating point, and the library, on Panos |
 | `tests/run-pcc.sh` | the command `pcc`: compile, link and run a program on Panos, and stop at errors |
 | `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |
+| `tests/run-floppies.py build/floppies` | the floppies: install from them, compare every file, and compile the example |
 
-`tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The last two need `tools/build-self.sh` first. To try
+`tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The last three need `tools/build-self.sh` first,
+and the floppies `tools/make-floppies.py build/floppies` too: run both Python scripts with `uv run --locked python`. To try
 the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`. `cgram.i` needs the 4 MB board,
 which no released Beebium has yet, so it takes one built from source (see below):
 
@@ -259,6 +272,8 @@ After a change to the fork, push it, put its new commit in `pcc-commit.txt`, and
 uv run bump-my-version bump minor       # or patch, or major: edits the version, commits and tags
 git push --follow-tags
 ```
+
+GitHub Actions then runs all the tests, and if they pass, publishes the release with the floppies.
 
 ## See also
 

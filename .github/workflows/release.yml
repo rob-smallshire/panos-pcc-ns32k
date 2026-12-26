@@ -1,0 +1,51 @@
+# Pushing a version tag, which `uv run bump-my-version bump` makes, runs all the tests. Only if they pass are the floppies
+# that install PCC on Panos, which the tests have made and tried, published in a GitHub release.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    name: Publish the floppies
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: floppies
+          path: floppies
+
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          for number in 1 2; do test -f "floppies/panos-pcc-$version-disc$number.dsd"; done
+          (cd floppies && sha256sum -- *.dsd > SHA256SUMS)
+          cat > notes.md <<'EOF'
+          The Portable C Compiler for Panos, on Acorn's 32016 Second Processor, on two DFS floppies. They have 80 tracks and
+          two sides, and install it on a hard disc. You need 1 MB of memory in the 32016, and Panos with Acorn's linker and
+          C library.
+
+          Put disc 1 in drive 0 and type `dfs::0.install`. When it is done, put in disc 2 and type the same again. Then
+          `pcc hello` compiles the example. `copy dfs::0.readme-txt` shows the instructions on disc 1.
+
+          It is tested in emulation, with Beebium, and not yet on a real machine.
+
+          The programs contain parts of Acorn's C and Pascal libraries, copyright Acorn Computers. This product includes
+          software developed or owned by Caldera International, Inc. `license-txt` on disc 1 has all the licenses.
+          EOF
+          gh release create "$GITHUB_REF_NAME" floppies/* --verify-tag --title "PCC for Panos $version" --notes-file notes.md

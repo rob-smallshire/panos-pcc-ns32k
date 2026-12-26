@@ -1,0 +1,11 @@
+#include <stdio.h>
+
+int main(int argc, char **argv)
+{
+	int i;
+
+	printf("Hello from the %d\n", 32016);
+	for (i = 1; i < argc; i++)
+		printf("argument %d is %s\n", i, argv[i]);
+	return 0;
+}

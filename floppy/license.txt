@@ -1,0 +1,25 @@
+PCC for Panos is several programs, with several licenses:
+
+- pcpp, pcc0 and pcc1 are the Portable C Compiler, under the licenses of
+  BSD and ISC type in part 1;
+- the library, its headers, and what pcc needs to run on Panos are under
+  the BSD 2-Clause License in part 2;
+- panasm is under the MIT License in part 3;
+- all four programs contain parts of Acorn's C and Pascal libraries for
+  Panos, which its linker puts into every program. They are copyright
+  Acorn Computers, and none of these licenses covers them.
+
+----------------------------------------------------------------------
+1. THE PORTABLE C COMPILER
+
+@COPYRIGHTS@
+
+@PCC@
+----------------------------------------------------------------------
+2. THE LIBRARY AND PANOS SUPPORT
+
+@LIBRARY@
+----------------------------------------------------------------------
+3. PANASM
+
+@PANASM@

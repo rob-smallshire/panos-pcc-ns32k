@@ -7,6 +7,7 @@ on:
   push:
     branches: [master]
   pull_request:
+  workflow_call:        # by release.yml
   workflow_dispatch:
     inputs:
       pcc_ref:
@@ -98,6 +99,19 @@ jobs:
       - name: Compare the native compiler with the cross-compiler
         if: matrix.part == 'native'
         run: JOBS=4 tests/run-self.sh
+
+      - name: Make the floppies, and install from them on Panos
+        if: matrix.part == 'native'
+        run: |
+          uv run --locked python tools/make-floppies.py build/floppies
+          uv run --locked python tests/run-floppies.py build/floppies
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.part == 'native'
+        with:
+          name: floppies
+          path: panos-pcc-ns32k/build/floppies/*.dsd
+          if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
         if: failure()
