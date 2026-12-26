@@ -36,7 +36,7 @@ for floating point, which this compiler's code needs for `float` and `double`.
 
 Its firmware is Pandora. Panos, the operating system, is loaded from disc. It came with compilers for C, FORTRAN 77 and
 Pascal, with Lisp and with BASIC. Acorn's C compiler, "cc version 1.6", is of the time before ANSI C, runs out of memory on
-large files, and has [faults that give wrong code](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/c/compiler-faults.md).
+large files, and has [faults that give wrong code](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/languages/c/compiler-faults.md).
 That is what this project is for.
 
 ## Where to run it
@@ -46,7 +46,7 @@ developing software. Its machine "Model B+, 32016 Copro (6 MHz)" has Panos 1.40 
 apps for macOS, Linux and Windows. It should also run on other 32016-capable BBC Micro emulators.
 
 The compiled programs are ordinary Panos programs. The compiler itself is too big for floppies to be practical. On a
-6 MHz 32016, an ordinary ADFS [may lose the end of a file](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/panos/adfs.md)
+6 MHz 32016, an ordinary ADFS [may lose the end of a file](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/filing-systems/adfs.md)
 when it is loaded: use ADFS 1.40. At 8 or 10 MHz any ADFS will do.
 
 ## Getting started
