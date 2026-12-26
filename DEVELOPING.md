@@ -115,6 +115,7 @@ must be at the version in `pyproject.toml`.
 | `tools/build-pcc.sh`, `build-self.sh` | build the compilers |
 | `tools/panos-compile.sh` | the cross-compiler and assembler in one command |
 | `tools/make-floppies.py` | the downloads for Panos |
+| `tools/local-cross.sh PLATFORM` | the cross-compiler from the working copies, at a fixed path, to try changes before a release |
 | `tools/make-cross.sh`, `make-cross-linux.sh`, `package-cross.py` | the downloads for other computers |
 | `tools/console.sh`, `adfs-file.sh` | an emulated machine, and files on its hard disc |
 
