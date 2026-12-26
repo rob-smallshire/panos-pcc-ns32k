@@ -6,7 +6,8 @@ An ANSI C compiler for a computer of 1985: the [Portable C Compiler](https://git
 Second Processor for the BBC Micro, running the Panos operating system. One source makes two compilers:
 
 - a **cross-compiler**, which runs on a modern computer, and
-- a **native compiler**, which runs on Panos itself, in 1 MB of memory. The cross-compiler builds it.
+- a **native compiler**, which runs on Panos itself, in 1 MB of memory. The cross-compiler builds it, and it can also build itself on
+  Panos with 4 MB of memory.
 
 ```
 -> pcc hello
@@ -65,17 +66,21 @@ when it is loaded into the 32016: use ADFS 1.40.
   memory. The whole of a function is in memory at once, and for its largest, `yyparse`, `pcc1` needs 1,178 KB, or 802 KB
   without optimisation. The most that has fitted is 610 KB, for `yylex` in `scan.c`, and that only just. `cgram.c` compiles
   on the 4 MB board of the Acorn Cambridge Workstation, as Beebium emulates it.
+- On that board PCC builds itself: compiled, assembled and linked on Panos, its three programs are the same, byte for byte, as
+  those that the cross-compiler's objects give. The sources that `bison`, `flex` and PCC's own generators write are made
+  beforehand on a modern computer.
 - Code follows the conventions of Acorn's cc 1.6, so objects of both can be linked in one program.
 - PCC can call Panos's own procedures by name, but not through a pointer (see [below](#calling-panos)).
 - The clock isn't read yet: `time` always gives 0.
-- It is slow. These are times in Beebium's model of the two boards, measured by the panasm project with version 0.1.0, with
-  loading and the disc included. Nobody has timed it on real hardware.
+- It is slow. These are times in Beebium's model of the two boards, with loading and the disc
+  included. The panasm project measured all but PCC's own, with version 0.1.0. Nobody has timed it on real hardware.
 
   | | 6 MHz, 1 MB | 10 MHz, 4 MB |
   |---|---|---|
   | `pcc` on panasm's table of instructions, `patab.c` | 5 min 10 s | 3 min 34 s |
   | `pcc` on the slowest of panasm's files, `paenc.c` | 16 min 26 s | 11 min 20 s |
   | all 12 files of panasm, compiled and linked | 77 min | 53 min |
+  | PCC itself and its library: 46 files compiled, 3 programs linked | not possible | 3 h 45 min |
   | `panasm` alone, on the 138 KB that the compiler makes of `trees.c` | 6 min 6 s | 4 min 13 s |
 
 ## Getting started
