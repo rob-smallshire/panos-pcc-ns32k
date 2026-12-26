@@ -47,7 +47,8 @@ apps for macOS, Linux and Windows. It should also run on other 32016-capable BBC
 
 The compiled programs are ordinary Panos programs. The compiler itself is too big for floppies to be practical. On a
 6 MHz 32016, an ordinary ADFS [may lose the end of a file](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/filing-systems/adfs.md)
-when it is loaded: use ADFS 1.40. At 8 or 10 MHz any ADFS will do.
+when it is loaded: use ADFS 1.40. At 8 or 10 MHz any ADFS will do, going by tests under
+emulation.
 
 ## Getting started
 
