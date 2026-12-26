@@ -1,0 +1,139 @@
+# Developing PCC for Panos
+
+How to build the compilers on a modern computer, test them, and release them. To install and use PCC on Panos, see the
+[README](README.md#getting-started).
+
+- [Build the compilers](#build-the-compilers)
+- [Compile and run a program on Panos](#compile-and-run-a-program-on-panos)
+- [Cross-compile](#cross-compile)
+- [What is where](#what-is-where)
+- [Tests](#tests)
+- [Versions and releases](#versions-and-releases)
+
+Panos runs in the emulator [Beebium](https://github.com/rob-smallshire/beebium), which the tools install for themselves.
+
+## Build the compilers
+
+You need a Mac, or Linux with glibc 2.41 or newer (such as Ubuntu 26.04 or Debian 13), and `git`, `make`, a C compiler, `bison`,
+`flex`, `python3` and [uv](https://docs.astral.sh/uv/). On Ubuntu or Debian:
+
+```sh
+sudo apt install git build-essential bison flex python3
+```
+
+Clone three repositories side by side: this one, the [fork of PCC](https://github.com/rob-smallshire/pcc) with the NS32016
+target, at the commit in `pcc-commit.txt`, and the assembler [panasm](https://github.com/rob-smallshire/panasm):
+
+```sh
+git clone -b ns32k https://github.com/rob-smallshire/pcc.git
+git clone -b v0.5.0 https://github.com/rob-smallshire/panasm.git
+git clone https://github.com/rob-smallshire/panos-pcc-ns32k.git
+cd panos-pcc-ns32k
+git -C ../pcc checkout $(cat pcc-commit.txt)
+```
+
+If they are somewhere else, set `PCC_DIRPATH` and `PANASM_DIRPATH`. Then build both compilers, which takes a minute or two:
+
+```sh
+tools/build-pcc.sh      # the cross-compiler, in build/one (one pass) and build/two (two passes)
+tools/build-self.sh     # the native compiler, linked by Acorn's linker on an emulated machine
+```
+
+uv fetches the emulator, the disc with Panos, and panasm, in the versions that `uv.lock` gives, when they are first needed.
+
+The result is `build/self/panos.dat`, with `panos.dsc`: a hard disc with Panos 1.40 and the compiler. The programs alone are
+`build/self/*.rif`.
+
+## Compile and run a program on Panos
+
+Write a program, `hello.c`:
+
+```c
+#include <stdio.h>
+
+int main(int argc, char **argv)
+{
+	printf("Hello from the %d\n", 32016);
+	return 0;
+}
+```
+
+Copy it to the hard disc, where Panos will call it `hello-c`, in the directory `work`. Do this while no machine is using the disc:
+
+```sh
+tools/adfs-file.sh put build/self/panos.dat hello.c work.hello-c
+```
+
+Start a machine with that disc, at 20 times its real speed, and type at it from the shell:
+
+```sh
+tools/console.sh launch --preset model-b-plus-32016-copro -- --speed 20 --scsi-hdd "id=disc:image=$PWD/build/self/panos.dat"
+tools/console.sh run '*Panos' --prompt '->' --timeout 120
+tools/console.sh run 'set dir adfs::0.$.work' --prompt '->'
+tools/console.sh run 'pcc hello' --prompt '->' --timeout 600
+tools/console.sh run 'link hello,PanosLib:pcc.* c,pas' --prompt '->' --timeout 300
+tools/console.sh run 'hello' --prompt '->'
+tools/console.sh stop
+```
+
+`tools/console.sh` is Beebium's `beebium-console`; `tools/console.sh --help` tells more. `--speed 1` gives the speed of the real
+machine. `tools/build-self.sh` makes the disc anew, so keep a copy of anything you want from it: `tools/adfs-file.sh get`
+copies a file back.
+
+## Cross-compile
+
+```sh
+tools/panos-compile.sh out hello.c
+```
+
+This makes `out/hello.aof`, an Acorn object. There is no linker for it outside Panos, so copy it to the disc as `work.hello-aof`,
+and link it there as above.
+
+## What is where
+
+| | |
+|---|---|
+| `lib/` | the C library, its headers, and in `lib/panos/` what the native compiler needs to run on Panos |
+| `tests/` | the tests, below |
+| `tools/build-pcc.sh`, `build-self.sh` | build the compilers |
+| `tools/panos-compile.sh` | the cross-compiler and assembler in one command |
+| `tools/console.sh`, `adfs-file.sh` | an emulated machine, and files on its hard disc |
+
+The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
+
+## Tests
+
+| command | what it tests |
+|---|---|
+| `tests/run-pandora.py` | the code of both forms of the cross-compiler, run on an emulated 32016 without Panos |
+| `tests/run-pandora.py --random N` | the same with random programs, compared with the host's compiler |
+| `tests/run-panos.sh` | linking, calls to and from code by cc 1.6, floating point, and the library, on Panos |
+| `tests/run-pcc.sh` | the command `pcc`: compile, link and run a program on Panos, and stop at errors |
+| `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |
+| `tests/run-floppies.py build/floppies` | the floppies: install from them, compare every file, and compile the example. `FORMAT=zip` and `FORMAT=adfs` test the others |
+
+`tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The last three need `tools/build-self.sh` first,
+and the floppies `tools/make-floppies.py build/floppies` too: run both Python scripts with `uv run --locked python`. To try
+the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`. `cgram.i` needs the 4 MB board:
+
+```
+PRESET=model-b-plus-large-32016-copro LIMIT=6000 tests/run-self.sh build/self/cgram.i
+```
+
+[GitHub Actions](.github/workflows/test.yml) runs all of them for every change, on Panos in Beebium. To use a Beebium that you have
+built yourself, set `BEEBIUM_DIRPATH` to its source tree.
+
+## Versions and releases
+
+A tag `v<version>` of this repository stands for one compiler: `pcc-commit.txt` has the commit of the fork of PCC that it is
+built from, and `pyproject.toml` the versions of panasm and Beebium. To use a known version from another project, check out
+the tag, then the other two as above.
+
+After a change to the fork, push it, put its new commit in `pcc-commit.txt`, and run the tests. To release:
+
+```sh
+uv run bump-my-version bump minor       # or patch, or major: edits the version, commits and tags
+git push --follow-tags
+```
+
+GitHub Actions then runs all the tests, and if they pass, publishes the release with the floppies and the zip.

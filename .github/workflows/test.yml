@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      # The three repositories go side by side, as in the README
+      # The three repositories go side by side, as in DEVELOPING.md
       - uses: actions/checkout@v7
         with:
           path: panos-pcc-ns32k
