@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#include <time.h>
 #include <unistd.h>
 
 /* Panos has no such call that is cheap. Opening a file in the directory will tell. */
@@ -29,19 +28,6 @@ int access(const char *name, int mode)
 	if (length && name[length - 1] == ':')
 		return 0;		/* a device */
 	return GetFileInformation(information, date, name, length) < 0 ? -1 : 0;
-}
-
-/* The clock is not read yet */
-time_t time(time_t *where)
-{
-	if (where)
-		*where = 0;
-	return 0;
-}
-
-char *ctime(const time_t *when)
-{
-	return "Thu Jan  1 00:00:00 1970\n";
 }
 
 void abort(void)

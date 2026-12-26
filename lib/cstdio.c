@@ -13,6 +13,8 @@
 #define LINE 4		/* write whenever a line ends */
 #define MEMORY 8
 #define USED 16
+#define NONE 32		/* no buffer: write at once */
+#define CHOSEN 64	/* the program has said what it wants */
 
 FILE _files[FOPEN_MAX] = {
 	{ 0, 0, 0, 0, 0, 0, READ|USED, 0 },
@@ -23,11 +25,15 @@ FILE _files[FOPEN_MAX] = {
 int ansi_main(int, char **);
 void exit(int);		/* Acorn's, which knows nothing of these streams */
 
+void (*_atexit)(void);	/* set by atexit, so that only programs which use that have it */
+
 /* A command file goes on after a program unless its result is -64 or less (CLI$Stop), so 1 becomes -64 */
 void ansi_exit(int status)
 {
 	FILE *f;
 
+	if (_atexit)
+		(*_atexit)();
 	for (f = _files; f < _files + FOPEN_MAX; f++)
 		if (f->_flag & USED)
 			fclose(f);
@@ -74,7 +80,7 @@ static int getbuffer(FILE *f)
 		}
 		f->_size = BUFSIZ;
 		f->_ptr = f->_base;
-		if (f == stdout && isatty(f->_file))
+		if (f == stdout && !(f->_flag & CHOSEN) && isatty(f->_file))
 			f->_flag |= LINE;
 	}
 	return 1;
@@ -130,13 +136,13 @@ int _spill(int c, FILE *f)
 			if (settle(f) != 0)
 				return EOF;
 		f->_end = 1;
-		if (!(f->_flag & LINE))
+		if (!(f->_flag & (LINE|NONE)))
 			f->_wr = f->_base + f->_size - f->_ptr;
 	}
 	*f->_ptr++ = (unsigned char)c;
 	if (f->_wr > 0)
 		f->_wr--;
-	if ((f->_flag & LINE) && c == '\n' && settle(f) != 0)
+	if (((f->_flag & NONE) || ((f->_flag & LINE) && c == '\n')) && settle(f) != 0)
 		return EOF;
 	return (unsigned char)c;
 }
@@ -211,6 +217,17 @@ FILE *fopen(const char *name, const char *mode)
 	FILE *f = unused();
 
 	return f ? openinto(f, name, mode) : NULL;
+}
+
+FILE *fdopen(int file, const char *mode)
+{
+	FILE *f = unused();
+
+	if (f) {
+		f->_flag = USED | (mode[1] == '+' || (mode[1] && mode[2] == '+') ? READ|WRITE : mode[0] == 'r' ? READ : WRITE);
+		f->_file = file;
+	}
+	return f;
 }
 
 FILE *freopen(const char *name, const char *mode, FILE *f)
@@ -376,7 +393,19 @@ int fputc(int c, FILE *f) { return putc(c, f); }
 int getchar(void) { return getc(stdin); }
 int putchar(int c) { return putc(c, stdout); }
 void clearerr(FILE *f) { f->_flag &= ~(_EOF|_ERR); }
-void setbuf(FILE *f, char *buffer) { if (buffer == NULL) f->_flag |= LINE; }
+
+/* The buffer is always our own, of our own size */
+int setvbuf(FILE *f, char *buffer, int mode, size_t size)
+{
+	settle(f);
+	f->_flag = (f->_flag & ~(LINE|NONE)) | CHOSEN | (mode == _IOLBF ? LINE : mode == _IONBF ? NONE : 0);
+	return 0;
+}
+
+void setbuf(FILE *f, char *buffer)
+{
+	setvbuf(f, buffer, buffer ? _IOFBF : _IONBF, BUFSIZ);
+}
 
 void perror(const char *text)
 {

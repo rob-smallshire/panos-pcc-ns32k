@@ -1,5 +1,7 @@
 /* Decimal to floating point, rounded correctly, with whole numbers of any length */
 #include <ctype.h>
+#include <errno.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -79,7 +81,7 @@ static void subtract(big *a, const big *b)
 		a->n--;
 }
 
-/* top / bottom, as a double */
+/* top / bottom, as a double. The NS32081 traps infinities and denormal numbers, so there are none in the results. */
 static double ratio(big *top, big *bottom)
 {
 	union { double d; unsigned int w[2]; } r;
@@ -96,14 +98,15 @@ static double ratio(big *top, big *bottom)
 		exponent--;
 	}
 	if (exponent > 1023) {
-		r.w[1] = 0x7ff00000;
-		r.w[0] = 0;
-		return r.d;
+		errno = ERANGE;
+		return HUGE_VAL;
 	}
 	if (exponent < -1022)
 		places -= -1022 - exponent;
-	if (places < 0)
+	if (places < 0) {
+		errno = ERANGE;
 		return 0.0;
+	}
 	for (i = 0; i < places; i++) {
 		high = (high << 1) | (low >> 31);
 		low <<= 1;
@@ -122,6 +125,10 @@ static double ratio(big *top, big *bottom)
 	/* adding, not combining, lets a carry out of the fraction raise the exponent */
 	if (exponent >= -1022)
 		high += (unsigned int)(exponent + 1022) << 20;
+	if (high >= 0x7ff00000 || high < 0x100000) {
+		errno = ERANGE;
+		return high < 0x100000 ? 0.0 : HUGE_VAL;
+	}
 	r.w[1] = high;
 	r.w[0] = low;
 	return r.d;
@@ -194,7 +201,8 @@ double strtod(const char *s, char **end)
 			for (; scale < 0; scale++)
 				times(bottom, 10, 0);
 			value = ratio(top, bottom);
-		}
+		} else
+			errno = ERANGE;
 	}
 	free(top);
 	free(bottom);

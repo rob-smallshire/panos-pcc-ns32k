@@ -3,7 +3,16 @@
 #include <stddef.h>
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
+#define RAND_MAX 32767
+typedef struct { int quot, rem; } div_t;
+typedef struct { long quot, rem; } ldiv_t;
 int abs(int);
+long labs(long);
+long long llabs(long long);
+div_t div(int, int);
+ldiv_t ldiv(long, long);
+int atexit(void (*)(void));
+extern void (*_atexit)(void);
 int atoi(const char *);
 long atol(const char *);
 double atof(const char *), strtod(const char *, char **);
@@ -20,6 +29,9 @@ void free(void *);
 char *getenv(const char *);
 void *malloc(size_t);
 void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
+/* Acorn's own rand gives less than 16384, and ANSI C promises more */
+#define rand ansi_rand
+#define srand ansi_srand
 int rand(void);
 void *realloc(void *, size_t);
 void srand(unsigned int);

@@ -23,6 +23,13 @@ extern FILE _files[];
 #define EOF (-1)
 #define BUFSIZ 1024
 #define FOPEN_MAX 20
+#define FILENAME_MAX 256
+#define L_tmpnam 20
+#define TMP_MAX 10000
+#define _IOFBF 0
+#define _IOLBF 1
+#define _IONBF 2
+typedef long fpos_t;
 #define SEEK_SET 0
 #define SEEK_CUR 1
 #define SEEK_END 2
@@ -33,6 +40,8 @@ extern FILE _files[];
 #define fputs ansi_fputs
 #define fgets ansi_fgets
 #define fopen ansi_fopen
+#define fdopen ansi_fdopen
+#define gets ansi_gets
 #define freopen ansi_freopen
 #define fread ansi_fread
 #define fwrite ansi_fwrite
@@ -50,6 +59,9 @@ extern FILE _files[];
 #define printf ansi_printf
 #define fprintf ansi_fprintf
 #define sprintf ansi_sprintf
+#define scanf ansi_scanf
+#define fscanf ansi_fscanf
+#define sscanf ansi_sscanf
 #define clearerr ansi_clearerr
 int _fill(FILE *), _spill(int, FILE *);
 #define getc(f) (--(f)->_rd >= 0 ? *(f)->_ptr++ : _fill(f))
@@ -62,7 +74,7 @@ int _fill(FILE *), _spill(int, FILE *);
 void clearerr(FILE *);
 int fclose(FILE *), fflush(FILE *), fgetc(FILE *), fputc(int, FILE *), fputs(const char *, FILE *);
 char *fgets(char *, int, FILE *);
-FILE *fopen(const char *, const char *), *freopen(const char *, const char *, FILE *), *tmpfile(void);
+FILE *fopen(const char *, const char *), *fdopen(int, const char *), *freopen(const char *, const char *, FILE *), *tmpfile(void);
 size_t fread(void *, size_t, size_t, FILE *), fwrite(const void *, size_t, size_t, FILE *);
 int fseek(FILE *, long, int);
 long ftell(FILE *);
@@ -71,5 +83,9 @@ int getchar(void), putchar(int), puts(const char *), ungetc(int, FILE *), getw(F
 int printf(const char *, ...), fprintf(FILE *, const char *, ...), sprintf(char *, const char *, ...);
 int vprintf(const char *, va_list), vfprintf(FILE *, const char *, va_list), vsprintf(char *, const char *, va_list);
 int snprintf(char *, size_t, const char *, ...), vsnprintf(char *, size_t, const char *, va_list);
-int sscanf(const char *, const char *, ...);
+int scanf(const char *, ...), fscanf(FILE *, const char *, ...), sscanf(const char *, const char *, ...);
+int vscanf(const char *, va_list), vfscanf(FILE *, const char *, va_list), vsscanf(const char *, const char *, va_list);
+int setvbuf(FILE *, char *, int, size_t), fgetpos(FILE *, fpos_t *), fsetpos(FILE *, const fpos_t *);
+int remove(const char *), rename(const char *, const char *);
+char *gets(char *), *tmpnam(char *);
 #endif

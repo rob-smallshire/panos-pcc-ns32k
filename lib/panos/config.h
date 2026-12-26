@@ -8,6 +8,7 @@
 #define PCC_MINORMINOR 0
 #define TARGSTR "ns32k-acorn-panos"
 #define VERSSTR "Portable C Compiler 1.2.0.DEVEL for ns32k-acorn-panos"
+#define CROSS_COMPILING 1		/* or softfloat.c does its sums again on the FPU, which traps infinities */
 #define HOST_LITTLE_ENDIAN 1
 #define TARGET_LITTLE_ENDIAN 1
 #define HAVE_MKSTEMP 1		/* not so, but it is only for the driver */

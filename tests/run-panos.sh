@@ -13,7 +13,7 @@ panos() { console run "$1" --prompt "->" --timeout "${2:-60}" | tr -d '\r'; }
 MAIN= tools/panos-compile.sh $work_dirpath tests/panos/floats.c tests/panos/abi-main.c lib/longlong.c
 MAIN= tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
 
-tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/panosapi.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
+tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/panosapi.c tests/panos/ansi.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
 
 console read >/dev/null 2>&1 || {
     console launch --preset model-b-plus-32016-copro -- --speed 10 >/dev/null
@@ -27,12 +27,10 @@ console put tests/panos/abi-half.c --as abicc-c
 console put tests/panos/abi.h --as abi-h
 for aof_filepath in $work_dirpath/lib/*.aof; do
     name=$(basename "$aof_filepath" .aof)
-    case $name in files|panosapi) continue ;; esac
+    case $name in files|panosapi|ansi) continue ;; esac
     name=k$(printf '%.6s' "$name")
     console put "$aof_filepath" --as "$name-aof" >/dev/null
 done
-console put $work_dirpath/lib/files.aof --as files-aof
-console put $work_dirpath/lib/panosapi.aof --as api-aof
 {
     # Acorn's compiler needs a hard disc for its temporary file
     panos "create -dir adfs::0.\$.pcctest"
@@ -43,17 +41,23 @@ console put $work_dirpath/lib/panosapi.aof --as api-aof
     panos "copy abicc-aof -to dfs::0.abicc-aof -force"
     panos "set dir dfs::0"
     panos "link floats,llong c,pas"
-    panos "link files,k* c,pas"
-    panos "link api,k* panos,c,pas"
     panos "link abimain,abipcc,abicc c,pas"
 } > $work_dirpath/build.txt
 status=0
-for program in floats abimain files api; do
+for program in floats abimain files ansi api; do
+    # These are linked one at a time, as the floppy hasn't room for all of them
+    source=$program libraries=c,pas
+    case $program in api) source=panosapi libraries=panos,c,pas ;; esac
+    case $program in files|ansi|api)
+        console put $work_dirpath/lib/$source.aof --as $program-aof
+        panos "link $program,k* $libraries" 300 >> $work_dirpath/build.txt ;;
+    esac
     panos "$program abc" | grep -v "^heap [0-9]" | sed -e "/^$program abc\$/d" -e '/^-> *$/d' > "$work_dirpath/$program.out"
     if diff "tests/panos/$program.expected" "$work_dirpath/$program.out"; then
         echo "$program: ok"
     else
         echo "$program: FAILED (see $work_dirpath/build.txt)"; status=1
     fi
+    console rm $program-aof $program-rif >/dev/null 2>&1 || true
 done
 exit $status

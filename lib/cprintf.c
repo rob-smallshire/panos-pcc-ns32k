@@ -1,8 +1,7 @@
-/* Formatted output. Acorn's has no vprintf family and no %lld, and prints %lX wrongly. */
+/* Formatted output. Acorn's has no vprintf family and no %lld, and prints %lX wrongly.
+ * Its ecvt is wrong after 15 digits, and overflows with the largest numbers. */
 #include <stdio.h>
 #include <string.h>
-
-char *ecvt(double, int, int *, int *), *fcvt(double, int, int *, int *);
 
 struct out {
 	FILE *file;		/* or */
@@ -40,12 +39,130 @@ static char *digits(char *end, unsigned long long v, int base, const char *figur
 }
 
 #ifndef NO_FLOAT
-/* Write a floating point number with %e, %f or %g, without its sign; return its length */
-static int real(char *text, double v, int precision, int conversion, int alternative)
-{
-	char *p = text, *d;
-	int point, negative, i, style = conversion | 32, exponent;
+/*
+ * All of a double's digits, exactly: four to a word, least first, with the whole part from word POINT up. The smallest
+ * has 1074 digits after the point.
+ */
+#define POINT 270
+#define TOP 350
 
+struct decimal {
+	unsigned short w[TOP];
+	int low, high;		/* the words in use are from low to before high */
+};
+
+/* Multiply by 2^by and add a number, both of up to 16 bits */
+static void larger(struct decimal *n, int by, unsigned int add)
+{
+	int i;
+
+	for (i = POINT; i < n->high; i++) {
+		add += (unsigned int)n->w[i] << by;
+		n->w[i] = add % 10000;
+		add /= 10000;
+	}
+	for (; add; add /= 10000)
+		n->w[n->high++] = add % 10000;
+}
+
+/* Divide by 2^by */
+static void smaller(struct decimal *n, int by)
+{
+	unsigned int rest = 0;
+	int i;
+
+	for (i = n->high - 1; i >= n->low || rest; i--) {
+		if (i < n->low)
+			n->w[n->low = i] = 0;
+		rest = rest * 10000 + n->w[i];
+		n->w[i] = rest >> by;
+		rest &= (1 << by) - 1;
+	}
+	while (n->high > n->low && n->w[n->high - 1] == 0)
+		n->high--;
+}
+
+/* The digit that counts 10^place */
+static int digit(const struct decimal *n, int place)
+{
+	int i = (place + POINT * 4) >> 2, v;
+
+	if (i < n->low || i >= n->high)
+		return 0;
+	v = n->w[i];
+	for (place &= 3; place; place--)
+		v /= 10;
+	return v % 10;
+}
+
+/*
+ * The digits of a number, rounded, to even if it is half way: so many in all, or, if fixed, so many after the point and
+ * at least one before it. Returns the power of ten of the first.
+ */
+static int decimal(char *to, unsigned int high, unsigned int low, int count, int fixed)
+{
+	struct decimal n;
+	int exponent = high >> 20 & 0x7ff, first, place, last, by, i;
+	char *p = to;
+
+	high &= 0xfffff;
+	if (exponent)
+		high |= 0x100000;
+	else
+		exponent = 1;
+	exponent -= 1075;
+	n.low = n.high = POINT;
+	larger(&n, 0, high);
+	larger(&n, 16, low >> 16);
+	larger(&n, 16, low & 0xffff);
+	for (; exponent > 0; exponent -= by)
+		larger(&n, by = exponent > 16 ? 16 : exponent, 0);
+	for (; exponent < 0; exponent += by)
+		smaller(&n, by = exponent < -16 ? 16 : -exponent);
+
+	first = 0;
+	if (n.high > n.low)
+		for (first = (n.high - POINT) * 4 - 1; digit(&n, first) == 0; first--)
+			;
+	if (fixed && first < 0)
+		first = 0;
+	last = fixed ? -count : first - count + 1;
+	for (place = first; place >= last; place--)
+		*p++ = digit(&n, place) + '0';
+	*p = 0;
+	by = digit(&n, place);
+	if (by == 5 && !(p[-1] & 1)) {		/* half, or more? */
+		for (i = n.low * 4 - POINT * 4; i < place && digit(&n, i) == 0; i++)
+			;
+		if (i >= place)
+			by = 0;
+	}
+	if (by >= 5) {
+		while (p > to && p[-1] == '9')
+			*--p = '0';
+		if (p > to)
+			p[-1]++;
+		else {		/* all were 9 */
+			memmove(to + 1, to, strlen(to) + 1);
+			*to = '1';
+			first++;
+			if (!fixed)
+				to[count] = 0;
+		}
+	}
+	return first;
+}
+
+/* Write a floating point number with %e, %f or %g, without its sign; return its length */
+static int real(char *text, unsigned int high, unsigned int low, int precision, int conversion, int alternative)
+{
+	char *p = text, *d, figures[380];
+	int i, style = conversion | 32, exponent;
+
+	if ((high >> 20 & 0x7ff) == 0x7ff) {
+		memcpy(text, (high & 0xfffff) | low ? "nan" : "inf", 3);
+		return 3;
+	}
 	if (precision < 0)
 		precision = 6;
 	if (precision > 60)
@@ -53,32 +170,20 @@ static int real(char *text, double v, int precision, int conversion, int alterna
 	if (style == 'g') {
 		if (precision == 0)
 			precision = 1;
-		d = ecvt(v, precision > 17 ? 17 : precision, &point, &negative);
-		exponent = v == 0 ? 0 : point - 1;
+		exponent = decimal(figures, high, low, precision, 0);
 		if (exponent < -4 || exponent >= precision)
 			style = 'e', precision--;
 		else
 			style = 'f', precision -= exponent + 1;
 	}
-	if (style == 'e') {
-		d = ecvt(v, precision + 1 > 17 ? 17 : precision + 1, &point, &negative);
-		exponent = v == 0 ? 0 : point - 1;
-		*p++ = *d ? *d++ : '0';
-		if (precision > 0 || alternative)
-			*p++ = '.';
-		for (i = 0; i < precision; i++)
-			*p++ = *d ? *d++ : '0';
-	} else {
-		d = fcvt(v, precision, &point, &negative);
-		if (point <= 0)
-			*p++ = '0';
-		for (i = 0; i < point; i++)
-			*p++ = *d ? *d++ : '0';
-		if (precision > 0 || alternative)
-			*p++ = '.';
-		for (i = 0; i < precision; i++)
-			*p++ = point + i < 0 ? '0' : *d ? *d++ : '0';
-	}
+	exponent = decimal(figures, high, low, style == 'e' ? precision + 1 : precision, style != 'e');
+	d = figures;
+	for (i = style == 'e' ? 0 : exponent; i >= 0; i--)
+		*p++ = *d++;
+	if (precision > 0 || alternative)
+		*p++ = '.';
+	while (*d)
+		*p++ = *d++;
 	if ((conversion | 32) == 'g' && !alternative && memchr(text, '.', p - text)) {
 		while (p[-1] == '0')
 			p--;
@@ -200,16 +305,17 @@ static int format(struct out *o, const char *f, va_list ap)
 			break;
 #ifndef NO_FLOAT
 		case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': {
-			double d = va_arg(ap, double);
+			unsigned long long d = va_arg(ap, unsigned long long);	/* the processor won't touch infinity as a double */
+			unsigned int high = (unsigned int)(d >> 32);
 
-			if (d < 0)
-				*p++ = '-', d = -d;
+			if (high >> 31)
+				*p++ = '-';
 			else if (plus)
 				*p++ = '+';
 			else if (space)
 				*p++ = ' ';
-			length = real(text, d, precision, c, alternative);
-			if (zero && !left)
+			length = real(text, high, (unsigned int)d, precision, c, alternative);
+			if (zero && !left && text[0] <= '9')
 				zeros = width - length - (p - prefix);
 			break;
 		}

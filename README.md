@@ -225,6 +225,14 @@ file `o.hello`, and on ADFS `hello` in a directory `_aof`. Then link it with the
 and its `free` damages the heap when it is given `NULL`. The headers give the new functions names like `ansi_printf`,
 because Panos's linker refuses a name that is defined both in a program and in a library.
 
+All the functions of ANSI C are there, but for those on multibyte characters and `localeconv`, and with them `snprintf`, `strtoll`,
+`stdint.h`, `stdbool.h` and some others of C99 and POSIX. Some things depend on the machine:
+
+- `time` gives -1 if Panos's clock isn't set, and Panos accepts no year after 1999. `clock` counts hundredths of a second of real
+  time, by the BBC Micro's own clock, which always runs.
+- The floating point unit has no infinities, so `HUGE_VAL` is the largest number.
+- `signal` does nothing.
+
 It also replaces the start of a program, Acorn's module `C_INIT`, which can overwrite a byte of Panos when a program is run
 from a command file with a `.key` line
 ([issue 31](https://github.com/rob-smallshire/acorn-32016-notes/issues/31)). A program linked without this library still has that fault.
@@ -287,7 +295,6 @@ calls, but in the dialect of Acorn's cc, which declares the procedures with `asm
   beforehand on a modern computer.
 - Code follows the conventions of Acorn's cc 1.6, so objects of both can be linked in one program.
 - PCC can call Panos's own procedures by name, but not through a pointer (see [above](#calling-panos)).
-- The clock isn't read yet: `time` always gives 0.
 - It is slow. These are times in Beebium's model of the two boards, with loading and the disc
   included. The panasm project measured all but PCC's own, with version 0.1.0. Nobody has timed it on real hardware.
 

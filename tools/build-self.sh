@@ -14,12 +14,15 @@ renamed="-Dansi_fopen=pcc_fopen -Dansi_freopen=pcc_freopen -Daccess=pcc_access"
 compile() { tools/panos-compile.sh $work_dirpath "$@" >$work_dirpath.txt 2>&1 || { cat $work_dirpath.txt; exit 1; }; }
 compile lib/*.c lib/panos/pccmain.c
 export MAIN=-Dmain=pcc_main
+# The programs neither print nor read floating point numbers, and the floppies are nearly full
+small_dirpath=$work_dirpath/small
+tools/panos-compile.sh $small_dirpath -DNO_FLOAT lib/cprintf.c lib/cscanf.c >$work_dirpath.txt 2>&1 || { cat $work_dirpath.txt; exit 1; }
 compile $renamed "$panasm_dirpath"/core/*.c
 unset MAIN
 for s_filepath in $work_dirpath/*.s; do echo "${s_filepath%.s}"; done | xargs -P 8 -I{} sh -c \
     'uv run --quiet --locked panasm asm {}.s --format aof -o {}.aof >{}.log 2>&1 || cat {}.log'
 
-library="C_INIT cheap cstdio cprintf cstdlib cstring cstrtod csystem longlong longflt"
+library="C_INIT cheap cstdio cprintf cstdlib cstring cstrtod csystem cextra cmath cscanf cstrftm ctime longlong longflt"
 pcpp="pccmain cpp bltin cpc token tempfile compat"
 pcc0="pccmain main builtins cgram code common compat complex external gcc_compat init inline local optim params pftn scan softfloat stabs symtabs trees unicode"
 pcc1="pccmain main2 common2 compat external local2 match optim2 order reader regs table"
@@ -48,7 +51,9 @@ link() {   # PROGRAM MODULE ...
     n=0 files=
     for module in "$@"; do      # ADFS allows ten characters
         n=$((n + 1))
-        files="$files $work_dirpath/$module.aof link.$(printf 'p%02d%.6s' $n "$module" | tr -d _)-aof"
+        aof_filepath=$work_dirpath/$module.aof
+        [ ! -f $small_dirpath/$module.aof ] || aof_filepath=$small_dirpath/$module.aof
+        files="$files $aof_filepath link.$(printf 'p%02d%.6s' $n "$module" | tr -d _)-aof"
     done
     tools/adfs-file.sh put "$link_dirpath/disc.dat" $files
     tools/console.sh --name "link$program" launch --preset model-b-plus-32016-copro -- --speed 50 \

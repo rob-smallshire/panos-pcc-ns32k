@@ -13,7 +13,7 @@ errno exit exp fabs fclose fcvt fdopen fflush fgetc fgets floor fopen fprintf fp
 ftell fwrite gcvt getchar getenv gets getw isatty log log10 longjmp lseek malloc open perror pow printf putchar puts putw
 rand read realloc rewind sbrk scanf setbuf setjmp sin sinh sprintf sqrt srand sscanf strcat strcmp strcpy strlen strncat
 strncmp strncpy system tan tanh tolower toupper ungetc write""".split())
-PANOS = {"ArgumentInit", "DecodeEnd", "GetFileInformation", "GetNumberOfValues", "GetStringArg", "Name", "_initio"}      # Panos's own procedures, which the linker also finds
+PANOS = {"ArgumentInit", "BinaryTime", "DecodeEnd", "DeleteFile", "GetFileInformation", "GetNumberOfValues", "GetStringArg", "Name", "OSWord", "RenameFile", "_initio"}      # Panos's own procedures, which the linker also finds
 
 defined, used, problems = {}, {}, []
 for s_filepath in map(Path, sys.argv[1:]):

@@ -21,4 +21,7 @@ char *strpbrk(const char *, const char *);
 char *strrchr(const char *, int);
 size_t strspn(const char *, const char *);
 char *strstr(const char *, const char *);
+char *strtok(char *, const char *);
+int strcoll(const char *, const char *);
+size_t strxfrm(char *, const char *, size_t);
 #endif

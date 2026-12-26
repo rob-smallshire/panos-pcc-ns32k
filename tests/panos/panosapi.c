@@ -88,7 +88,7 @@ static void times(void)
 	/* The clock may not have been set. time is this library's, which differs from Time only in its capital */
 	ok("SetBinaryTime", SetBinaryTime(&when));
 	ok("BinaryTime", BinaryTime(&now));
-	printf("now %d %d\n", now.High == when.High && now.Low - when.Low < 6000, (int)time(NULL));
+	printf("now %d %d\n", now.High == when.High && now.Low - when.Low < 6000, (int)time(NULL) / 100);
 	n1 = 0;
 	ok("Time", Time(b1, 100, &n1));
 	text("time", b1, n1 > 5 ? 5 : n1);

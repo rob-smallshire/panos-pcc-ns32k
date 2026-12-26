@@ -8,8 +8,8 @@
 unsigned long long strtoull(const char *s, char **end, int base)
 {
 	const char *start = s;
-	unsigned long long v = 0;
-	int negative = 0, any = 0, digit;
+	unsigned long long v = 0, most;
+	int negative = 0, any = 0, over = 0, digit;
 
 	while (isspace((unsigned char)*s))
 		s++;
@@ -19,6 +19,7 @@ unsigned long long strtoull(const char *s, char **end, int base)
 		s += 2, base = 16;
 	else if (base == 0)
 		base = *s == '0' ? 8 : 10;
+	most = ULLONG_MAX / base;
 	for (;; s++, any = 1) {
 		if (isdigit((unsigned char)*s))
 			digit = *s - '0';
@@ -28,16 +29,36 @@ unsigned long long strtoull(const char *s, char **end, int base)
 			break;
 		if (digit >= base)
 			break;
+		if (v > most || v * base > ULLONG_MAX - digit)
+			over = 1;
 		v = v * base + digit;
 	}
 	if (end)
 		*end = (char *)(any ? s : start);
+	if (over) {
+		errno = ERANGE;
+		return ULLONG_MAX;
+	}
 	return negative ? -v : v;
 }
 
 long long strtoll(const char *s, char **end, int base)
 {
-	return (long long)strtoull(s, end, base);
+	const char *p = s;
+	unsigned long long v;
+	int negative;
+
+	while (isspace((unsigned char)*p))
+		p++;
+	negative = *p == '-';
+	v = strtoull(negative ? p + 1 : s, end, base);
+	if (negative && end && *end == p + 1)
+		*end = (char *)s;
+	if (v > (unsigned long long)LLONG_MAX + negative) {
+		errno = ERANGE;
+		return negative ? LLONG_MIN : LLONG_MAX;
+	}
+	return negative ? -v : v;
 }
 
 /* These two stay within 32 bits, for speed. A number that is too large gives the limit, as in ANSI C. */
@@ -71,8 +92,10 @@ unsigned long strtoul(const char *s, char **end, int base)
 	}
 	if (end)
 		*end = (char *)(any ? s : start);
-	if (over)
+	if (over) {
+		errno = ERANGE;
 		return ULONG_MAX;
+	}
 	return negative ? -v : v;
 }
 
@@ -80,17 +103,19 @@ long strtol(const char *s, char **end, int base)
 {
 	const char *p = s;
 	unsigned long v;
+	int negative;
 
 	while (isspace((unsigned char)*p))
 		p++;
-	if (*p == '-') {
-		v = strtoul(p + 1, end, base);
-		if (end && *end == p + 1)
-			*end = (char *)s;
-		return v > (unsigned long)LONG_MAX ? LONG_MIN : -(long)v;
+	negative = *p == '-';
+	v = strtoul(negative ? p + 1 : s, end, base);
+	if (negative && end && *end == p + 1)
+		*end = (char *)s;
+	if (v > (unsigned long)LONG_MAX + negative) {
+		errno = ERANGE;
+		return negative ? LONG_MIN : LONG_MAX;
 	}
-	v = strtoul(s, end, base);
-	return v > (unsigned long)LONG_MAX ? LONG_MAX : (long)v;
+	return negative ? -v : v;
 }
 
 void *bsearch(const void *key, const void *base, size_t n, size_t size, int (*compare)(const void *, const void *))
