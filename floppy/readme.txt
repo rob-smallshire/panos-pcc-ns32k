@@ -3,7 +3,7 @@ PCC @VERSION@: the Portable C Compiler, for Panos on Acorn's 32016
 YOU NEED a 32016 with 1 MB of memory, Panos with Acorn's linker and its C
 and Pascal libraries, and 750 KB of a hard disc. With a 6 MHz 32016 use
 ADFS 1.40, as others can lose the end of a file; at 8 or 10 MHz any ADFS
-will do, going by tests under emulation. PCC can't be run from floppies.
+should do. PCC can't be run from floppies.
 
 TO COMPILE A PROGRAM, such as the example hello-c:
 
