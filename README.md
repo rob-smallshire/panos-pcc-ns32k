@@ -42,16 +42,7 @@ That is what this project is for.
 
 Everything here was developed and tested on **[Beebium](https://github.com/rob-smallshire/beebium)**, an emulator made for
 developing software. Its machine "Model B+, 32016 Copro (6 MHz)" has Panos 1.40 on a hard disc, ready to use. There are
-apps for macOS, Linux and Windows.
-
-These should be able to run it too, but **nobody has tried yet**. Please open an issue if you do, whatever happens.
-
-| | |
-|---|---|
-| Original hardware | a BBC Micro or Master with a 32016 Second Processor or Cambridge Co-Processor, 1 MB, and a hard disc or a file server for Panos |
-| [PiTubeDirect](https://github.com/hoglet67/PiTubeDirect/wiki) | a Raspberry Pi on the Tube of a real BBC Micro: its co-processor 13 is a 32016, which can have more than 1 MB |
-| [B-Em](https://github.com/stardot/b-em) | an emulator of the BBC Micro, which has a 32016 second processor |
-| [MAME](https://www.mamedev.org/) | it has Acorn's 32016 second processor among the BBC Micro's Tube devices |
+apps for macOS, Linux and Windows. It should also run on other 32016-capable BBC Micro emulators.
 
 The compiled programs are ordinary Panos programs. The compiler itself is too big for floppies to be practical. On a
 6 MHz 32016, an ordinary ADFS [may lose the end of a file](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/panos/adfs.md)
