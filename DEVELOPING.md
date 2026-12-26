@@ -89,14 +89,32 @@ tools/panos-compile.sh out hello.c
 This makes `out/hello.aof`, an Acorn object. There is no linker for it outside Panos, so copy it to the disc as `work.hello-aof`,
 and link it there as above.
 
+### The packages for other computers
+
+Releases have the cross-compiler ready to use, as the command `panos-pcc`. To make such an archive in `build/downloads`, and test it:
+
+```sh
+tools/make-cross.sh macos-universal              # on a Mac
+tools/make-cross-linux.sh linux-aarch64          # or linux-x86_64: in Docker
+python3 tools/package-cross.py linux-aarch64 build/downloads        # on that kind of computer
+tests/run-cross.sh build/downloads/panos-pcc-*-cross-linux-aarch64.tar.gz build/crosstest/linux-aarch64
+tests/compare-cross.sh build/crosstest/linux-aarch64
+```
+
+The last compares the objects with those of the cross-compiler in `build/one`. They have panasm's version in them, so `../panasm`
+must be at the version in `pyproject.toml`.
+
 ## What is where
 
 | | |
 |---|---|
 | `lib/` | the C library, its headers, and in `lib/panos/` what the native compiler needs to run on Panos |
+| `cross/`, `floppy/` | what only the downloads have: commands, readmes and licenses |
 | `tests/` | the tests, below |
 | `tools/build-pcc.sh`, `build-self.sh` | build the compilers |
 | `tools/panos-compile.sh` | the cross-compiler and assembler in one command |
+| `tools/make-floppies.py` | the downloads for Panos |
+| `tools/make-cross.sh`, `make-cross-linux.sh`, `package-cross.py` | the downloads for other computers |
 | `tools/console.sh`, `adfs-file.sh` | an emulated machine, and files on its hard disc |
 
 The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
@@ -111,10 +129,12 @@ The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
 | `tests/run-pcc.sh` | the command `pcc`: compile, link and run a program on Panos, and stop at errors |
 | `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |
 | `tests/run-floppies.py build/floppies` | the floppies: install from them, compare every file, and compile the example. `FORMAT=zip` and `FORMAT=adfs` test the others |
+| `tests/run-cross.sh ARCHIVE` | an archive of the cross-compiler, on this computer |
+| `tests/compare-cross.sh DIRPATH ...` | the objects which that made: they must be the same as those of the cross-compiler built here |
 
-`tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The last three need `tools/build-self.sh` first,
-and the floppies `tools/make-floppies.py build/floppies` too: run both Python scripts with `uv run --locked python`. To try
-the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`. `cgram.i` needs the 4 MB board:
+`tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The three from `run-pcc.sh` to
+`run-floppies.py` need `tools/build-self.sh` first, and the floppies `tools/make-floppies.py build/floppies` too: run both
+Python scripts with `uv run --locked python`. To try the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`. `cgram.i` needs the 4 MB board:
 
 ```
 PRESET=model-b-plus-large-32016-copro LIMIT=6000 tests/run-self.sh build/self/cgram.i
@@ -136,4 +156,5 @@ uv run bump-my-version bump minor       # or patch, or major: edits the version,
 git push --follow-tags
 ```
 
-GitHub Actions then runs all the tests, and if they pass, publishes the release with the floppies and the zip.
+GitHub Actions then runs all the tests, and if they pass, publishes the release with the floppies, the zip and the
+cross-compilers.

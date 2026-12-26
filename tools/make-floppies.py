@@ -18,6 +18,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+from licenses import copyrights, pcc_licenses
 from oaknut.adfs import ADFS, ADFS_L
 from oaknut.dfs import ACORN_DFS_80T_DOUBLE_SIDED_INTERLEAVED, DFS
 from oaknut.disc.mount import resolve_mount
@@ -42,28 +43,6 @@ SIDE_SECTORS = 80 * 10 - 2
 SIDE_FILES = 31
 # Names too long for DFS, which the installers put right
 SHORT_NAMES = {"longlong": "longlng", "inttypes": "inttyps"}
-
-
-def copyrights():
-    """The copyright notices of the sources that the compiler is built from."""
-    found = set()
-    for dirname in ("cc/ccom", "cc/cpp", "mip", "common", "arch/ns32k", "os/panos"):
-        for filepath in (PCC_DIRPATH / dirname).iterdir():
-            if filepath.suffix in (".c", ".h", ".y", ".l") and filepath.name != "strtodg.c":     # not compiled
-                lines = [line.strip(" \t*/") for line in filepath.read_text("utf-8", "replace").splitlines()]
-                for line, following in zip(lines, lines[1:] + [""]):
-                    if re.match(r"copyright *(\(c\)|\d)", line, re.IGNORECASE):
-                        found.add(f"{line} {following}" if re.search(r"\d$", line) else line)
-    return "\n".join(sorted(found))
-
-
-def pcc_licenses():
-    """The parts of the fork's LICENSE.md that apply to the compiler, and not to its configure scripts."""
-    parts = re.split(r"^## ", (PCC_DIRPATH / "LICENSE.md").read_text(), flags=re.MULTILINE)
-    wanted = [part for name in ("Caldera", "BSD-3", "BSD-2", "ISC") for part in parts if part.startswith(name)]
-    if len(wanted) != 4:
-        sys.exit("LICENSE.md of PCC does not have the four parts expected")
-    return "\n".join(re.sub(r"^```.*\n", "", part, flags=re.MULTILINE).strip() + "\n" for part in wanted)
 
 
 def text(filename, **values):
@@ -96,7 +75,7 @@ PanosLib that is there. The directory pcc has this file and an example.
 
 
 def documents(install):
-    license_text = text("license.txt", COPYRIGHTS=copyrights(), PCC=pcc_licenses(),
+    license_text = text("license.txt", COPYRIGHTS=copyrights(PCC_DIRPATH), PCC=pcc_licenses(PCC_DIRPATH),
                         LIBRARY=(ROOT_DIRPATH / "LICENSE").read_text(), PANASM=(PANASM_DIRPATH / "LICENSE").read_text())
     return {"readme-txt": text("readme.txt", INSTALL=install), "license-txt": license_text, "hello-c": text("hello.c"),
             "pcc-cmd": (ROOT_DIRPATH / "lib/panos/pcc.cmd").read_bytes()}

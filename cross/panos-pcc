@@ -1,0 +1,105 @@
+#!/bin/sh
+# Compile C for Acorn Panos on a modern computer, with the Portable C Compiler and panasm.
+usage() {
+    cat <<'EOF'
+usage: panos-pcc [option ...] FILE.c ...
+
+Compiles each FILE.c to FILE.aof, an Acorn object, in the current directory.
+
+  -D NAME[=VALUE]   define a macro
+  -U NAME           undefine a macro
+  -I DIRECTORY      look for headers there first
+  -o OUTPUT         the name of the result, for one source file
+  -S                stop at the assembly language, FILE.s
+  -E                stop at the preprocessed source, FILE.i
+  --acorn-main      for a program linked without PCC's library: keep the name main
+  --library         print where the library is, to copy to PanosLib:pcc
+  --version         print the version
+
+There is no linker outside Panos. Copy the object there as NAME-aof, and link it with
+    link NAME,PanosLib:pcc.* c,pas
+EOF
+}
+version=@VERSION@
+set -eu
+fail() { echo "panos-pcc: $1" >&2; exit 2; }
+
+# Where this is installed, though it may be run through a symbolic link
+self_filepath=$0
+while [ -L "$self_filepath" ]; do
+    target=$(readlink "$self_filepath")
+    case $target in /*) self_filepath=$target ;; *) self_filepath=$(dirname "$self_filepath")/$target ;; esac
+done
+root_dirpath=$(cd "$(dirname "$self_filepath")/.." && pwd)
+programs_dirpath=$root_dirpath/libexec
+
+stage=aof output= main=-Dmain=ansi_main
+# The preprocessor's options and the sources are kept in the positional parameters, as names may have spaces: each argument
+# is taken from the front, and what is kept goes to the back.
+count=$# sources=0
+[ $count -gt 0 ] || { usage >&2; exit 2; }
+while [ $count -gt 0 ]; do
+    argument=$1; shift; count=$((count - 1))
+    case $argument in
+        -h|--help) usage; exit ;;
+        --version) echo "panos-pcc $version"; exit ;;
+        --library) echo "$root_dirpath/lib"; exit ;;
+        --acorn-main) main= ;;
+        -S) stage=s ;;
+        -E) stage=i ;;
+        -D|-U|-I|-o)
+            [ $count -gt 0 ] || fail "$argument needs a value"
+            value=$1; shift; count=$((count - 1))
+            if [ "$argument" = -o ]; then output=$value; else set -- "$@" "$argument$value"; fi ;;
+        -D*|-U*|-I*) set -- "$@" "$argument" ;;
+        -o*) output=${argument#-o} ;;
+        -*) fail "unknown option $argument; panos-pcc --help lists them" ;;
+        *.c)
+            [ -f "$argument" ] || fail "no file $argument"
+            sources=$((sources + 1))
+            case $argument in /*) set -- "$@" "$argument" ;; *) set -- "$@" "./$argument" ;; esac ;;
+        *) fail "$argument is not a C source, FILE.c" ;;
+    esac
+done
+[ $sources -gt 0 ] || fail "no source file"
+[ -z "$output" ] || [ $sources = 1 ] || fail "-o takes one source file"
+
+work_dirpath=$(mktemp -d "${TMPDIR:-/tmp}/panos-pcc.XXXXXX")
+trap 'rm -rf "$work_dirpath"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+compile() {   # SOURCE OPTION ...
+    source=$1; shift
+    name=$(basename "$source" .c)
+    result=${output:-$name.$stage}
+    stem=$work_dirpath/$name
+    "$programs_dirpath/cpp" -D__PCC__=1 -D__ns32k__=1 -D__panos__=1 $main "$@" -S "$root_dirpath/include" "${source#./}" "$stem.i" || return
+    if [ $stage != i ]; then
+        "$programs_dirpath/ccom" -xuchar -xtemps -xdeljumps "$stem.i" "$stem.s" || return
+    fi
+    if [ $stage = aof ]; then
+        "$programs_dirpath/panasm" -aof -o "$stem.aof" "$stem.s" || return
+    fi
+    cp "$stem.$stage" "$result"
+}
+
+# Every source, each with all the options
+count=$# status=0
+index=0
+while [ $index -lt $count ]; do
+    index=$((index + 1))
+    argument=$1; shift
+    set -- "$@" "$argument"
+    case $argument in -*) continue ;; esac
+    (
+        left=$count
+        while [ $left -gt 0 ]; do     # keep the options alone
+            left=$((left - 1))
+            option=$1; shift
+            case $option in -*) set -- "$@" "$option" ;; esac
+        done
+        compile "$argument" "$@"
+    ) || status=1
+done
+exit $status

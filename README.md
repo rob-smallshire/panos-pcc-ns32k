@@ -5,8 +5,8 @@
 An ANSI C compiler for a computer of 1985: the [Portable C Compiler](https://github.com/PortableCC/pcc) for Acorn's 32016
 Second Processor for the BBC Micro, running the Panos operating system. One source makes two compilers:
 
-- a **cross-compiler**, which runs on a modern computer, and
-- a **native compiler**, which runs on Panos itself, in 1 MB of memory. The cross-compiler builds it, and it can also build itself on
+- a **cross-compiler**, which [runs on a modern computer](#compiling-on-a-modern-computer), with macOS or Linux, and
+- a **native compiler**, which [runs on Panos itself](#getting-started), in 1 MB of memory. The cross-compiler builds it, and it can also build itself on
   Panos with 4 MB of memory.
 
 ```
@@ -19,6 +19,7 @@ Second Processor for the BBC Micro, running the Panos operating system. One sour
 - [Where to run it](#where-to-run-it)
 - [Getting started](#getting-started)
 - [Using `pcc` on Panos](#using-pcc-on-panos)
+- [Compiling on a modern computer](#compiling-on-a-modern-computer)
 - [The library](#the-library)
 - [What works, and what doesn't](#what-works-and-what-doesnt)
 - [How it fits together](#how-it-fits-together)
@@ -186,6 +187,37 @@ modules of the library that the program doesn't use. Acorn's `cc` is still there
 To run a pass by hand, write `+` for the `-` of an option, and `hello.i` for `hello-i`, as the command does. Otherwise Panos
 takes the `-i` for an option of its own. Quotes round all the arguments also prevent that.
 
+## Compiling on a modern computer
+
+The cross-compiler makes the same objects as `pcc` does on Panos, in an instant. Get it from the
+[latest release](https://github.com/rob-smallshire/panos-pcc-ns32k/releases/latest):
+
+| your computer | download |
+|---|---|
+| a Mac, with macOS 11 or later | `cross-macos-universal.tar.gz` |
+| Linux on a PC | `cross-linux-x86_64.tar.gz` |
+| Linux on a 64-bit ARM processor, such as a Raspberry Pi | `cross-linux-aarch64.tar.gz` |
+
+It needs nothing else. Unpack it where you like, and compile the example:
+
+```sh
+tar xzf panos-pcc-*-cross-*.tar.gz
+cd panos-pcc-*-cross-*/
+bin/panos-pcc hello.c
+```
+
+This makes `hello.aof`, an Acorn object. Put `bin` on your `PATH` to have the command `panos-pcc` everywhere; `panos-pcc --help` lists
+its options. If macOS refuses to run it, as it isn't signed, run `xattr -dr com.apple.quarantine .` in its directory.
+
+Only Acorn's linker can make a program of the object, so copy it to Panos under the name `hello-aof`. On a DFS floppy that is the
+file `o.hello`, and on ADFS `hello` in a directory `_aof`. Then link it with the library that is
+[installed with PCC](#getting-started), or that is in the package's `lib`, copied to `PanosLib:pcc`:
+
+```
+-> link hello,PanosLib:pcc.* c,pas
+-> hello
+```
+
 ## The library
 
 `lib` adds to Acorn's C library what ANSI C needs, and replaces its streams, `free` and `realloc`. Acorn's streams are slow,
@@ -253,8 +285,7 @@ The compiler's target is in the [fork of PCC](https://github.com/rob-smallshire/
 
 ## Building it yourself
 
-[DEVELOPING.md](DEVELOPING.md) tells how to build both compilers on a modern computer, use the cross-compiler, run the tests, and
-make a release.
+[DEVELOPING.md](DEVELOPING.md) tells how to build both compilers from source, run the tests, and make a release.
 
 ## See also
 

@@ -1,0 +1,22 @@
+The PCC cross-compiler for Panos is several programs, with several licenses:
+
+- libexec/cpp and libexec/ccom are the Portable C Compiler, under the
+  licenses of BSD and ISC type in part 1;
+- the command, the library and its headers are under the BSD 2-Clause
+  License in part 2;
+- libexec/panasm is under the MIT License in part 3.
+@MUSL@
+----------------------------------------------------------------------
+1. THE PORTABLE C COMPILER
+
+@COPYRIGHTS@
+
+@PCC@
+----------------------------------------------------------------------
+2. THE COMMAND, THE LIBRARY AND ITS HEADERS
+
+@LIBRARY@
+----------------------------------------------------------------------
+3. PANASM
+
+@PANASM@
