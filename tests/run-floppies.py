@@ -111,6 +111,7 @@ expected["PanosLib/_cmd/pcc"] = ROOT_DIRPATH / "lib/panos/pcc.cmd"
 for path in (ROOT_DIRPATH / "lib/include").rglob("*.h"):
     parent = path.parent.relative_to(ROOT_DIRPATH / "lib/include")
     expected[f"PanosLib/pcc/{parent}/_h/{path.stem}".replace("/./", "/")] = path
+expected["PanosLib/pcc/_h/panos"] = ROOT_DIRPATH / "build/self/panos.h"
 for path in [ROOT_DIRPATH / "lib/C_INIT.c", *(ROOT_DIRPATH / "lib").glob("[cl]*.c")]:
     expected[f"PanosLib/pcc/_aof/{path.stem}"] = ROOT_DIRPATH / f"build/self/{path.stem}.aof"
 print("\nEmulated times:", *times, sep="\n")

@@ -1,0 +1,195 @@
+# Panos's procedures, from which tools/make-panos-h.py makes lib/include/panos.h.
+#
+# They are those of the Panos Programmer's Reference Manual, Issue 1, July 1985, in its order and nearly in its notation:
+#
+#   Name(TYPE Parameter, ...) TYPE Result, ... | TYPE Result, ...
+#
+# After | are the results of the version whose name starts with X, which signals an error instead of returning it. Without a
+# | there is no such version. The types are the manual's: INTEGER, CARDINAL, BOOLEAN, ADDRESS, HIDDEN, STRING, PROCEDURE and
+# the records' names. IN is an ADDRESS whose contents Panos only reads.
+#
+# DATA is a variable. UNDOCUMENTED names are in Panos's library, but not in the manual, so nothing is made of them. NOT NAME
+# leaves out a procedure that doesn't work. A comment says so where Panos 1.40 differs from the manual. tests/check-panos-api.py
+# compares the arguments with Panos's own table of them.
+
+MODULE Error                                    2
+GetErrorMessage(INTEGER Error) INTEGER Result, STRING DetectingFacility, STRING InterfaceFacility, STRING Message | STRING DetectingFacility, STRING InterfaceFacility, STRING Message
+SetErrorInformation(INTEGER Error, STRING Information) INTEGER Result | INTEGER Result
+GetErrorInformation(INTEGER Error) INTEGER Result, STRING Information | STRING Information
+UNDOCUMENTED ClearErrorInformationCache
+
+MODULE DecodeArg                                3
+ArgumentInit(STRING KeyString, BOOLEAN InputWanted, BOOLEAN OutputWanted, STRING Identification, PROCEDURE HelpProcedure) INTEGER Result, HIDDEN Handle | HIDDEN Handle
+DecodeInit(STRING KeyString, STRING ArgString) INTEGER Result, HIDDEN Handle | HIDDEN Handle
+GetStringArg(STRING ArgumentName, CARDINAL Index, HIDDEN Handle) INTEGER Result, STRING Arg | STRING Arg
+UNDOCUMENTED GetFileArg
+GetStateArg(STRING ArgumentName, HIDDEN Handle) INTEGER Result, BOOLEAN Arg | BOOLEAN Arg
+GetBooleanArg(STRING ArgumentName, CARDINAL Index, HIDDEN Handle) INTEGER Result, BOOLEAN Arg | BOOLEAN Arg
+GetIntegerArg(STRING ArgumentName, CARDINAL Index, HIDDEN Handle) INTEGER Result, INTEGER IntegerArg | INTEGER IntegerArg
+GetCardinalArg(STRING ArgumentName, CARDINAL Index, HIDDEN Handle) INTEGER Result, CARDINAL CardinalArg | CARDINAL CardinalArg
+GetNumberOfValues(STRING ArgName, HIDDEN Handle) INTEGER Result, CARDINAL Number | CARDINAL Number
+GetPresence(STRING ArgName, HIDDEN Handle) INTEGER Result, BOOLEAN Present | BOOLEAN Present
+Substitute(STRING String, HIDDEN Handle) INTEGER Result, STRING SubstitutedString | STRING SubstitutedString
+DecodeEnd(HIDDEN Handle) INTEGER Result |
+
+MODULE Dump
+UNDOCUMENTED Dump
+
+MODULE Convert                                  4
+StringToInteger(STRING SourceString) INTEGER Result, INTEGER IntegerResult | INTEGER IntegerResult
+StringToCardinal(STRING SourceString) INTEGER Result, CARDINAL CardinalResult | CARDINAL CardinalResult
+IntegerToString(INTEGER Number, CARDINAL TheBase) INTEGER Result, STRING ResultString | STRING ResultString
+CardinalToString(CARDINAL Number, CARDINAL TheBase) INTEGER Result, STRING ResultString | STRING ResultString
+BooleanToString(BOOLEAN Bool) INTEGER Result, STRING ResultString | STRING ResultString
+StringToBoolean(STRING SourceString) INTEGER Result, BOOLEAN BooleanResult | BOOLEAN BooleanResult
+
+MODULE Store                                    5
+Allocate(INTEGER Size) INTEGER Result, ADDRESS BlockPointer | ADDRESS BlockPointer
+AllocateWithTag(INTEGER Size, HIDDEN Tag) INTEGER Result, ADDRESS BlockPointer | ADDRESS BlockPointer
+SetStoreTag(HIDDEN Tag) HIDDEN OldTag | HIDDEN OldTag
+Deallocate(ADDRESS BlockPointer) INTEGER Result |
+DeallocateGroup(HIDDEN Tag) INTEGER Result |
+GetNewTag() HIDDEN Tag | HIDDEN Tag
+ReturnTag(HIDDEN Tag) INTEGER Result |
+DeallocateTop(ADDRESS BlockAddress, ADDRESS SplitAddress) INTEGER Result |
+DeallocateBottom(ADDRESS BlockAddress, ADDRESS SplitAddress) INTEGER Result |
+SetHeapEnd(ADDRESS HeapEnd) INTEGER Result |
+ResetHeapEnd() INTEGER Result |
+DATA ADDRESS CurrentHeapEnd
+GetStoreInformation() INTEGER Result, StoreInfo StoreInformation | StoreInfo StoreInformation
+
+MODULE IO                                       6
+FindInput(STRING Destination) INTEGER Result | CARDINAL StreamNumber
+FindOutput(STRING Destination) INTEGER Result | CARDINAL StreamNumber
+FindUpdate(STRING Destination) INTEGER Result | CARDINAL StreamNumber
+CloseStream(CARDINAL Stream) INTEGER Result |
+SelectInput(CARDINAL Stream) INTEGER Result |
+SelectOutput(CARDINAL Stream) INTEGER Result |
+SelectUpdate(CARDINAL Stream) INTEGER Result |
+SetErrorStream(CARDINAL Stream) INTEGER Result |
+SetControlStream(CARDINAL Stream) INTEGER Result |
+InputStream() INTEGER Result | CARDINAL Result
+OutputStream() INTEGER Result | CARDINAL Result
+ErrorStream() INTEGER Result | CARDINAL Result
+ControlStream() INTEGER Result | CARDINAL Result
+WriteByte(CARDINAL Byte) INTEGER Result |
+ReadByte() INTEGER Result | CARDINAL Byte
+CurrentByte() INTEGER Result | INTEGER Result
+BlockRead(CARDINAL Blength, ADDRESS Buffer) INTEGER Result, CARDINAL BytesRead | CARDINAL BytesRead
+BlockWrite(CARDINAL Blength, IN Buffer) INTEGER Result, CARDINAL BytesWritten |
+SWriteByte(CARDINAL Stream, CARDINAL Byte) INTEGER Result |
+SReadByte(CARDINAL Stream) INTEGER Result | CARDINAL Byte
+SCurrentByte(CARDINAL Stream) INTEGER Result | INTEGER Result
+SBlockRead(CARDINAL Stream, CARDINAL Blength, ADDRESS Buffer) INTEGER Result, CARDINAL BytesRead | CARDINAL BytesRead
+SBlockWrite(CARDINAL Stream, CARDINAL Blength, IN Buffer) INTEGER Result, CARDINAL BytesWritten |
+GetFileOffset(CARDINAL Stream) INTEGER Result, CARDINAL Offset | CARDINAL Offset
+SetFileOffset(CARDINAL Stream, CARDINAL Offset) INTEGER Result |
+BytesOutstanding(CARDINAL Stream) INTEGER Result, CARDINAL Available | CARDINAL Available
+EndOfFile(CARDINAL Stream) INTEGER Result | BOOLEAN Result
+FlushOutput() INTEGER Result |
+SFlushOutput(CARDINAL Stream) INTEGER Result |
+DeviceType(STRING Name) INTEGER Result, IOCapabilities Capabilities | IOCapabilities Capabilities
+UNDOCUMENTED FullDeviceType
+StreamType(CARDINAL Stream) INTEGER Result, IOCapabilities Capabilities | IOCapabilities Capabilities
+UNDOCUMENTED FullStreamType
+SetTabs(STRING TabStops) INTEGER Result |
+GetTabs() INTEGER Result, STRING TabStops | STRING TabStops
+UNDOCUMENTED AddDevice RemoveDevice
+
+MODULE File                                     7
+GetDateStamp(STRING FileName) INTEGER Result, BTim DateStamp | BTim DateStamp
+SetDateStamp(STRING FileName, BTim DateStamp) INTEGER Result |
+Touch(STRING FileName) INTEGER Result |
+RenameFile(STRING OldName, STRING NewName) INTEGER Result |
+DeleteFile(STRING FileName) INTEGER Result |
+PhysicalFileName(STRING FileName) INTEGER Result, STRING FilingSystem, STRING PhysicalName | STRING FilingSystem, STRING PhysicalName
+SetWorkingDirectory(STRING Path) INTEGER Result |
+GetWorkingDirectory() INTEGER Result, STRING Path | STRING Path
+LoadFile(STRING FileName, CARDINAL BufferSize, ADDRESS Buffer) INTEGER Result |
+SaveFile(STRING FileName, CARDINAL BufferSize, IN Buffer) INTEGER Result |
+PhysicalDirRead(STRING DirName, PROCEDURE UserProcedure, HIDDEN Argument) INTEGER Result | CARDINAL Result
+UNDOCUMENTED PhysicalDirReadWithInfo StoreFileAddress
+InitDirRead(STRING DirName, BOOLEAN ReadInfo, BOOLEAN TargetIsDir, STRING Target) INTEGER Result, HIDDEN Handle | HIDDEN Handle
+GetDirEntry(CARDINAL Index, HIDDEN Handle) INTEGER Result, STRING FileName, InfoRec Information | STRING FileName, InfoRec Information
+# Panos never passes on the last argument (acorn-32016-notes, panos/library-faults.md)
+NOT XInitDirRead
+EndDirRead(HIDDEN Handle) INTEGER Result |
+IsWild(STRING FileName) BOOLEAN Result | BOOLEAN Result
+FileReplace(STRING WildA, STRING InstanceA, STRING WildB) INTEGER Result, STRING CorrInstanceB | STRING CorrInstanceB
+Expand(STRING WildName, PROCEDURE ProcessProc, HIDDEN ProcessArg, BOOLEAN TargetIsDir) INTEGER Result |
+UNDOCUMENTED ExpandWithInfo
+GetFileInformation(STRING FileName) INTEGER Result, FileData CatalogueInfo, BTim DateStamp | FileData CatalogueInfo, BTim DateStamp
+SetFileInformation(STRING FileName, FileData CatalogueInfo, BTim DateStamp) INTEGER Result |
+CreateFile(STRING FileName, CARDINAL Size) INTEGER Result |
+CreateDirectory(STRING Name) INTEGER Result |
+UNDOCUMENTED Logon Logoff
+
+MODULE Loader                                   8
+DeclareProc(STRING ModuleName, STRING ProcedureName, PROCEDURE NormalForm, PROCEDURE EventForm) INTEGER ReturnCode |
+DeclareData(STRING ModuleName, STRING DataName, ADDRESS Item) INTEGER ReturnCode |
+
+MODULE Random                                   9
+Random() CARDINAL RandomNumber | CARDINAL RandomNumber
+SetRandomSeed(CARDINAL Seed) |
+
+MODULE TimeAndDate                              10
+BinaryTime() INTEGER Result, BTim BinaryTime | BTim BinaryTime
+SetBinaryTime(BTim BinaryTime) INTEGER Result |
+BinaryTimeOfStandardTime(STRING STime) INTEGER Result, BTim BinaryTime | BTim BinaryTime
+BinaryTimeOfTextualTime(STRING TTime) INTEGER Result, BTim BinaryTime | BTim BinaryTime
+StandardTimeOfBinaryTime(BTim BinaryTime) INTEGER Result, STRING STime | STRING STime
+TextualTimeOfBinaryTime(BTim BinaryTime) INTEGER Result, STRING TTime | STRING TTime
+Time() INTEGER Result, STRING TheTime | STRING TheTime
+StandardTime() INTEGER Result, STRING TheTime | STRING TheTime
+Date() INTEGER Result, STRING TheDate | STRING TheDate
+TimeAndDate() INTEGER Result, STRING TheTimeAndDate | STRING TheTimeAndDate
+
+MODULE Handler                                  11 and 12
+Signal(INTEGER Cause, ADDRESS Buffer) |
+CallHandler(CARDINAL CallType, INTEGER AdditionalParameter, ENVIRONMENT CurrentEnvironment, ENVIRONMENT ExceptionEnvironment) INTEGER Result | INTEGER Result
+DeclareConditionHandler(PROCEDURE ConditionHandler) INTEGER Result |
+DeclareEventHandler(PROCEDURE NewHandler, CARDINAL Event, CARDINAL Action, CARDINAL Handle) INTEGER Result |
+RemoveEventHandler(PROCEDURE Handler, CARDINAL Event, CARDINAL Handle) INTEGER Result |
+EventStatus(CARDINAL Event) INTEGER Result | INTEGER Result
+SetEventStatus(CARDINAL Event, BOOLEAN Enable) INTEGER Result | INTEGER Result
+UNDOCUMENTED ControlEventVariable
+
+MODULE GlobalString                             13
+SetGlobalString(STRING GlobalStringName, STRING GlobalStringValue) INTEGER Result |
+GetGlobalString(STRING GlobalStringName) INTEGER Result, STRING GlobalStringValue | STRING GlobalStringValue
+DeleteGlobalString(STRING StringName) INTEGER Result |
+GetGlobalStringName(CARDINAL Index) INTEGER Result, STRING Name | STRING Name
+# Panos never passes on the last argument (acorn-32016-notes, panos/library-faults.md)
+NOT XGetGlobalStringName
+
+MODULE Program                                  14
+Call(STRING FileName, STRING ProcedureName, STRING Arguments) INTEGER Result | CARDINAL Result
+Run(STRING Name, STRING Arguments) INTEGER Result | CARDINAL Result
+Obey(STRING CommandFileName, STRING Arguments) INTEGER Result | CARDINAL Result
+Invoke(STRING Name, STRING Arguments) INTEGER Result | CARDINAL Result
+CallRunOrObey(STRING Name, STRING ObjectName, STRING ArgumentString) INTEGER Result | CARDINAL Result
+UNDOCUMENTED CallProcedure RunFile ObeyFile Execute
+SetKnownCommandsPath(STRING Path) INTEGER Result |
+Stop(INTEGER Result)
+# The manual gives these two an INTEGER Result before the STRING, but in Panos they are the same as their X versions
+Name() STRING ProgramName | STRING ProgramName
+FileName() STRING ProgramName | STRING ProgramName
+Arguments() STRING Arguments | STRING Arguments
+Verbosity() INTEGER Result | INTEGER Result
+IdentifyRequired(HIDDEN Handle, INTEGER ErrorCode) BOOLEAN Result | BOOLEAN Result
+HelpRequired(HIDDEN Handle, INTEGER ErrorCode) BOOLEAN Result | BOOLEAN Result
+SwitchRequired(STRING Name, HIDDEN Handle, BOOLEAN Default) BOOLEAN Result | BOOLEAN Result
+VerbosityRequired(HIDDEN Handle) INTEGER Result | INTEGER Result
+
+MODULE Command                                  15
+InterpretString(STRING CommandLine) INTEGER Result | CARDINAL Result
+InterpretCommands() INTEGER Result | CARDINAL Result
+
+MODULE Wild                                     16
+Match(STRING Wild, STRING Name) INTEGER Result, BOOLEAN Matched | BOOLEAN Matched
+Replace(STRING Wild, STRING Match, STRING Template) INTEGER Result, STRING Substituted | STRING Substituted
+
+MODULE BBC                                      17
+OSByte(CARDINAL ByteNo, CARDINAL Param1, CARDINAL Param2) INTEGER Result, CARDINAL Result1, CARDINAL Result2, BOOLEAN CBit | CARDINAL Result1, CARDINAL Result2, BOOLEAN CBit
+OSWord(CARDINAL OSWdNo, ADDRESS ParamBlock) INTEGER Result |
+OSFile(CARDINAL OSFileNo, STRING Name, ADDRESS ParamBlock) INTEGER Result |

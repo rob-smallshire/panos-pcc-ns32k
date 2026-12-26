@@ -89,9 +89,10 @@ def library():
     """The modules of the library, as tools/build-self.sh lists them, and the headers, by their paths."""
     names = re.search(r'^library="(.*)"', (ROOT_DIRPATH / "tools/build-self.sh").read_text(), re.MULTILINE)[1].split()
     include_dirpath = ROOT_DIRPATH / "lib/include"
-    return ({name: (SELF_DIRPATH / f"{name}.aof").read_bytes() for name in names},
-            {path.relative_to(include_dirpath).with_suffix("").as_posix(): path.read_bytes()
-             for path in sorted(include_dirpath.rglob("*.h"))})
+    headers = {path.relative_to(include_dirpath).with_suffix("").as_posix(): path.read_bytes()
+               for path in sorted(include_dirpath.rglob("*.h"))}
+    headers["panos"] = (SELF_DIRPATH / "panos.h").read_bytes()      # the brief form
+    return ({name: (SELF_DIRPATH / f"{name}.aof").read_bytes() for name in names}, headers)
 
 
 def sectors(data):
@@ -106,7 +107,7 @@ def discs():
     system_headers = {f"{name[4:]}-h": data for name, data in all_headers.items() if name.startswith("sys/")}
 
     disc1 = [{"install-cmd": text("install1.cmd"), **documents(DFS_INSTALL),
-              "pcpp-rif": program("pcpp"), **objects},
+              "pcpp-rif": program("pcpp"), "panos-h": headers.pop("panos-h"), **objects},
              {"pcc1-rif": program("pcc1"), "longlng-aof": objects["longlng-aof"]}]
     del disc1[0]["longlng-aof"]
     disc2 = [{"install-cmd": text("install2.cmd"), **headers},
@@ -158,8 +159,12 @@ def write_zip(filepath):
 
 
 def write_adfs(filepath, title):
-    """The one ADFS floppy: PanosLib's files at the root, and its directory pcc."""
+    """The one ADFS floppy. All is at the root, and has as few types as can be, as each directory takes 1280 bytes."""
     files = {"install-cmd": text("install-adfs.cmd"), **documents(ADFS_INSTALL), **panos_library()}
+    files["hello-txt"] = files.pop("hello-c")
+    for name in ("stat", "types"):
+        files[f"{name}-txt"] = files.pop(f"pcc/sys/{name}-h")
+    files = {name.removeprefix("pcc/"): data for name, data in files.items()}
     filepath.unlink(missing_ok=True)
     with ADFS.create_file(filepath, ADFS_L, title=title) as disc:
         for name, data in files.items():

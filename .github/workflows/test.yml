@@ -82,6 +82,12 @@ jobs:
         if: matrix.part == 'code'
         run: python3 tests/run-pandora.py --jobs 4 --random 12
 
+      - name: Check panos.h against its definitions, and those against Panos
+        if: matrix.part == 'panos'
+        run: |
+          tools/make-panos-h.py --check
+          uv run --locked python tests/check-panos-api.py
+
       - name: Test its code, the library and linking on Panos
         if: matrix.part == 'panos'
         run: |

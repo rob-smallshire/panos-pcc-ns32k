@@ -7,9 +7,11 @@ $ . another directory with -dir.
 $ create -dir PanosLib:pcc
 $ create -dir PanosLib:pcc.sys
 $ copy <From>.*-rif,<From>.pcc-cmd -to PanosLib: -force
-$ copy <From>.pcc.*-aof,<From>.pcc.*-h -to PanosLib:pcc -force
-$ copy <From>.pcc.sys.*-h -to PanosLib:pcc.sys -force
+$ copy <From>.*-aof,<From>.*-h -to PanosLib:pcc -force
+$ copy <From>.stat-txt -to PanosLib:pcc.sys.stat-h -force
+$ copy <From>.types-txt -to PanosLib:pcc.sys.types-h -force
 $ create -dir <Dir>
-$ copy <From>.readme-txt,<From>.license-txt,<From>.hello-c -to <Dir> -force
+$ copy <From>.readme-txt,<From>.license-txt -to <Dir> -force
+$ copy <From>.hello-txt -to <Dir>.hello-c -force
 $ set dir <Dir>
 $ .echo PCC is installed. The current directory has an example. Type: pcc hello

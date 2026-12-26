@@ -1,0 +1,31 @@
+version: 3 "1.4"
+X version: 3 "1.4"
+integer: 5 "-1234"
+X cardinal: 5 "16_FF"
+-567 255 1 89
+match: 8 "Fred-mud"
+detected by: 4 "File"
+called: 4 "File"
+error: 31 "File 'dfs:nosuch-dat' not found"
+Name: 3 "api"
+Arguments: 3 "abc"
+Source: 4 "prog"
+1 42 1
+switch 1 0
+standard: 22 "1984-05-16 20:54:19.00"
+21 hundredths later
+now 1 0
+time: 5 "20:54"
+store 1 1
+allocated 1
+kind 1, length 12, 1 1
+loaded: 12 "Hello, Panos"
+read: 5 "Panos"
+offset 12, end 1
+file: operations 25 1 1 1
+directory 1 1
+filing system: 3 "DFS"
+physical: 14 ":0.$.d.apitest"
+deleted 1
+host 1
+0 failures

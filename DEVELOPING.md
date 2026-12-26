@@ -108,6 +108,7 @@ must be at the version in `pyproject.toml`.
 
 | | |
 |---|---|
+| `lib/panos/panos-api.txt` | the definitions of Panos's procedures, from which `tools/make-panos-h.py` makes `panos.h`: run it after a change |
 | `lib/` | the C library, its headers, and in `lib/panos/` what the native compiler needs to run on Panos |
 | `cross/`, `floppy/` | what only the downloads have: commands, readmes and licenses |
 | `tests/` | the tests, below |
@@ -125,6 +126,7 @@ The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
 |---|---|
 | `tests/run-pandora.py` | the code of both forms of the cross-compiler, run on an emulated 32016 without Panos |
 | `tests/run-pandora.py --random N` | the same with random programs, compared with the host's compiler |
+| `tests/check-panos-api.py` | the words of arguments of each procedure in `panos.h`, against the table in Panos 1.40 |
 | `tests/run-panos.sh` | linking, calls to and from code by cc 1.6, floating point, and the library, on Panos |
 | `tests/run-pcc.sh` | the command `pcc`: compile, link and run a program on Panos, and stop at errors |
 | `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |

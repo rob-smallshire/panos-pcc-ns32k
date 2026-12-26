@@ -230,13 +230,40 @@ from a command file with a `.key` line
 
 ### Calling Panos
 
-Panos's own procedures remove their arguments themselves. Declare them so:
+`panos.h` declares Panos's own procedures, as the
+[Panos Programmer's Reference Manual](https://chrisacorns.computinghistory.org.uk/docs/Acorn/Sci/AcornScientific_PRM.pdf)
+describes them:
 
 ```c
-int SaveFile(const char *name, size_t length, size_t size, const char *data) __attribute__((stdcall));
+#include <stdio.h>
+#include <string.h>
+#include <panos.h>
+
+int main(void)
+{
+    static const char name[] = "Sys$Version";
+    char value[128];
+    unsigned length;
+
+    if (GetGlobalString(value, sizeof value, &length, name, strlen(name)) < 0)
+        return 1;
+    printf("This is Panos %.*s\n", (int)length, value);
+    return 0;
+}
 ```
 
-This works when the procedure is called by its name, but not through a pointer to it.
+Name Panos's library first when you link such a program. The linker's warning that it is specified more than once is harmless:
+
+    link version,PanosLib:pcc.* panos,c,pas
+
+- A procedure's first result is the function's own, and a negative one is an error. Any other results come back through
+  pointers, which go before the arguments.
+- A `STRING` is two arguments: its characters and its length. As a result it is a buffer, its size, and a pointer to where the
+  length goes. Panos puts no 0 at its end.
+- Call the procedures by name, not through pointers to them. Don't give Panos a function of yours to call with
+  arguments, as for `Expand`: PCC's functions leave them on the stack, and Panos expects them to be removed.
+- The versions whose names start with `X` aren't in `panos.h`, as they would double the time that it takes to compile. On a
+  6 MHz 32016 it adds about 20 seconds. `tools/make-panos-h.py NAME ...` prints the prototypes of any procedures, those too.
 
 ## What works, and what doesn't
 

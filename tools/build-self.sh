@@ -77,7 +77,9 @@ cp "$blank_filepath" $work_dirpath/panos.dat
 cp "${blank_filepath%.dat}.dsc" $work_dirpath/panos.dsc
 set -- lib/panos/pcc.cmd PanosLib.pcc-cmd
 for program in $programs; do set -- "$@" $work_dirpath/$program.rif PanosLib.$program-rif; done
-for h_filepath in $(cd lib/include && find . -name '*.h'); do
+tools/make-panos-h.py --brief > $work_dirpath/panos.h
+set -- "$@" $work_dirpath/panos.h PanosLib.pcc.panos-h
+for h_filepath in $(cd lib/include && find . -name '*.h' ! -name panos.h); do
     name=${h_filepath#./}
     set -- "$@" "lib/include/$name" "PanosLib.pcc.$(echo "${name%.h}" | tr / .)-h"
 done

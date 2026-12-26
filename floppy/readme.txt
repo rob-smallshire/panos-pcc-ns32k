@@ -18,6 +18,10 @@ With macros, and a directory of headers of your own:
 
    pcc hello -define "DEBUG,SIZE=100" -include adfs::0.$.headers
 
+For a program that includes panos.h, to call Panos itself:
+
+   link NAME,PanosLib:pcc.* panos,c,pas
+
 pcc stops at the first error, and leaves the files -i, -m and -s that it
 made so far.
 

@@ -7,7 +7,7 @@ $ . another directory with -dir.
 $ create -dir PanosLib:pcc
 $ copy <This>.pcpp-rif,<This>.pcc-cmd -to PanosLib: -force
 $ copy <Other>.pcc1-rif -to PanosLib: -force
-$ copy <This>.*-aof -to PanosLib:pcc -force
+$ copy <This>.*-aof,<This>.panos-h -to PanosLib:pcc -force
 $ copy <Other>.longlng-aof -to PanosLib:pcc.longlong-aof -force
 $ create -dir <Dir>
 $ copy <This>.readme-txt,<This>.license-txt,<This>.hello-c -to <Dir> -force
