@@ -204,7 +204,7 @@ Panos's own procedures remove their arguments themselves. Declare them so:
 int SaveFile(const char *name, size_t length, size_t size, const char *data) __attribute__((stdcall));
 ```
 
-Acorn's compiler has `asm` for this. It works for calls by name, not through a pointer.
+This works when the procedure is called by its name, but not through a pointer to it.
 
 ## What works, and what doesn't
 
