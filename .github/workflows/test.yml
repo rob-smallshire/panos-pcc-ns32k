@@ -100,17 +100,18 @@ jobs:
         if: matrix.part == 'native'
         run: JOBS=4 tests/run-self.sh
 
-      - name: Make the floppies, and install from them on Panos
+      - name: Make the floppies and the zip, and install from them on Panos
         if: matrix.part == 'native'
         run: |
           uv run --locked python tools/make-floppies.py build/floppies
           uv run --locked python tests/run-floppies.py build/floppies
+          FORMAT=zip uv run --locked python tests/run-floppies.py build/floppies
 
       - uses: actions/upload-artifact@v7
         if: matrix.part == 'native'
         with:
           name: floppies
-          path: panos-pcc-ns32k/build/floppies/*.dsd
+          path: panos-pcc-ns32k/build/floppies/*
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7

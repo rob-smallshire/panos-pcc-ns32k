@@ -1,19 +1,26 @@
-"""Install PCC from its floppies as their readme-txt says, on Panos on an emulated BBC Micro with a 32016.
+"""Install PCC from its floppies, or its zip, as their readme-txt says, on Panos on an emulated BBC Micro with a 32016.
 
     uv run --locked python tests/run-floppies.py FLOPPIES_DIRPATH
 
 The hard disc is one with Panos alone. Every file installed must be the one that was built, and the example must compile,
-link and run. DRIVE=1 puts the floppies in drive 1. Run tools/make-floppies.py first.
+link and run. DRIVE=1 puts the floppies in drive 1, and AGAIN=1 installs twice. Run tools/make-floppies.py first.
+
+FORMAT is dfs, the default, adfs or zip. adfs needs a 32016 of 8 or 10 MHz, which no released Beebium has yet: set BEEBIUM_DIRPATH
+to a source tree, and run this with tools/beebium.sh python. zip puts the files on the hard disc, in place of a file server.
 """
 import os
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT_DIRPATH = Path(__file__).resolve().parents[1]
 DRIVE = int(os.environ.get("DRIVE", "0"))
-WORK_DIRPATH = ROOT_DIRPATH / f"build/floppytest{DRIVE}"
+FORMAT = os.environ.get("FORMAT", "dfs")
+SUFFIXES = {"dfs": "-disc[12].dsd", "adfs": ".adl", "zip": ".zip"}
+PRESET = "model-b-plus-large-32016-copro" if FORMAT == "adfs" else "model-b-plus-32016-copro"
+WORK_DIRPATH = ROOT_DIRPATH / f"build/floppytest-{FORMAT}{DRIVE}"
 shutil.rmtree(WORK_DIRPATH, ignore_errors=True)
 (WORK_DIRPATH / "console").mkdir(parents=True)
 os.environ["BEEBIUM_CONSOLE_DIRPATH"] = str(WORK_DIRPATH / "console")
@@ -21,14 +28,28 @@ os.environ["BEEBIUM_CONSOLE_DIRPATH"] = str(WORK_DIRPATH / "console")
 from beebium.console.session import Console
 from oaknut.adfs import ADFS
 
-disc_filepaths = sorted(Path(sys.argv[1]).glob("*-disc[12].dsd"))
-if len(disc_filepaths) != 2:
-    sys.exit(f"{len(disc_filepaths)} floppies in {sys.argv[1]}, not 2")
+disc_filepaths = sorted(Path(sys.argv[1]).glob(f"panos-pcc-*{SUFFIXES[FORMAT]}"))
+if len(disc_filepaths) != (2 if FORMAT == "dfs" else 1):
+    sys.exit(f"{len(disc_filepaths)} files for {FORMAT} in {sys.argv[1]}")
 floppy_filepaths = [Path(shutil.copy(path, WORK_DIRPATH)) for path in disc_filepaths]
-subprocess.run([sys.executable, ROOT_DIRPATH / "tools/panos-disc.py", WORK_DIRPATH / "disc"], check=True)
+# The disc is in the released Beebium, not in a source tree
+subprocess.run(["uv", "run", "--quiet", "--locked", "--project", ROOT_DIRPATH, "python", ROOT_DIRPATH / "tools/panos-disc.py",
+                WORK_DIRPATH / "disc"], check=True)
+floppy_args = ["--floppy", f"{DRIVE}:{floppy_filepaths[0]}"]
+if FORMAT == "zip":
+    floppy_args = []
+    with ADFS.from_file(WORK_DIRPATH / "disc.dat") as disc, zipfile.ZipFile(floppy_filepaths[0]) as archive:
+        for info in archive.infolist():
+            path = disc.root
+            for part in info.filename.rstrip("/").split("/"):
+                if path != disc.root and not path.exists():
+                    path.mkdir()
+                path = path / part.split(",")[0]        # NAME,TYPE, if the archive has the types in the names
+            if not info.is_dir():
+                path.write_bytes(archive.read(info))
 
-console = Console.launch(f"floppies{DRIVE}", preset=os.environ.get("PRESET", "model-b-plus-32016-copro"), server_args=[
-    "--speed", "50", "--scsi-hdd", f"id=disc:image={WORK_DIRPATH / 'disc.dat'}", "--floppy", f"{DRIVE}:{floppy_filepaths[0]}"])
+console = Console.launch(f"{FORMAT}{DRIVE}", preset=os.environ.get("PRESET", PRESET), server_args=[
+    "--speed", "50", "--scsi-hdd", f"id=disc:image={WORK_DIRPATH / 'disc.dat'}", *floppy_args])
 
 
 def panos(line, *expected, timeout=400):
@@ -45,10 +66,12 @@ def panos(line, *expected, timeout=400):
             sys.exit(f"\n{line}: did not print {wanted!r}")
 
 
+AGAIN = "AGAIN" in os.environ     # as for an upgrade
 times = []        # emulated
-install = f"dfs::{DRIVE}.install" + (f" -this dfs::{DRIVE} -other dfs::{DRIVE + 2}" if DRIVE else "")
-try:
-    panos("*Panos")
+
+
+def install_from_dfs():
+    install = f"dfs::{DRIVE}.install" + (f" -this dfs::{DRIVE} -other dfs::{DRIVE + 2}" if DRIVE else "")
     panos(f"copy dfs::{DRIVE}.readme-txt", "TO INSTALL IT", "Caldera")
     panos(install, "Disc 1 is done")
     drive = console._bbc.disc.drive(DRIVE)
@@ -57,8 +80,25 @@ try:
         sys.exit("disc 1 was not ejected")
     drive.insert(floppy_filepaths[1])
     panos(install, "PCC is installed")
-    if os.environ.get("AGAIN"):     # as for an upgrade
+    if AGAIN:
         panos(install, "PCC is installed")
+
+
+def install_from_adfs():
+    root = f"adfs::{DRIVE + 4}.$"
+    panos(f"copy {root}.readme-txt", "TO INSTALL IT", "Caldera")
+    for _ in range(1 + AGAIN):
+        panos(f"{root}.install" + (f" -from {root}" if DRIVE else ""), "PCC is installed")
+
+
+try:
+    panos("*Panos")
+    if FORMAT == "dfs":
+        install_from_dfs()
+    elif FORMAT == "adfs":
+        install_from_adfs()
+    else:
+        panos("set dir adfs::0.$.pcc")
     panos("pcc hello", timeout=600)
     panos("link hello,PanosLib:pcc.* c,pas")
     panos("hello there", "Hello from the 32016", "argument 1 is there")

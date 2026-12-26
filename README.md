@@ -85,14 +85,16 @@ when it is loaded: use ADFS 1.40. At 8 or 10 MHz any ADFS will do.
 
 ## Install it on Panos
 
-Each [release](https://github.com/rob-smallshire/panos-pcc-ns32k/releases) from 0.2.0 has two floppy images, `disc1.dsd` and `disc2.dsd`,
-which install the compiler on a hard disc with Panos. They are Acorn DFS discs of 80 tracks and two sides, and hold PCC, its
-library, and panasm. Put disc 1 in drive 0 and type at Panos:
+Each [release](https://github.com/rob-smallshire/panos-pcc-ns32k/releases) from 0.2.0 has PCC, its library and panasm in three forms:
 
-    dfs::0.install
+| | for | to install |
+|---|---|---|
+| `disc1.dsd`, `disc2.dsd` | any machine: two DFS floppies of 80 tracks and two sides | `dfs::0.install`, first with disc 1 in drive 0, then with disc 2 |
+| `.adl` | a 32016 of 8 or 10 MHz, with ADFS 1.30 for instance: one ADFS floppy of 640 KB | `adfs::4.$.install`, with the disc in drive 0 |
+| `.zip` | an Econet file server | unpack it with an archiver that keeps RISC OS file types, so that its `PanosLib` joins the one there |
 
-When it is done, put in disc 2 and type the same again. Then `pcc hello` compiles the example. The `readme-txt` on disc 1 tells
-more. To build it yourself, read on.
+Then `pcc hello` compiles the example. The file `readme-txt` tells more. A 6 MHz 32016 needs ADFS 1.40, which can't read floppies.
+The zip has been tried on a hard disc, but not yet on a file server. To build it all yourself, read on.
 
 ## Getting started
 
@@ -246,7 +248,7 @@ Acorn's compiler has `asm` for this. It works for calls by name, not through a p
 | `tests/run-panos.sh` | linking, calls to and from code by cc 1.6, floating point, and the library, on Panos |
 | `tests/run-pcc.sh` | the command `pcc`: compile, link and run a program on Panos, and stop at errors |
 | `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |
-| `tests/run-floppies.py build/floppies` | the floppies: install from them, compare every file, and compile the example |
+| `tests/run-floppies.py build/floppies` | the floppies: install from them, compare every file, and compile the example. `FORMAT=zip` and `FORMAT=adfs` test the others |
 
 `tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The last three need `tools/build-self.sh` first,
 and the floppies `tools/make-floppies.py build/floppies` too: run both Python scripts with `uv run --locked python`. To try
@@ -273,7 +275,12 @@ uv run bump-my-version bump minor       # or patch, or major: edits the version,
 git push --follow-tags
 ```
 
-GitHub Actions then runs all the tests, and if they pass, publishes the release with the floppies.
+GitHub Actions then runs all the tests, and if they pass, publishes the release with the floppies and the zip. It can't test the
+ADFS floppy, which needs a faster 32016 than any released Beebium has, so try that first with a Beebium built from source:
+
+```sh
+BEEBIUM_DIRPATH=../beebium FORMAT=adfs tools/beebium.sh python tests/run-floppies.py build/floppies
+```
 
 ## See also
 
