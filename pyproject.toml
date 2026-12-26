@@ -2,7 +2,7 @@
 
 [project]
 name = "panos-pcc-ns32k"
-version = "0.1.0"
+version = "0.2.0"
 description = "The Portable C Compiler for Acorn Panos on the NS32016"
 requires-python = ">=3.12"
 dependencies = [
@@ -39,7 +39,7 @@ default = true
 # Releasing: `uv run bump-my-version bump patch|minor|major` edits the version, relocks, commits and tags v<version>.
 # A tag stands for one compiler: pcc-commit.txt has the commit of the fork of PCC, and panasm's version is above.
 [tool.bumpversion]
-current_version = "0.1.0"
+current_version = "0.2.0"
 commit = true
 tag = true
 tag_name = "v{new_version}"
