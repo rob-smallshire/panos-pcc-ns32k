@@ -102,7 +102,7 @@ try:
     else:
         panos("set dir adfs::0.$.pcc")
     panos("pcc hello", timeout=600)
-    panos("link hello,PanosLib:pcc.* c,pas")
+    panos("link hello PanosLib:pcc,c,pas")
     panos("hello there", "Hello from the 32016", "argument 1 is there")
 finally:
     console.stop()
@@ -113,8 +113,7 @@ for path in (ROOT_DIRPATH / "lib/include").rglob("*.h"):
     parent = path.parent.relative_to(ROOT_DIRPATH / "lib/include")
     expected[f"PanosLib/pcc/{parent}/_h/{path.stem}".replace("/./", "/")] = path
 expected["PanosLib/pcc/_h/panos"] = ROOT_DIRPATH / "build/self/panos.h"
-for path in [ROOT_DIRPATH / "lib/C_INIT.c", *(ROOT_DIRPATH / "lib").glob("[cl]*.c")]:
-    expected[f"PanosLib/pcc/_aof/{path.stem}"] = ROOT_DIRPATH / f"build/self/{path.stem}.aof"
+expected["PanosLib/_lib/pcc"] = ROOT_DIRPATH / "build/self/pcc.lib"
 print("\nEmulated times:", *times, sep="\n")
 wrong = 0
 with ADFS.from_file(WORK_DIRPATH / "disc.dat", read_only=True) as disc:
@@ -125,10 +124,9 @@ with ADFS.from_file(WORK_DIRPATH / "disc.dat", read_only=True) as disc:
         if not path.exists() or path.read_bytes() != filepath.read_bytes():
             print(f"{name}: {'DIFFERENT' if path.exists() else 'MISSING'}")
             wrong += 1
-    for name in ("_h", "_aof"):
-        count = len(list((disc.root / "PanosLib" / "pcc" / name).iterdir()))
-        if count != sum(key.startswith(f"PanosLib/pcc/{name}/") for key in expected):
-            print(f"PanosLib.pcc.{name}: {count} files, not as expected")
-            wrong += 1
+    count = len(list((disc.root / "PanosLib" / "pcc" / "_h").iterdir()))
+    if count != sum(key.startswith("PanosLib/pcc/_h/") for key in expected):
+        print(f"PanosLib.pcc: {count} headers, not as expected")
+        wrong += 1
 print(f"{len(expected)} files installed, {wrong} wrong")
 sys.exit(bool(wrong))

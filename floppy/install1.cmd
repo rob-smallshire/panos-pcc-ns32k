@@ -5,10 +5,9 @@ $ .    dfs::1.install -this dfs::1 -other dfs::3    or in drive 1
 $ . The programs go to PanosLib, and readme-txt and an example to adfs::0.$.pcc, or to
 $ . another directory with -dir.
 $ create -dir PanosLib:pcc
-$ copy <This>.pcpp-rif,<This>.pcc-cmd -to PanosLib: -force
+$ copy <This>.pcpp-rif,<This>.pcc-cmd,<This>.pcc-lib -to PanosLib: -force
 $ copy <Other>.pcc1-rif -to PanosLib: -force
-$ copy <This>.*-aof,<This>.panos-h -to PanosLib:pcc -force
-$ copy <Other>.longlng-aof -to PanosLib:pcc.longlong-aof -force
+$ copy <This>.panos-h -to PanosLib:pcc -force
 $ create -dir <Dir>
 $ copy <This>.readme-txt,<This>.license-txt,<This>.hello-c -to <Dir> -force
 $ set dir <Dir>

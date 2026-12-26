@@ -13,11 +13,11 @@ Compiles each FILE.c to FILE.aof, an Acorn object, in the current directory.
   -S                stop at the assembly language, FILE.s
   -E                stop at the preprocessed source, FILE.i
   --acorn-main      for a program linked without PCC's library: keep the name main
-  --library         print where the library is, to copy to PanosLib:pcc
+  --library         print where the library is, to copy to PanosLib:pcc-lib
   --version         print the version
 
 There is no linker outside Panos. Copy the object there as NAME-aof, and link it with
-    link NAME,PanosLib:pcc.* c,pas
+    link NAME PanosLib:pcc,c,pas
 EOF
 }
 version=@VERSION@
@@ -43,7 +43,7 @@ while [ $count -gt 0 ]; do
     case $argument in
         -h|--help) usage; exit ;;
         --version) echo "panos-pcc $version"; exit ;;
-        --library) echo "$root_dirpath/lib"; exit ;;
+        --library) echo "$root_dirpath/lib/pcc.lib"; exit ;;
         --acorn-main) main= ;;
         -S) stage=s ;;
         -E) stage=i ;;

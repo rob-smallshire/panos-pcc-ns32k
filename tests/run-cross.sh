@@ -53,6 +53,5 @@ cd objects
 pcc -I "$root_dirpath/tests/pandora" "$root_dirpath"/tests/pandora/*.c
 pcc -Dansi_fopen=pcc_fopen -Dansi_freopen=pcc_freopen "$panasm_dirpath"/core/*.c
 cp ./*.aof "$output_dirpath"
-mkdir "$output_dirpath/lib"
-cp "$work_dirpath/the package/lib"/*.aof "$output_dirpath/lib"
+cp "$work_dirpath/the package/lib/pcc.lib" "$output_dirpath"
 echo "$(ls "$output_dirpath"/*.aof | wc -l | tr -d ' ') files compiled"

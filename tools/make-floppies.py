@@ -14,7 +14,6 @@ parts, as Panos's copy appends each file after the first. On ADFS, NAME-TYPE is 
 """
 import datetime
 import os
-import re
 import sys
 import tomllib
 from pathlib import Path
@@ -33,7 +32,7 @@ PANASM_DIRPATH = Path(os.environ.get("PANASM_DIRPATH", ROOT_DIRPATH / "../panasm
 SELF_DIRPATH = ROOT_DIRPATH / "build/self"
 FLOPPY_DIRPATH = ROOT_DIRPATH / "floppy"
 VERSION = tomllib.loads((ROOT_DIRPATH / "pyproject.toml").read_text())["project"]["version"]
-LETTERS = {"c": "c", "h": "h", "aof": "o", "rif": "r", "cmd": "e", "dat": "d", "txt": "t"}
+LETTERS = {"c": "c", "h": "h", "aof": "o", "rif": "r", "cmd": "e", "dat": "d", "txt": "t", "lib": "q"}
 SECTOR = 256
 # In the zip, as Panos makes files on a server: of type Text, read and write for the owner, and read for others. The date
 # is of 1986, as Panos 1.40 shows none after 1999.
@@ -43,7 +42,7 @@ ZIP_DATESTAMP = datetime.datetime(1986, 12, 20, 12, 0)
 SIDE_SECTORS = 80 * 10 - 2
 SIDE_FILES = 31
 # Names too long for DFS, which the installers put right
-SHORT_NAMES = {"longlong": "longlng", "inttypes": "inttyps"}
+SHORT_NAMES = {"inttypes": "inttyps"}
 
 
 def text(filename, **values):
@@ -87,13 +86,12 @@ def program(name):
 
 
 def library():
-    """The modules of the library, as tools/build-self.sh lists them, and the headers, by their paths."""
-    names = re.search(r'^library="(.*)"', (ROOT_DIRPATH / "tools/build-self.sh").read_text(), re.MULTILINE)[1].split()
+    """The library, and the headers, by their paths."""
     include_dirpath = ROOT_DIRPATH / "lib/include"
     headers = {path.relative_to(include_dirpath).with_suffix("").as_posix(): path.read_bytes()
                for path in sorted(include_dirpath.rglob("*.h"))}
     headers["panos"] = (SELF_DIRPATH / "panos.h").read_bytes()      # the brief form
-    return ({name: (SELF_DIRPATH / f"{name}.aof").read_bytes() for name in names}, headers)
+    return (SELF_DIRPATH / "pcc.lib").read_bytes(), headers
 
 
 def sectors(data):
@@ -102,15 +100,13 @@ def sectors(data):
 
 def discs():
     """The files of each side of each disc, by their names on Panos."""
-    all_objects, all_headers = library()
-    objects = {f"{SHORT_NAMES.get(name, name)}-aof": data for name, data in all_objects.items()}
+    objects, all_headers = library()
     headers = {f"{SHORT_NAMES.get(name, name)}-h": data for name, data in all_headers.items() if "/" not in name}
     system_headers = {f"{name[4:]}-h": data for name, data in all_headers.items() if name.startswith("sys/")}
 
     disc1 = [{"install-cmd": text("install1.cmd"), **documents(DFS_INSTALL),
-              "pcpp-rif": program("pcpp"), "panos-h": headers.pop("panos-h"), **objects},
-             {"pcc1-rif": program("pcc1"), "longlng-aof": objects["longlng-aof"]}]
-    del disc1[0]["longlng-aof"]
+              "pcpp-rif": program("pcpp"), "panos-h": headers.pop("panos-h"), "pcc-lib": objects},
+             {"pcc1-rif": program("pcc1")}]
     disc2 = [{"install-cmd": text("install2.cmd"), **headers},
              {"panasm-rif": program("panasm"), "inttyps-h": headers["inttyps-h"], **system_headers}]
     del disc2[0]["inttyps-h"]
@@ -124,7 +120,7 @@ def panos_library():
     """What goes into PanosLib, but for pcc-cmd, by its path there."""
     objects, headers = library()
     return {**{f"{name}-rif": program(name) for name in ("pcpp", "pcc0", "pcc1", "panasm")},
-            **{f"pcc/{name}-aof": data for name, data in objects.items()},
+            "pcc-lib": objects,
             **{f"pcc/{name}-h": data for name, data in headers.items()}}
 
 
@@ -160,7 +156,7 @@ def write_zip(filepath):
 
 
 def adfs_discs():
-    """The files of each ADFS floppy: the programs, and the library. All are at the root, so that few directories are needed."""
+    """The files of each ADFS floppy: the programs, and the library with its headers. All are at the root, so that few directories are needed."""
     files = panos_library()
     programs = {name: data for name, data in files.items() if name.endswith("-rif")}
     rest = {name.removeprefix("pcc/").replace("/", "-"): data for name, data in files.items() if name not in programs}

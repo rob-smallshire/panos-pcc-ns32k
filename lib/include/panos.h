@@ -1,6 +1,6 @@
 /* Panos's procedures. Made by tools/make-panos-h.py: don't change it here.
  * A STRING is its characters and its length, and has no 0 at its end. A negative result is an error.
- * Call them by name, not through pointers. In the link command, put panos before c: link prog,PanosLib:pcc.* panos,c,pas */
+ * Call them by name, not through pointers. In the link command, put panos before c: link prog PanosLib:pcc,panos,c,pas */
 #ifndef _PANOS_H
 #define _PANOS_H
 #define _P __attribute__((stdcall))

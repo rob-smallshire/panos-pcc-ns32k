@@ -71,7 +71,7 @@ tools/console.sh launch --preset model-b-plus-32016-copro -- --speed 20 --scsi-h
 tools/console.sh run '*Panos' --prompt '->' --timeout 120
 tools/console.sh run 'set dir adfs::0.$.work' --prompt '->'
 tools/console.sh run 'pcc hello' --prompt '->' --timeout 600
-tools/console.sh run 'link hello,PanosLib:pcc.* c,pas' --prompt '->' --timeout 300
+tools/console.sh run 'link hello PanosLib:pcc,c,pas' --prompt '->' --timeout 300
 tools/console.sh run 'hello' --prompt '->'
 tools/console.sh stop
 ```

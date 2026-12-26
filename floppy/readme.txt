@@ -8,11 +8,13 @@ should do. PCC can't be run from floppies.
 TO COMPILE A PROGRAM, such as the example hello-c:
 
    pcc hello
-   link hello,PanosLib:pcc.* c,pas
+   link hello PanosLib:pcc,c,pas
    hello
 
-pcc makes the object hello-aof, and link the program hello-rif. The linker's
-warnings "no use made of file" are harmless.
+pcc makes the object hello-aof, and link the program hello-rif. To write
+link hello pcc,c,pas instead, add this line to $.!Panos:
+
+   .Set Link$Lib:pcc PanosLib:pcc
 
 With macros, and a directory of headers of your own:
 
@@ -20,7 +22,7 @@ With macros, and a directory of headers of your own:
 
 For a program that includes panos.h, to call Panos itself:
 
-   link NAME,PanosLib:pcc.* panos,c,pas
+   link NAME PanosLib:pcc,panos,c,pas
 
 pcc stops at the first error, and leaves the files -i, -m and -s that it
 made so far.

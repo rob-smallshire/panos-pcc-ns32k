@@ -11,7 +11,7 @@ Second Processor for the BBC Micro, running the Panos operating system. One sour
 
 ```
 -> pcc hello
--> link hello,PanosLib:pcc.* c,pas
+-> link hello PanosLib:pcc,c,pas
 -> hello
 ```
 
@@ -115,7 +115,7 @@ The installer leaves you in the directory `$.pcc`, which has the example `hello-
 
 ```
 -> pcc hello
--> link hello,PanosLib:pcc.* c,pas
+-> link hello PanosLib:pcc,c,pas
 -> hello there
 Hello from the 32016
 argument 1 is there
@@ -153,7 +153,7 @@ Leave the editor, and then:
 
 ```
 -> pcc squares
--> link squares,PanosLib:pcc.* c,pas
+-> link squares PanosLib:pcc,c,pas
 -> squares
 ```
 
@@ -167,8 +167,9 @@ the files on a hard disc, but not yet on a file server.
 
 ### What it installs
 
-The compiler's programs and the command `pcc` go to `PanosLib`, and the headers and the library to `PanosLib:pcc`. A `pcpp`, `pcc0`,
-`pcc1`, `pcc` or `panasm` that is there already is replaced, so a new version goes over an old one. Acorn's `cc` is left as it is.
+The compiler's programs and the command `pcc` go to `PanosLib`, with the library `pcc-lib`, and the headers to `PanosLib:pcc`.
+A `pcpp`, `pcc0`, `pcc1`, `pcc` or `panasm` that is there already is replaced, so a new version goes over an old one. Acorn's
+`cc` is left as it is.
 `readme-txt`, `license-txt` and the example go to `adfs::0.$.pcc`; to put them elsewhere, add `-dir` and a directory to the command.
 
 ## Using `pcc` on Panos
@@ -183,9 +184,10 @@ It stops at the first error, and then leaves the files `-i`, `-m` and `-s` of th
 `#include "sys/stat.h"` reads `sys.stat-h`: from the current directory, not the source's, then from the `-include`
 directories, then `PanosLib:pcc`.
 
-Link with `link NAME,PanosLib:pcc.* c,pas`: the library's modules here, then Acorn's C library, and the Pascal library that it needs.
-Several objects can be listed, with commas. The linker's warnings of "no use made of file" are harmless: it leaves out the
-modules of the library that the program doesn't use. Acorn's `cc` is still there, under its own name.
+Link with `link NAME PanosLib:pcc,c,pas`: PCC's library, then Acorn's C library, and the Pascal library that it needs.
+Several objects can be listed, with commas, before the space. For the shorter `link NAME pcc,c,pas`, tell the linker where the
+library is, as `$.!Panos` does for Acorn's: add the line `.Set Link$Lib:pcc PanosLib:pcc` there.
+Acorn's `cc` is still there, under its own name.
 
 To run a pass by hand, write `+` for the `-` of an option, and `hello.i` for `hello-i`, as the command does. Otherwise Panos
 takes the `-i` for an option of its own. Quotes round all the arguments also prevent that.
@@ -214,10 +216,10 @@ its options. If macOS refuses to run it, as it isn't signed, run `xattr -dr com.
 
 Only Acorn's linker can make a program of the object, so copy it to Panos under the name `hello-aof`. On a DFS floppy that is the
 file `o.hello`, and on ADFS `hello` in a directory `_aof`. Then link it with the library that is
-[installed with PCC](#getting-started), or that is in the package's `lib`, copied to `PanosLib:pcc`:
+[installed with PCC](#getting-started), or that is in the package, `lib/pcc.lib`, copied to `PanosLib:pcc-lib`:
 
 ```
--> link hello,PanosLib:pcc.* c,pas
+-> link hello PanosLib:pcc,c,pas
 -> hello
 ```
 
@@ -297,9 +299,9 @@ int main(void)
 }
 ```
 
-Name Panos's library first when you link such a program. The linker's warning that it is specified more than once is harmless:
+Name Panos's library before C's when you link such a program. The linker's warning that it is specified more than once is harmless:
 
-    link version,PanosLib:pcc.* panos,c,pas
+    link version PanosLib:pcc,panos,c,pas
 
 - A procedure's first result is the function's own, and a negative one is an error. Any other results come back through
   pointers, which go before the arguments.
@@ -357,7 +359,7 @@ Each pass is a program of its own, to fit in 1 MB:
 `pcc` is a Panos command file, [`pcc.cmd`](lib/panos/pcc.cmd), which runs the first four, so nothing of it stays in memory with them.
 panasm's core is in C. The cross-compiler uses it through the Python package; the native compiler, as a program compiled by PCC.
 
-On the disc, `$.PanosLib` has the programs and the command, and `$.PanosLib.pcc` the headers and the library's objects.
+On the disc, `$.PanosLib` has the programs, the command and the library, and `$.PanosLib.pcc` the headers.
 
 The compiler's target is in the [fork of PCC](https://github.com/rob-smallshire/pcc), in `arch/ns32k` and `os/panos`.
 

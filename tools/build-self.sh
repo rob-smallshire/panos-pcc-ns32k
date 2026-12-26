@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build PCC with itself for Panos: pcpp, pcc0 (pass 1) and pcc1 (pass 2), and the assembler panasm in C.
 # Links them on emulated machines, and makes a hard disc with Panos and all of them, build/self/panos.dat. There $.PanosLib has the
-# programs and the command file pcc-cmd, and $.PanosLib.pcc the headers and the library's objects.
+# programs, the command file pcc-cmd and the library pcc-lib, and $.PanosLib.pcc the headers.
 set -eu
 cd "$(dirname "$0")/.."
 work_dirpath=${SELF_DIRPATH:-build/self}
@@ -88,6 +88,8 @@ for h_filepath in $(cd lib/include && find . -name '*.h' ! -name panos.h); do
     name=${h_filepath#./}
     set -- "$@" "lib/include/$name" "PanosLib.pcc.$(echo "${name%.h}" | tr / .)-h"
 done
-for module in $library; do set -- "$@" "$work_dirpath/$module.aof" "PanosLib.pcc.$module-aof"; done
+# A library is its objects, one after another
+for module in $library; do cat "$work_dirpath/$module.aof"; done > $work_dirpath/pcc.lib
+set -- "$@" $work_dirpath/pcc.lib PanosLib.pcc-lib
 tools/adfs-file.sh put $work_dirpath/panos.dat "$@"
 ls -l $work_dirpath/*.rif

@@ -71,7 +71,10 @@ def main(platform, output_dirpath):
                  PCC=pcc_licenses(PCC_DIRPATH), LIBRARY=library_licenses(ROOT_DIRPATH),
                  PANASM=(PANASM_DIRPATH / "LICENSE").read_text()))
         subprocess.run([command_filepath, *(ROOT_DIRPATH / "lib" / f"{name}.c" for name in library)],
-                       cwd=package_dirpath / "lib", check=True)
+                       cwd=temporary_dirname, check=True)
+        # A library is its objects, one after another
+        (package_dirpath / "lib/pcc.lib").write_bytes(
+            b"".join((Path(temporary_dirname) / f"{name}.aof").read_bytes() for name in library))
         archive_filepath = output_dirpath / f"{package_name}.tar.gz"
         with tarfile.open(archive_filepath, "w:gz") as archive:
             def anonymous(info):

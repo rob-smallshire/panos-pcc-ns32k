@@ -25,12 +25,9 @@ console put $work_dirpath/abi-main.aof --as abimain-aof
 console put $work_dirpath/abi-half.aof --as abipcc-aof
 console put tests/panos/abi-half.c --as abicc-c
 console put tests/panos/abi.h --as abi-h
-for aof_filepath in $work_dirpath/lib/*.aof; do
-    name=$(basename "$aof_filepath" .aof)
-    case $name in files|panosapi|ansi|maths) continue ;; esac
-    name=k$(printf '%.6s' "$name")
-    console put "$aof_filepath" --as "$name-aof" >/dev/null
-done
+library=$(sed -n 's/^library="\(.*\)"/\1/p' tools/build-self.sh)
+for module in $library; do cat "$work_dirpath/lib/$module.aof"; done > $work_dirpath/pcc.lib
+console put $work_dirpath/pcc.lib --as pcc-lib
 {
     # Acorn's compiler needs a hard disc for its temporary file
     panos "create -dir adfs::0.\$.pcctest"
@@ -50,7 +47,7 @@ for program in floats abimain files ansi maths api; do
     case $program in api) source=panosapi libraries=panos,c,pas ;; esac
     case $program in files|ansi|maths|api)
         console put $work_dirpath/lib/$source.aof --as $program-aof
-        panos "link $program,k* $libraries" 300 >> $work_dirpath/build.txt ;;
+        panos "link $program dfs::0.pcc,$libraries" 300 >> $work_dirpath/build.txt ;;
     esac
     panos "$program abc" 300 | grep -v "^heap [0-9]" | sed -e "/^$program abc\$/d" -e '/^-> *$/d' > "$work_dirpath/$program.out"
     if diff "tests/panos/$program.expected" "$work_dirpath/$program.out"; then

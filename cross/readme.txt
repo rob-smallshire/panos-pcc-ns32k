@@ -17,21 +17,22 @@ TO LINK IT you need Panos, as only Acorn's linker can do it. Copy the object
 to Panos, where its name must be hello-aof. On a DFS floppy that is the file
 hello in the directory o, "o.hello"; on ADFS it is hello in a directory
 called _aof. If PCC is installed on Panos, its library is there. If not,
-copy the objects of lib to PanosLib:pcc in the same way. Then, on Panos:
+copy lib/pcc.lib to PanosLib:pcc-lib: on ADFS that is pcc in PanosLib._lib,
+and on a DFS floppy q.pcc. Then, on Panos:
 
-    link hello,PanosLib:pcc.* c,pas
+    link hello PanosLib:pcc,c,pas
     hello
 
 For a program that includes panos.h, to call Panos itself, name Panos's
-library first:
+library too:
 
-    link NAME,PanosLib:pcc.* panos,c,pas
+    link NAME PanosLib:pcc,panos,c,pas
 
 WHAT IS HERE
   bin/panos-pcc   the command, a shell script
   libexec         its programs: the preprocessor, compiler and assembler
   include         the headers; panos.h has the prototypes of Panos's procedures
-  lib             the library's objects, for the linker on Panos
+  lib             the library, for the linker on Panos
 @NOTE@
 More, and where to report faults:
 https://github.com/rob-smallshire/panos-pcc-ns32k

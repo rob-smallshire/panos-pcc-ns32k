@@ -41,7 +41,7 @@ check "missing header" stopped "pcc nohead" "cannot find 'nosuch.h'" "pcc0 +"
 check "syntax error" stopped "pcc wrong" "line 3: syntax error" "pcc1 +"
 check "missing file" stopped "pcc nosuch" "nosuch-c" "pcc0 +"
 panos "pcc hello -define \"DEBUG,SIZE=100\" -include adfs::0.\$.far" 400 >/dev/null
-panos "link hello,PanosLib:pcc.* c,pas" 200 >/dev/null
+panos "link hello PanosLib:pcc,c,pas" 200 >/dev/null
 panos "hello there" > "$work_dirpath/out.txt"
 check "run" contains "$work_dirpath/out.txt" "Hello from Panos 2 3 100 1"
 check "floating point and arguments" contains "$work_dirpath/out.txt" "3.143 there, hello"

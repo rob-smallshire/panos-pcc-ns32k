@@ -10,14 +10,15 @@ tools/panos-compile.sh "$expected_dirpath" -Itests/pandora tests/pandora/*.c 2>/
 tools/panos-compile.sh "$expected_dirpath" -Dansi_fopen=pcc_fopen -Dansi_freopen=pcc_freopen "${PANASM_DIRPATH:-../panasm}"/core/*.c 2>/dev/null
 library=$(sed -n 's/^library="\(.*\)"/\1/p' tools/build-self.sh)
 tools/panos-compile.sh "$expected_dirpath/lib" $(for name in $library; do echo "lib/$name.c"; done) 2>/dev/null
+for name in $library; do cat "$expected_dirpath/lib/$name.aof"; done > "$expected_dirpath/pcc.lib"
 status=0
 for dirpath in "$@"; do
     count=0 wrong=0
-    for filepath in $(cd "$expected_dirpath" && find . -name '*.aof'); do
+    for filepath in $(cd "$expected_dirpath" && ls -d *.aof pcc.lib); do
         count=$((count + 1))
         cmp "$expected_dirpath/$filepath" "$dirpath/$filepath" || wrong=$((wrong + 1))
     done
-    echo "$dirpath: $count objects, $wrong wrong"
+    echo "$dirpath: $count files, $wrong wrong"
     [ $wrong = 0 ] || status=1
 done
 exit $status
