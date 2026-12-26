@@ -92,7 +92,7 @@ target, at the commit in `pcc-commit.txt`, and the assembler [panasm](https://gi
 
 ```sh
 git clone -b ns32k https://github.com/rob-smallshire/pcc.git
-git clone -b v0.4.1 https://github.com/rob-smallshire/panasm.git
+git clone -b v0.5.0 https://github.com/rob-smallshire/panasm.git
 git clone https://github.com/rob-smallshire/panos-pcc-ns32k.git
 cd panos-pcc-ns32k
 git -C ../pcc checkout $(cat pcc-commit.txt)

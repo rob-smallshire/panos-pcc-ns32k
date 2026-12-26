@@ -460,7 +460,7 @@ wheels = [
 
 [[package]]
 name = "panasm"
-version = "0.4.1"
+version = "0.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -470,16 +470,16 @@ dependencies = [
     { name = "oaknut-filesystem" },
     { name = "oaknut-zip" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/33/d4/49f4d09aaffbb82a280eb592b0e968279a95be1d7737ab2124d34d57ea34/panasm-0.4.1.tar.gz", hash = "sha256:60949f444f6f7c46092ed0e2567b054618692d45c06b47afab469d4b8f09a0fe", size = 124416, upload-time = "2026-12-25T23:05:21.212Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/fc/87519b456283cb2f96e782cb352b67ea69d667242cb45236a19b1dd7e868/panasm-0.5.0.tar.gz", hash = "sha256:7c814140508115777166a2199e84be6674d01c932ade91ebdd774fc2b173ac37", size = 124651, upload-time = "2026-12-26T00:03:18.364Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c1/24/f100b8d77df251eb75720d97e84d3adabb95c021c658e008d50bf364b0fc/panasm-0.4.1-cp312-abi3-macosx_10_13_x86_64.whl", hash = "sha256:2d9f54ff7f63d77897303909e400fffb5afef2157f7ac6442f6ff0f0252b597f", size = 101933, upload-time = "2026-12-25T23:05:13.672Z" },
-    { url = "https://files.pythonhosted.org/packages/ef/47/e1fa510ef0b9d34bd70edba1e3137a179ba4afbc87d4c2358627ca7bd5c8/panasm-0.4.1-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:ca41ac818431f4d365f3798a64b128a78b3e5bd69a3b9a71a79d5ad44c04ee51", size = 99488, upload-time = "2026-12-25T23:05:14.76Z" },
-    { url = "https://files.pythonhosted.org/packages/85/8e/e335bd363d1898e33efeb258c88af50145816bca63185bff983346b8177c/panasm-0.4.1-cp312-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:fc150489ce84d2beeca1307a7729f1735874362562ec0a894bc1fecdf4737161", size = 290617, upload-time = "2026-12-25T23:05:15.64Z" },
-    { url = "https://files.pythonhosted.org/packages/07/c8/52cc0a033e540b0641d1bc39cdc79792b65029613db33da11cd0c361bb81/panasm-0.4.1-cp312-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3a00395cedf98e2a2c4cdb30b7adde9be94f6da3f39b1256de42f44d64d6b9ab", size = 296566, upload-time = "2026-12-25T23:05:16.571Z" },
-    { url = "https://files.pythonhosted.org/packages/23/92/f4ec57fb4aece69c66a8f63d06f73d7a56c6beb674b1b90bb663e46d7608/panasm-0.4.1-cp312-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:1c5383a357fe82694e480ae44c216b9d71d59eeea1090e021cf8af4bad9423a3", size = 290322, upload-time = "2026-12-25T23:05:17.466Z" },
-    { url = "https://files.pythonhosted.org/packages/84/e3/843d635290f923febf8f7377eb47d6ffa729c4ec7204cfb82d110d8da2d7/panasm-0.4.1-cp312-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:134e80642f465516c5d4264684c30675a58c90728b44ae76f11f5977d0f5746a", size = 297238, upload-time = "2026-12-25T23:05:18.348Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/71/2c2d308479b716563c3d2c1217a5a2c08f19db89b13d6ecef7e4f0fce56c/panasm-0.4.1-cp312-abi3-win_amd64.whl", hash = "sha256:3f35852bf2ffd5418c44fd2b17dedc56c4122afbc0153eec7ca8b1f800a113ba", size = 101886, upload-time = "2026-12-25T23:05:19.457Z" },
-    { url = "https://files.pythonhosted.org/packages/ec/d5/7cd812db00c37d6ce4077335607ecf5c1b23a6fc97c2c9b22e881487d3e6/panasm-0.4.1-cp312-abi3-win_arm64.whl", hash = "sha256:b4c558666ce5b252cc5710f138f285e3f08cc8bd2e879468e2fbf5066e1e75c2", size = 96277, upload-time = "2026-12-25T23:05:20.347Z" },
+    { url = "https://files.pythonhosted.org/packages/41/d3/b40cb4d4647b1f0b5478729541f65adbb9b506159a392c571fe5334a37ec/panasm-0.5.0-cp312-abi3-macosx_10_13_x86_64.whl", hash = "sha256:42b9bb4e4a9cc4694b8094dbef052981c5d7f2fac1d3a54926f24bfb5d7f3de6", size = 101982, upload-time = "2026-12-26T00:03:10.407Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/4c/63259b2473cdde56a36c907472e7cb70db911eeda4d4ee1e6bebdf980e67/panasm-0.5.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:92c88227a68c3f197b51f0225a6652737227f69d932643c0bddc38aef8d297f6", size = 99530, upload-time = "2026-12-26T00:03:11.291Z" },
+    { url = "https://files.pythonhosted.org/packages/13/1e/ff6b74ef1b2ff082dd3be225aa90625e9f0025c2d918c6a55b5bb08cf66b/panasm-0.5.0-cp312-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:75768ddae2c8a2aabc813d095a31a8ec522c7aa5551d60db58ec69b0fa09da73", size = 290641, upload-time = "2026-12-26T00:03:12.251Z" },
+    { url = "https://files.pythonhosted.org/packages/14/db/7550343ba5df130cef0eb8ce46d1815e04b0bda2c74c322bc152b4185fc0/panasm-0.5.0-cp312-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:68aeaedb8f7d6471a3307708dfac1360a61dcd2f446f5cc4be23e17a719fedfa", size = 296612, upload-time = "2026-12-26T00:03:13.328Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/e1/799499ec9f3ec4a6048078bf8cb5e9182362224a2187beb4755538d7a577/panasm-0.5.0-cp312-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:1a13b73b285b30c0109e7155d00fbbfc599c79b0247f9e4448539a7b00140c1c", size = 290356, upload-time = "2026-12-26T00:03:14.4Z" },
+    { url = "https://files.pythonhosted.org/packages/df/31/8a4259573a82eb42843f60306253f36d0d60223703b68ad9dff42a7d1f56/panasm-0.5.0-cp312-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:d98b8cbd0f390d2989224f5ba2c53ee9dfbdfb37ee166a2e939521d3e2c0d222", size = 297293, upload-time = "2026-12-26T00:03:15.447Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/1f/fb2cad094b8dcc9fc61fb6d8184c622b02b7e0f0baad2ad38657d8d47526/panasm-0.5.0-cp312-abi3-win_amd64.whl", hash = "sha256:70a01335a7bcd1b81b630ae61e537edfbf0cdd8298dba9db284a15f638148f22", size = 101915, upload-time = "2026-12-26T00:03:16.587Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/8f/b02b36f2561afc1e99e2bf2c5b71feb2fad2312be8aa67f600e08614fa9e/panasm-0.5.0-cp312-abi3-win_arm64.whl", hash = "sha256:1fc1c97313007fbc01af13fdee11eb227e52c252f23f5b5be9668b19a8d1e6eb", size = 96329, upload-time = "2026-12-26T00:03:17.485Z" },
 ]
 
 [[package]]
@@ -501,7 +501,7 @@ dev = [
 requires-dist = [
     { name = "beebium", extras = ["console", "imaging"], specifier = "==0.28.1" },
     { name = "beebium-server", specifier = "==0.28.1" },
-    { name = "panasm", specifier = "==0.4.1" },
+    { name = "panasm", specifier = "==0.5.0" },
 ]
 
 [package.metadata.requires-dev]
