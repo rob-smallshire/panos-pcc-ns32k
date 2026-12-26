@@ -80,7 +80,7 @@ when it is loaded into the 32016: use ADFS 1.40.
   | `pcc` on panasm's table of instructions, `patab.c` | 5 min 10 s | 3 min 34 s |
   | `pcc` on the slowest of panasm's files, `paenc.c` | 16 min 26 s | 11 min 20 s |
   | all 12 files of panasm, compiled and linked | 77 min | 53 min |
-  | PCC itself and its library: 46 files compiled, 3 programs linked | not possible | 3 h 45 min |
+  | PCC itself and its library: 46 files compiled, 3 programs linked | 4 h 35 min, without `pcc1` and `panasm` on `cgram.c`, and the links | 3 h 45 min |
   | `panasm` alone, on the 138 KB that the compiler makes of `trees.c` | 6 min 6 s | 4 min 13 s |
 
 ## Getting started
