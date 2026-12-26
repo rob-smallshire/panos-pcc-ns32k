@@ -12,7 +12,7 @@ set -eu
 cd "$(dirname "$0")/.."
 root_dirpath=$PWD
 cross=$root_dirpath/build/two/ns32k-acorn-panos
-flags="-xuchar -xtemps -xdeljumps"
+flags="-xuchar -xtemps -xdeljumps -xinline"
 
 if [ "${1:-}" != --one ]; then
     [ $# -gt 0 ] || set -- tests/pandora/*.c

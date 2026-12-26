@@ -16,8 +16,8 @@ WORK_DIRPATH = ROOT_DIRPATH / "build/tests"
 VARIANTS = {
     "one": ["--build", "one"],
     "two": ["--build", "two"],
-    "one-O": ["--build", "one", "--option=-xtemps", "--option=-xdeljumps"],
-    "two-O": ["--build", "two", "--option=-xtemps", "--option=-xdeljumps"],
+    "one-O": ["--build", "one", "--option=-xtemps", "--option=-xdeljumps", "--option=-xinline"],
+    "two-O": ["--build", "two", "--option=-xtemps", "--option=-xdeljumps", "--option=-xinline"],
 }
 
 

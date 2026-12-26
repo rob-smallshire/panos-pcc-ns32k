@@ -8,7 +8,7 @@ out_dirpath=$1; shift
 pcc="$project_dirpath/build/${BUILD:-one}/ns32k-acorn-panos"
 : "${PANASM:=uv run --quiet --locked --project $project_dirpath panasm}"      # a command, which may have arguments
 main=${MAIN--Dmain=ansi_main}      # see lib/include/stdio.h; MAIN= for a program that uses only Acorn's library
-flags="-xuchar -xtemps -xdeljumps"
+flags="-xuchar -xtemps -xdeljumps -xinline"
 defines=
 mkdir -p "$out_dirpath"
 for argument in "$@"; do

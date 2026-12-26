@@ -47,7 +47,7 @@ def main():
 
     for f in range(4):
         parameters = [r.choice(types) for _ in range(3)]
-        print(f"static {r.choice(types)} f{f}({', '.join(f'{t} p{i}' for i, t in enumerate(parameters))})\n{{\n\tint i;")
+        print(f"static {r.choice(['', 'inline '])}{r.choice(types)} f{f}({', '.join(f'{t} p{i}' for i, t in enumerate(parameters))})\n{{\n\tint i;")
         scope = names + ["p0", "p1", "p2"]
         for i in range(4):
             print(f"\t{r.choice(types)} v{i} = {expression(2, scope)};")

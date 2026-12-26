@@ -76,7 +76,7 @@ compile() {   # SOURCE OPTION ...
     stem=$work_dirpath/$name
     "$programs_dirpath/cpp" -D__PCC__=1 -D__ns32k__=1 -D__panos__=1 $main "$@" -S "$root_dirpath/include" "${source#./}" "$stem.i" || return
     if [ $stage != i ]; then
-        "$programs_dirpath/ccom" -xuchar -xtemps -xdeljumps "$stem.i" "$stem.s" || return
+        "$programs_dirpath/ccom" -xuchar -xtemps -xdeljumps -xinline "$stem.i" "$stem.s" || return
     fi
     if [ $stage = aof ]; then
         "$programs_dirpath/panasm" -aof -o "$stem.aof" "$stem.s" || return
