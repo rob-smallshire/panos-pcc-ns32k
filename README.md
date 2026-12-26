@@ -2,7 +2,7 @@
 
 [![Test](https://github.com/rob-smallshire/panos-pcc-ns32k/actions/workflows/test.yml/badge.svg)](https://github.com/rob-smallshire/panos-pcc-ns32k/actions/workflows/test.yml)
 
-An ANSI C compiler for a computer of 1985: the [Portable C Compiler](https://github.com/PortableCC/pcc) for Acorn's 32016
+A C99 compiler for a computer of 1985, with much of C11 too: the [Portable C Compiler](https://github.com/PortableCC/pcc) for Acorn's 32016
 Second Processor for the BBC Micro, running the Panos operating system. One source makes two compilers:
 
 - a **cross-compiler**, which [runs on a modern computer](#compiling-on-a-modern-computer), with macOS or Linux, and
@@ -321,6 +321,10 @@ calls, but in the dialect of Acorn's cc, which declares the procedures with `asm
 
 ## What works, and what doesn't
 
+- The language is that of PCC, which is still developed: C99, much of C11, such as `_Generic`, `_Static_assert` and anonymous
+  unions, and many of GNU C's extensions, such as `typeof`, statement expressions, computed `goto` and ranges in `case`.
+  `__attribute__((weak))` doesn't work, as `panasm` has no weak symbols. The [library](#the-library) has all of ANSI C
+  and part of C99.
 - PCC compiles itself on Panos. The native `pcpp`, `pcc0` and `pcc1` give exactly the same results as the cross-compiler
   for all of PCC's own sources, and for the test programs. 1 MB of memory is enough for all of them but one. The largest of
   those is `trees.c`, 78,550 bytes after preprocessing.
