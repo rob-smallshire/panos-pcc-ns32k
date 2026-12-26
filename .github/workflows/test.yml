@@ -105,6 +105,7 @@ jobs:
         run: |
           uv run --locked python tools/make-floppies.py build/floppies
           uv run --locked python tests/run-floppies.py build/floppies
+          FORMAT=adfs uv run --locked python tests/run-floppies.py build/floppies
           FORMAT=zip uv run --locked python tests/run-floppies.py build/floppies
 
       - uses: actions/upload-artifact@v7

@@ -252,11 +252,10 @@ Acorn's compiler has `asm` for this. It works for calls by name, not through a p
 
 `tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The last three need `tools/build-self.sh` first,
 and the floppies `tools/make-floppies.py build/floppies` too: run both Python scripts with `uv run --locked python`. To try
-the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`. `cgram.i` needs the 4 MB board,
-which no released Beebium has yet, so it takes one built from source (see below):
+the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`. `cgram.i` needs the 4 MB board:
 
 ```
-BEEBIUM_DIRPATH=../beebium PRESET=model-b-plus-large-32016-copro LIMIT=6000 tests/run-self.sh build/self/cgram.i
+PRESET=model-b-plus-large-32016-copro LIMIT=6000 tests/run-self.sh build/self/cgram.i
 ```
 
 [GitHub Actions](.github/workflows/test.yml) runs all of them for every change, on Panos in Beebium. To use a Beebium that you have
@@ -275,12 +274,7 @@ uv run bump-my-version bump minor       # or patch, or major: edits the version,
 git push --follow-tags
 ```
 
-GitHub Actions then runs all the tests, and if they pass, publishes the release with the floppies and the zip. It can't test the
-ADFS floppy, which needs a faster 32016 than any released Beebium has, so try that first with a Beebium built from source:
-
-```sh
-BEEBIUM_DIRPATH=../beebium FORMAT=adfs tools/beebium.sh python tests/run-floppies.py build/floppies
-```
+GitHub Actions then runs all the tests, and if they pass, publishes the release with the floppies and the zip.
 
 ## See also
 

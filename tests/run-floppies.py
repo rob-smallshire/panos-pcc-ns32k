@@ -5,8 +5,9 @@
 The hard disc is one with Panos alone. Every file installed must be the one that was built, and the example must compile,
 link and run. DRIVE=1 puts the floppies in drive 1, and AGAIN=1 installs twice. Run tools/make-floppies.py first.
 
-FORMAT is dfs, the default, adfs or zip. adfs needs a 32016 of 8 or 10 MHz, which no released Beebium has yet: set BEEBIUM_DIRPATH
-to a source tree, and run this with tools/beebium.sh python. zip puts the files on the hard disc, in place of a file server.
+FORMAT is dfs, the default, adfs or zip. adfs uses the 32016 of 10 MHz, as the ADFS for 6 MHz can't read floppies. zip puts the
+files on the hard disc, in place of a file server. To use a Beebium source tree, set BEEBIUM_DIRPATH and run this with
+tools/beebium.sh python.
 """
 import os
 import shutil
