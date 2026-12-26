@@ -241,7 +241,7 @@ from a command file with a `.key` line
 
 `panos.h` declares Panos's own procedures, as the
 [Panos Programmer's Reference Manual](https://chrisacorns.computinghistory.org.uk/docs/Acorn/Sci/AcornScientific_PRM.pdf)
-describes them. It is newer than release 0.3.0, whose downloads don't have it.
+describes them.
 
 ```c
 #include <stdio.h>
