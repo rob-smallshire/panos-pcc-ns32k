@@ -155,7 +155,7 @@ int main(void)
 	extern int BinaryTime(struct BTim *);
 
 	for (i = 0; i < 100000; i++)
-		if (BinaryTime(&now) < 0) break;
+		BinaryTime(&now);	/* an error if the clock isn't set, which doesn't matter here */
 	printf("declared again %d\n", i);
 	strings();
 	arguments();
