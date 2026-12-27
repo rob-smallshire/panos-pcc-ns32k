@@ -6,6 +6,7 @@ set -eu
 cd "$(dirname "$0")/.."
 work_dirpath=build/maths
 mkdir -p $work_dirpath/include
+same() { cmp $work_dirpath/$1.out tests/panos/$1.expected || exit 1; echo "$2: ok"; }
 cp lib/include/math.h lib/include/tgmath.h $work_dirpath/include
 cc="cc -O1 -w -fno-builtin -ffp-contract=off -I $work_dirpath/include -I lib -D_RENAMED(name)="
 for name in cmath cexp chyper ctrig cgamma; do
@@ -21,19 +22,20 @@ echo "int _ieee = IEEE;" > $work_dirpath/ieee.c
 $cc -DIEEE=0 $work_dirpath/ieee.c tests/panos/maths.c lib/cmath.c lib/cexp.c lib/chyper.c lib/ctrig.c lib/cgamma.c -o $work_dirpath/maths
 $work_dirpath/maths > $work_dirpath/maths.out
 if [ "${1:-}" = update ]; then cp $work_dirpath/maths.out tests/panos/maths.expected; fi
-cmp $work_dirpath/maths.out tests/panos/maths.expected && echo "maths: ok"
+same maths maths
 # The same with infinities for results that are too large, as a program compiled with --ieee has them
 $cc -DIEEE=1 -D__PCC_ieee__=1 $work_dirpath/ieee.c tests/panos/maths.c lib/cmath.c lib/cexp.c lib/chyper.c lib/ctrig.c lib/cgamma.c -o $work_dirpath/mathsi
 $work_dirpath/mathsi > $work_dirpath/mathsi.out
 if [ "${1:-}" = update ]; then cp $work_dirpath/mathsi.out tests/panos/mathsi.expected; fi
-cmp $work_dirpath/mathsi.out tests/panos/mathsi.expected && echo "maths with --ieee: ok"
-# and against this computer's own library
+same mathsi "maths with --ieee"
+# and against the library of the computer that made ieee.expected
 $cc -DIEEE=1 -D__PCC_ieee__=1 $work_dirpath/ieee.c tests/panos/ieee.c lib/cmath.c lib/cexp.c lib/chyper.c lib/ctrig.c lib/cgamma.c -o $work_dirpath/ieee
 $work_dirpath/ieee > $work_dirpath/ieee.out
-cc -O1 -w -ffp-contract=off tests/panos/ieee.c -lm -o $work_dirpath/ieee-host
-$work_dirpath/ieee-host > $work_dirpath/ieee-host.out
-if [ "${1:-}" = update ]; then cp $work_dirpath/ieee-host.out tests/panos/ieee.expected; fi
-cmp $work_dirpath/ieee-host.out tests/panos/ieee.expected && cmp $work_dirpath/ieee.out tests/panos/ieee.expected && echo "infinities and NaNs: ok"
+if [ "${1:-}" = update ]; then
+    cc -O1 -w -ffp-contract=off tests/panos/ieee.c -lm -o $work_dirpath/ieee-host
+    $work_dirpath/ieee-host > tests/panos/ieee.expected
+fi
+same ieee "infinities and NaNs"
 cc -O2 -w -fno-builtin -ffp-contract=off -DIEEE=0 $work_dirpath/ieee.c tests/maths/exact.c $objects -lm -o $work_dirpath/exact
 $work_dirpath/exact 1000000
 if [ "${1:-}" = accuracy ]; then

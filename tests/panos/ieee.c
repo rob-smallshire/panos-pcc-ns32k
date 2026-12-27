@@ -63,7 +63,7 @@ int main(void)
 		printf(" [%s] %d\n", end, big < x);
 	}
 	x = INFINITY;
-	printf("%f %e %g %F %8.2f|%-6g|%+g|%06g\n", x, -x, x - x, x, x, -x, x, x);
+	printf("%f %e %g %F %8.2f|%-6g|%+g|%06g\n", x, -x, fabs(x - x), x, x, -x, x, x);
 	x = big * 1.5;
 	printf("%.17g %.3e %g\n", x, x, big);
 	sprintf(text, "%.17g", x);

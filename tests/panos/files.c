@@ -29,7 +29,7 @@ int main(int argc, char **argv)
 	f = fopen("added", "ab"); fclose(f);
 	f = fopen("added", "a+"); fseek(f, 1L, SEEK_SET); i = getc(f); fseek(f, 0L, SEEK_SET); fputs("ghi", f); printf("%c %ld ", i, ftell(f));
 	fseek(f, 0L, SEEK_SET); fgets(line, 80, f); printf("%s ", line); fseek(f, 2L, SEEK_SET); fputs("j", f); rewind(f); fgets(line, 80, f); printf("%s\n", line); fclose(f);
-	remove("addnew"); f = fopen("addnew", "a"); fputs("new", f); fclose(f); f = fopen("addnew", "a+"); fputs("er", f); rewind(f); fgets(line, 80, f); printf("%s\n", line); fclose(f);
+	remove("addnew"); f = fopen("addnew", "a"); fputs("new", f); fclose(f); f = fopen("addnew", "a+"); fputs("er", f); rewind(f); fgets(line, 80, f); printf("%s\n", line); fclose(f); remove("added"); remove("addnew");
 	for (i = 0; i < 50; i++) v[i] = i * 37 % 50; qsort(v, 50, sizeof(int), order); for (i = bad = 0; i < 50; i++) bad += v[i] != i; printf("sorted %d\n", bad);
 	free(NULL); p = realloc(NULL, 6); strcpy(p, "heap"); q = malloc(6); strcpy(q, "ok"); p = realloc(p, 3000); free(NULL); f = fopen("store:lines", "r"); printf("%s %s %d\n", p, q, f != NULL); fclose(f);
 	if ((i = setjmp(env)) == 0) deep(10); printf("jumped %d\n", i);
