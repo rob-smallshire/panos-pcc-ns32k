@@ -15,6 +15,8 @@ float nanf(const char *tag) { return NAN; }
 double _overflow(int negative)
 {
 	errno = ERANGE;
+	if (_ieee)
+		return negative ? -1e999 : 1e999;	/* INFINITY is a float, and widening it traps */
 	return negative ? -HUGE_VAL : HUGE_VAL;
 }
 
@@ -618,6 +620,8 @@ float _narrow(double x)
 	}
 	if (fabs(x) >= 3.4028235677973366e+38) {	/* halfway from the largest to the next */
 		errno = ERANGE;
+		if (_ieee)
+			return high & SIGN ? -INFINITY : INFINITY;
 		return high & SIGN ? -HUGE_VALF : HUGE_VALF;
 	}
 	f = (float)x;

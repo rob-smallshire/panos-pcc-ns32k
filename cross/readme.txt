@@ -12,6 +12,7 @@ TO COMPILE A PROGRAM, such as the example:
     bin/panos-pcc hello.c
 
 makes hello.aof, an Acorn object. bin/panos-pcc --help lists the options.
+If the program needs infinities and NaNs, compile all of it with --ieee.
 
 TO LINK IT you need Panos, as only Acorn's linker can do it. Copy the object
 to Panos, where its name must be hello-aof. On a DFS floppy that is the file

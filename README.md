@@ -179,6 +179,8 @@ quotes:
 
     pcc hello -define "DEBUG,SIZE=100" -include adfs::0.$.headers
 
+For a program that needs infinities and NaNs, compile all of it with `-float ieee`: see [below](#infinities-and-nans).
+
 It stops at the first error, and then leaves the files `-i`, `-m` and `-s` of the passes that ran.
 
 `#include "sys/stat.h"` reads `sys.stat-h`: from the current directory, not the source's, then from the `-include`
@@ -235,7 +237,7 @@ All the functions of ANSI C are there, but for those on multibyte characters and
 
 - `time` gives -1 if Panos's clock isn't set, and Panos accepts no year after 1999. `clock` counts hundredths of a second of real
   time, by the BBC Micro's own clock, which always runs.
-- The floating point unit has no infinities or NaNs: see [below](#mathematical-functions).
+- The floating point unit has no infinities or NaNs: see [below](#infinities-and-nans).
 - `signal` does nothing.
 
 It also replaces the start of a program, Acorn's module `C_INIT`, which can overwrite a byte of Panos when a program is run
@@ -248,7 +250,18 @@ from a command file with a `.key` line
 `double`. They replace Acorn's too, some of which are wrong: its `floor` and `ceil` don't return their results, and its `sqrt(4.0)` is
 less than 2 ([issue 36](https://github.com/rob-smallshire/acorn-32016-notes/issues/36)). There is no `fenv.h` and no `complex.h`.
 
-The NS32081 stops the program when it calculates with an infinity or a NaN, or would make one. So:
+#### Infinities and NaNs
+
+The NS32081 stops the program when it calculates with an infinity or a NaN, or would make one. A program that needs them can be
+compiled with an option, `--ieee` for `panos-pcc` or `-float ieee` for `pcc` on Panos. Then they work as in IEEE 754, in arithmetic,
+comparisons and conversions, and a result that is too large is an infinity. `HUGE_VAL` is then an infinity too, and `errno` is still
+set. The macro `__PCC_ieee__` is defined. It is slower, as a function does each operation: in a loop on the emulated machine,
+adding two `double`s took 155 µs rather than 35, comparing them 180 rather than 22, and adding two `float`s 480 rather than 27.
+
+Use it for all the files of a program, or at least for the one with `main` and for every one that may meet such a number. Denormal
+numbers are zeros either way.
+
+Without the option:
 
 - `INFINITY` and `NAN` can be stored, passed, returned and printed, and given to the functions and macros of `math.h`. Anything else
   stops the program, such as adding, comparing with `<` or `==`, negating, or converting between `float` and `double`. Use

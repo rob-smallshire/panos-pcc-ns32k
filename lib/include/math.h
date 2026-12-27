@@ -6,10 +6,19 @@
  * negating, or converting between float and double, stops the program. So nothing here gives an infinity unless it was
  * given one: a result too large is HUGE_VAL, the largest number, with ERANGE in errno. An argument that has no result
  * gives NAN, with EDOM in errno.
+ *
+ * That is so unless a program is compiled with --ieee. Functions then do all its arithmetic, so infinities and NaNs may
+ * be used in every way, and a result too large is an infinity.
  */
+#ifdef __PCC_ieee__
+#define HUGE_VAL 1e999
+#define HUGE_VALF 1e999F
+#define HUGE_VALL 1e999L
+#else
 #define HUGE_VAL 1.7976931348623157e+308
 #define HUGE_VALF 3.40282347e+38F
 #define HUGE_VALL 1.7976931348623157e+308L
+#endif
 #define INFINITY 1e999f
 #define NAN __builtin_nanf("")
 #define MATH_ERRNO 1

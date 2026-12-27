@@ -45,7 +45,14 @@ float __floatdisf(ll v)
 ull __fixunsdfdi(double d)
 {
 	union pair p;
+	union { double d; word w[2]; } u;
 
+	u.d = d;
+	if ((u.w[1] & 0x7fffffff) >= 0x43f00000) {	/* 2^64 or more, infinite or a NaN */
+		p.w[1] = 0x80000000;
+		p.w[0] = 0;
+		return p.v;
+	}
 	p.w[1] = (word)(d / TWO32);
 	p.w[0] = (word)(d - p.w[1] * TWO32);
 	return p.v;
@@ -53,7 +60,14 @@ ull __fixunsdfdi(double d)
 
 ll __fixdfdi(double d)
 {
-	return d < 0 ? -(ll)__fixunsdfdi(-d) : (ll)__fixunsdfdi(d);
+	union { double d; word w[2]; } u;
+
+	/* the sign is changed in the bits, as the FPU traps an infinity or a NaN */
+	u.d = d;
+	if (!(u.w[1] >> 31))
+		return (ll)__fixunsdfdi(d);
+	u.w[1] ^= 0x80000000;
+	return -(ll)__fixunsdfdi(u.d);
 }
 
 ull __fixunssfdi(float f) { return __fixunsdfdi(f); }

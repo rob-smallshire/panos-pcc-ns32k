@@ -31,7 +31,7 @@ disc_filepath=$work_dirpath/disc.dat
 source_dirpath=tests/panos/pcc
 cp build/self/panos.dat "$disc_filepath"
 cp build/self/panos.dsc "$work_dirpath/disc.dsc"
-tools/adfs-file.sh put "$disc_filepath" $source_dirpath/hello.c work.hello-c $source_dirpath/wrong.c work.wrong-c \
+tools/adfs-file.sh put "$disc_filepath" $source_dirpath/hello.c work.hello-c $source_dirpath/inf.c work.inf-c $source_dirpath/wrong.c work.wrong-c \
     $source_dirpath/nohead.c work.nohead-c $source_dirpath/greet.h work.greet-h $source_dirpath/depth.h work.sub.depth-h \
     $source_dirpath/far.h far.far-h
 console launch --preset model-b-plus-32016-copro -- --speed 50 --scsi-hdd "id=disc:image=$disc_filepath" >/dev/null 2>&1
@@ -45,8 +45,12 @@ panos "link hello PanosLib:pcc,c,pas" 200 >/dev/null
 panos "hello there" > "$work_dirpath/out.txt"
 check "run" contains "$work_dirpath/out.txt" "Hello from Panos 2 3 100 1"
 check "floating point and arguments" contains "$work_dirpath/out.txt" "3.143 there, hello"
+panos "pcc inf -float ieee" 400 >/dev/null
+panos "link inf PanosLib:pcc,c,pas" 200 >/dev/null
+panos "inf" > "$work_dirpath/out.txt"
+check "infinities and NaNs" contains "$work_dirpath/out.txt" "inf -inf nan 11 inf"
 panos "cat" > "$work_dirpath/cat.txt"
-check "no files left over" sh -c "! grep -E 'hello-[ims]' '$work_dirpath/cat.txt'"
+check "no files left over" sh -c "! grep -E '(hello|inf)-[ims]' '$work_dirpath/cat.txt'"
 console stop >/dev/null
 
 mkdir -p "$work_dirpath/cross/sub"

@@ -17,6 +17,7 @@ union words {
 #define SET_HIGH_WORD(x, high) do { union words u_; u_.d = (x); u_.w[1] = (high); (x) = u_.d; } while (0)
 #define SET_LOW_WORD(x, low) do { union words u_; u_.d = (x); u_.w[0] = (low); (x) = u_.d; } while (0)
 
+extern int _ieee;			/* infinities are welcome: see cieeemn.c */
 double _overflow(int negative);		/* these set errno */
 double _underflow(int negative);
 double _invalid(void);

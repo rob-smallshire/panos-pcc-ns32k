@@ -15,6 +15,10 @@ MAIN= tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
 
 tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/panosapi.c tests/panos/ansi.c tests/panos/maths.c tests/panos/names.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
 
+# The programs that use infinities and NaNs, with the same library
+cp tests/panos/maths.c $work_dirpath/mathsi.c
+IEEE=1 tools/panos-compile.sh $work_dirpath/lib tests/panos/ieee.c $work_dirpath/mathsi.c
+
 console read >/dev/null 2>&1 || {
     console launch --preset model-b-plus-32016-copro -- --speed 50 >/dev/null
     console run "*Panos" --prompt "->" --timeout 120 >/dev/null
@@ -41,11 +45,11 @@ console put $work_dirpath/pcc.lib --as pcc-lib
     panos "link abimain,abipcc,abicc c,pas"
 } > $work_dirpath/build.txt
 status=0
-for program in floats abimain files ansi maths names api; do
+for program in floats abimain files ansi maths mathsi ieee names api; do
     # These are linked one at a time, as the floppy hasn't room for all of them
     source=$program libraries=c,pas
     case $program in api) source=panosapi libraries=panos,c,pas ;; esac
-    case $program in files|ansi|maths|names|api)
+    case $program in files|ansi|maths|mathsi|ieee|names|api)
         console put $work_dirpath/lib/$source.aof --as $program-aof
         panos "link $program dfs::0.pcc,$libraries" 300 >> $work_dirpath/build.txt ;;
     esac

@@ -1,0 +1,182 @@
+exp inf 0 nan 1 1 + + + + inf 0 inf
+expf inf 0 nan 1 1 + + + + inf 0 inf
+exp2 inf 0 nan 1 1 2 + 4 + + + inf
+exp2f inf 0 nan 1 1 2 + 4 + inf 0 inf
+expm1 inf -1 nan 0 -0 + - + - inf -1 inf
+expm1f inf -1 nan 0 -0 + - + - inf -1 inf
+log inf nan nan -inf -inf 0 nan + nan + nan +
+logf inf nan nan -inf -inf 0 nan + nan + nan inf
+log2 inf nan nan -inf -inf 0 nan 1 nan + nan +
+log2f inf nan nan -inf -inf 0 nan 1 nan + nan inf
+log10 inf nan nan -inf -inf 0 nan + nan 3 nan 300
+log10f inf nan nan -inf -inf 0 nan + nan 3 nan inf
+log1p inf nan nan 0 -0 + -inf + nan + nan +
+log1pf inf nan nan 0 -0 + -inf + nan + nan inf
+sqrt inf nan nan 0 -0 1 nan + nan + nan +
+sqrtf inf nan nan 0 -0 1 nan + nan + nan inf
+cbrt inf -inf nan 0 -0 1 -1 + - 10 -10 +
+cbrtf inf -inf nan 0 -0 1 -1 + - 10 -10 inf
+sin nan nan nan 0 -0 + - + - + - -
+sinf nan nan nan 0 -0 + - + - + - nan
+cos nan nan nan 1 1 + + - - + + -
+cosf nan nan nan 1 1 + + - - + + nan
+tan nan nan nan 0 -0 + - - + + - +
+tanf nan nan nan 0 -0 + - - + + - nan
+asin nan nan nan 0 -0 + - nan nan nan nan nan
+asinf nan nan nan 0 -0 + - nan nan nan nan nan
+acos nan nan nan + + 0 + nan nan nan nan nan
+acosf nan nan nan + + 0 + nan nan nan nan nan
+atan + - nan 0 -0 + - + - + - +
+atanf + - nan 0 -0 + - + - + - +
+sinh inf -inf nan 0 -0 + - + - inf -inf inf
+sinhf inf -inf nan 0 -0 + - + - inf -inf inf
+cosh inf inf nan 1 1 + + + + inf inf inf
+coshf inf inf nan 1 1 + + + + inf inf inf
+tanh 1 -1 nan 0 -0 + - + - 1 -1 1
+tanhf 1 -1 nan 0 -0 + - + - 1 -1 1
+asinh inf -inf nan 0 -0 + - + - + - +
+asinhf inf -inf nan 0 -0 + - + - + - inf
+acosh inf nan nan nan nan 0 nan + nan + nan +
+acoshf inf nan nan nan nan 0 nan + nan + nan inf
+atanh nan nan nan 0 -0 inf -inf nan nan nan nan nan
+atanhf nan nan nan 0 -0 inf -inf nan nan nan nan nan
+erf 1 -1 nan 0 -0 + - + - 1 -1 1
+erff 1 -1 nan 0 -0 + - + - 1 -1 1
+erfc 0 2 nan 1 1 + + + + 0 2 0
+erfcf 0 2 nan 1 1 + + + + 0 2 0
+floor inf -inf nan 0 -0 1 -1 2 -3 + - +
+floorf inf -inf nan 0 -0 1 -1 2 -3 + - inf
+ceil inf -inf nan 0 -0 1 -1 2 -2 + - +
+ceilf inf -inf nan 0 -0 1 -1 2 -2 + - inf
+trunc inf -inf nan 0 -0 1 -1 2 -2 + - +
+truncf inf -inf nan 0 -0 1 -1 2 -2 + - inf
+rint inf -inf nan 0 -0 1 -1 2 -2 + - +
+rintf inf -inf nan 0 -0 1 -1 2 -2 + - inf
+round inf -inf nan 0 -0 1 -1 2 -3 + - +
+roundf inf -inf nan 0 -0 1 -1 2 -3 + - inf
+fabs inf inf nan 0 0 1 1 2 + + + +
+fabsf inf inf nan 0 0 1 1 2 + + + inf
+logb inf inf nan -inf -inf 0 0 1 1 9 9 996
+logbf inf inf nan -inf -inf 0 0 1 1 9 9 inf
+tgamma inf nan nan inf -inf 1 nan 1 - inf nan inf
+tgammaf inf nan nan inf -inf 1 nan 1 - inf nan inf
+lgamma inf inf nan inf inf 0 inf 0 - + inf +
+lgammaf inf inf nan inf inf 0 inf 0 - + inf inf
+pow inf 0 nan 1 1 inf 0 inf 0 inf 0 inf
+ inf 0 nan 1 1 -inf -0 inf 0 inf 0 inf
+ nan nan nan 1 1 nan nan nan nan nan nan nan
+ 0 inf nan 1 1 0 inf 0 inf 0 inf 0
+ 0 inf nan 1 1 -0 -inf 0 inf 0 inf 0
+ 1 1 1 1 1 1 1 1 1 1 1 1
+ 1 1 nan 1 1 -1 -1 1 nan 1 1 1
+ inf 0 nan 1 1 2 + 4 + + + inf
+ inf 0 nan 1 1 - - + nan inf 0 inf
+ inf 0 nan 1 1 + + + + inf 0 inf
+ inf 0 nan 1 1 - - + nan inf 0 inf
+ inf 0 nan 1 1 + + inf 0 inf 0 inf
+atan2 + + nan + + + + + + + + +
+ - - nan - - - - - - - - -
+ nan nan nan nan nan nan nan nan nan nan nan nan
+ 0 + nan 0 + 0 + 0 + 0 + 0
+ -0 - nan -0 - -0 - -0 - -0 - -0
+ 0 + nan + + + + + + + + +
+ -0 - nan - - - - - - - - -
+ 0 + nan + + + + + + + + +
+ -0 - nan - - - - - - - - -
+ 0 + nan + + + + + + + + +
+ -0 - nan - - - - - - - - -
+ 0 + nan + + + + + + + + +
+hypot inf inf inf inf inf inf inf inf inf inf inf inf
+ inf inf inf inf inf inf inf inf inf inf inf inf
+ inf inf nan nan nan nan nan nan nan nan nan nan
+ inf inf nan 0 0 1 1 2 + + + +
+ inf inf nan 0 0 1 1 2 + + + +
+ inf inf nan 1 1 + + + + + + +
+ inf inf nan 1 1 + + + + + + +
+ inf inf nan 2 2 + + + + + + +
+ inf inf nan + + + + + + + + +
+ inf inf nan + + + + + + + + +
+ inf inf nan + + + + + + + + +
+ inf inf nan + + + + + + + + +
+fmod nan nan nan nan nan nan nan nan nan nan nan nan
+ nan nan nan nan nan nan nan nan nan nan nan nan
+ nan nan nan nan nan nan nan nan nan nan nan nan
+ 0 0 nan nan nan 0 0 0 0 0 0 0
+ -0 -0 nan nan nan -0 -0 -0 -0 -0 -0 -0
+ 1 1 nan nan nan 0 0 1 1 1 1 1
+ -1 -1 nan nan nan -0 -0 -1 -1 -1 -1 -1
+ 2 2 nan nan nan 0 0 0 2 2 2 2
+ - - nan nan nan - - - -0 - - -
+ + + nan nan nan 0 0 0 0 0 0 +
+ - - nan nan nan -0 -0 -0 -0 -0 -0 -
+ + + nan nan nan 0 0 0 0 160 160 0
+copysign inf -inf inf inf -inf inf -inf inf -inf inf -inf inf
+ inf -inf inf inf -inf inf -inf inf -inf inf -inf inf
+ nan nan nan nan nan nan nan nan nan nan nan nan
+ 0 -0 0 0 -0 0 -0 0 -0 0 -0 0
+ 0 -0 0 0 -0 0 -0 0 -0 0 -0 0
+ 1 -1 1 1 -1 1 -1 1 -1 1 -1 1
+ 1 -1 1 1 -1 1 -1 1 -1 1 -1 1
+ 2 -2 2 2 -2 2 -2 2 -2 2 -2 2
+ + - + + - + - + - + - +
+ + - + + - + - + - + - +
+ + - + + - + - + - + - +
+ + - + + - + - + - + - +
+fmax inf inf inf inf inf inf inf inf inf inf inf inf
+ inf -inf -inf 0 -0 1 -1 2 - + - +
+ inf -inf nan 0 -0 1 -1 2 - + - +
+ inf 0 0 0 0 1 0 2 0 + 0 +
+ inf -0 -0 0 -0 1 -0 2 -0 + -0 +
+ inf 1 1 1 1 1 1 2 1 + 1 +
+ inf -1 -1 0 -0 1 -1 2 -1 + -1 +
+ inf 2 2 2 2 2 2 2 2 + 2 +
+ inf - - 0 -0 1 -1 2 - + - +
+ inf + + + + + + + + + + +
+ inf - - 0 -0 1 -1 2 - + - +
+ inf + + + + + + + + + + +
+fmin inf -inf inf 0 -0 1 -1 2 - + - +
+ -inf -inf -inf -inf -inf -inf -inf -inf -inf -inf -inf -inf
+ inf -inf nan 0 -0 1 -1 2 - + - +
+ 0 -inf 0 0 -0 0 -1 0 - 0 - 0
+ -0 -inf -0 -0 -0 -0 -1 -0 - -0 - -0
+ 1 -inf 1 0 -0 1 -1 1 - 1 - 1
+ -1 -inf -1 -1 -1 -1 -1 -1 - -1 - -1
+ 2 -inf 2 0 -0 1 -1 2 - 2 - 2
+ - -inf - - - - - - - - - -
+ + -inf + 0 -0 1 -1 2 - + - +
+ - -inf - - - - - - - - - -
+ + -inf + 0 -0 1 -1 2 - + - +
+fdim 0 inf nan inf inf inf inf inf inf inf inf inf
+ 0 0 nan 0 0 0 0 0 0 0 0 0
+ nan nan nan nan nan nan nan nan nan nan nan nan
+ 0 inf nan 0 0 0 1 0 + 0 + 0
+ 0 inf nan 0 0 0 1 0 + 0 + 0
+ 0 inf nan 1 1 0 2 0 + 0 + 0
+ 0 inf nan 0 0 0 0 0 + 0 999 0
+ 0 inf nan 2 2 1 3 0 + 0 + 0
+ 0 inf nan 0 0 0 0 0 0 0 + 0
+ 0 inf nan + + 999 + 998 + 0 + 0
+ 0 inf nan 0 0 0 0 0 0 0 0 0
+ 0 inf nan + + + + + + + + 0
+ldexp inf -inf nan 0 -0 inf -inf inf -inf inf -inf inf
+modf 0 inf -0 -inf nan nan 0 0 -0 -0 0 1 -0 -1 0 2 - -2 0 + -0 - 0 +
+fma inf -inf nan
+arithmetic inf -inf nan inf inf inf -0 nan inf -inf inf 0 1101
+1e400: inf [] 1
+-1e400: -inf [] 0
+inf: inf [] 1
+-Infinity: -inf [] 0
+nan: nan [] 0
+1e308: + [] 0
+-1.7976931348623157e308: - [] 0
+1.8e308: inf [] 1
+infinite: inf [inite] 1
+in: 0 [in] 0
+n: 0 [n] 0
+-0: -0 [] 0
+1e-400x: 0 [x] 0
++INFx: inf [x] 1
+inf -inf nan INF      inf|-inf  |+inf|   inf
+1.5e+308 1.500e+308 1e+308
+1
+1 0 1

@@ -21,6 +21,7 @@ int DecodeEnd(int handle) PANOS;
 void acorn_exit(int) __asm__("_exit");		/* Acorn's: no stream is open yet */
 void _initio(const char *, const char *, const char *);
 
+int _ieee;		/* the program was compiled with --ieee: set by cieeemn.c */
 int _argc;
 char *_argv[100];
 

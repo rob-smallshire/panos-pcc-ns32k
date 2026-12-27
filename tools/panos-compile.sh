@@ -1,15 +1,15 @@
 #!/bin/sh
 # Compile C files with PCC and assemble them to Acorn objects:
 #   tools/panos-compile.sh OUTPUT_DIRPATH [-DNAME ...] FILE.c ...
-# BUILD chooses the compiler: one (default) or two passes.
+# BUILD chooses the compiler: one (default) or two passes. IEEE=1 is the option --ieee of panos-pcc.
 set -eu
 project_dirpath=$(cd "$(dirname "$0")/.." && pwd)
 out_dirpath=$1; shift
 pcc="$project_dirpath/build/${BUILD:-one}/ns32k-acorn-panos"
 : "${PANASM:=uv run --quiet --locked --project $project_dirpath panasm}"      # a command, which may have arguments
 main=${MAIN--Dmain=ansi_main}      # see lib/include/stdio.h; MAIN= for a program that uses only Acorn's library
-flags="-xuchar -xtemps -xdeljumps -xinline"
-defines=
+flags="-xuchar -xtemps -xdeljumps -xinline${IEEE:+ -xieee}"
+defines=${IEEE:+-D__PCC_ieee__=1}
 mkdir -p "$out_dirpath"
 for argument in "$@"; do
     case $argument in -*) defines="$defines $argument"; continue ;; esac

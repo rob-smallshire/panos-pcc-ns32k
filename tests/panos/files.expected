@@ -8,6 +8,8 @@ line 001 ab    |  0.33|123456789012345
 line 002 ab    |  0.67|246913578024690
 line 003 ab    |  1.00|370370367037035
 line 004 ab    |  1.33|493827156049380
+eof 0 b 9 abcdefghi abcdefghij
+newer
 sorted 0
 heap ok 1
 jumped 42

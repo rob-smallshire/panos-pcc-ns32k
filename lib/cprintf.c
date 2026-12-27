@@ -160,7 +160,10 @@ static int real(char *text, unsigned int high, unsigned int low, int precision, 
 	int i, style = conversion | 32, exponent;
 
 	if ((high >> 20 & 0x7ff) == 0x7ff) {
-		memcpy(text, (high & 0xfffff) | low ? "nan" : "inf", 3);
+		if (conversion & 32)
+			memcpy(text, (high & 0xfffff) | low ? "nan" : "inf", 3);
+		else
+			memcpy(text, (high & 0xfffff) | low ? "NAN" : "INF", 3);
 		return 3;
 	}
 	if (precision < 0)
@@ -315,7 +318,7 @@ static int format(struct out *o, const char *f, va_list ap)
 			else if (space)
 				*p++ = ' ';
 			length = real(text, high, (unsigned int)d, precision, c, alternative);
-			if (zero && !left && text[0] <= '9')
+			if (zero && !left && isdigit((unsigned char)text[0]))
 				zeros = width - length - (p - prefix);
 			break;
 		}

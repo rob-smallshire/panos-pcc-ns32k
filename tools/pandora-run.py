@@ -52,6 +52,8 @@ _putchar: enter [], 0
         movd    12(fp), r0
         exit    []
         rxp     0
+; void __ieee_start(void), for a main() compiled with -xieee
+___ieee_start: rxp 0
 """
 
 
@@ -72,6 +74,8 @@ def compile_c(c_filepath, work_dirpath, build, options):
     s_filepath = work_dirpath / (c_filepath.stem + ".s")
     run([tool(build, "cpp"), "-D__PCC__=1", "-D__ns32k__=1", "-DPANDORA=1", "-I", ROOT_DIRPATH / "tests/pandora",
          "-I", ROOT_DIRPATH / "lib/include", c_filepath, i_filepath])
+    if c_filepath.parent == ROOT_DIRPATH / "lib":
+        options = [option for option in options if option != "-xieee"]      # which does what that needs with the FPU
     options = ["-xuchar", *options]         # as the cc driver does for this target
     if build == "two":
         mid_filepath = work_dirpath / (c_filepath.stem + ".mid")
@@ -84,7 +88,7 @@ def compile_c(c_filepath, work_dirpath, build, options):
 
 def flatten(sources):
     """Join assembler sources, and resolve calls through one link table."""
-    exported = {"_putchar"}
+    exported = {"_putchar", "___ieee_start"}
     for text in sources:
         exported |= set(re.findall(r"^\t\.exportp? (\w+) =", text, re.M))
     links, lines = [], []

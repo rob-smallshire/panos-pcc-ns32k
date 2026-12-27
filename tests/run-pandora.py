@@ -18,7 +18,10 @@ VARIANTS = {
     "two": ["--build", "two"],
     "one-O": ["--build", "one", "--option=-xtemps", "--option=-xdeljumps", "--option=-xinline"],
     "two-O": ["--build", "two", "--option=-xtemps", "--option=-xdeljumps", "--option=-xinline"],
+    "one-I": ["--build", "one", "--option=-xtemps", "--option=-xdeljumps", "--option=-xinline", "--option=-xieee"],
+    "two-I": ["--build", "two", "--option=-xieee"],
 }
+IEEE_ONLY = {"ieee"}        # programs that the FPU would stop
 
 
 def expected(c_filepath):
@@ -31,6 +34,7 @@ def expected(c_filepath):
 
 def pandora_run(c_filepath, variant, *options):
     command = [sys.executable, ROOT_DIRPATH / "tools/pandora-run.py", c_filepath, ROOT_DIRPATH / "lib/longlong.c", ROOT_DIRPATH / "lib/longflt.c",
+               ROOT_DIRPATH / "lib/cieee.c",
                "--keep", WORK_DIRPATH / c_filepath.stem / variant, *VARIANTS[variant], *options]
     return subprocess.run([str(argument) for argument in command], capture_output=True, encoding="latin-1")
 
@@ -43,6 +47,8 @@ def failure(result):
 def check(c_filepath, variants, wanted):
     """Return the outcome for each variant. Variants with the same assembler output are run once."""
     outcomes, ran = {}, {}
+    if c_filepath.stem in IEEE_ONLY:
+        variants = [variant for variant in variants if "--option=-xieee" in VARIANTS[variant]]
     for variant in variants:
         result = pandora_run(c_filepath, variant, "--no-run")
         if result.returncode != 0:
@@ -88,15 +94,16 @@ def main():
             subprocess.run([sys.executable, TESTS_DIRPATH / "random-c.py", str(seed), *(["ll"] if seed % 3 == 0 else [])],
                            stdout=c_file, check=True)
         c_filepaths.append(c_filepath)
-    failures = 0
+    failures = cases = 0
     with ThreadPoolExecutor(arguments.jobs) as pool:
         wanted = dict(zip(c_filepaths, pool.map(expected, c_filepaths)))
         variants = arguments.variant or list(VARIANTS)
         for c_filepath, outcomes in zip(c_filepaths, pool.map(lambda path: check(path, variants, wanted[path]), c_filepaths)):
             for variant, outcome in outcomes.items():
+                cases += 1
                 failures += not outcome.startswith("ok")
                 print(f"{c_filepath.stem:12} {variant:6} {outcome}", flush=True)
-    print(f"{len(c_filepaths) * len(variants)} cases, {failures} failed")
+    print(f"{cases} cases, {failures} failed")
     sys.exit(failures != 0)
 
 

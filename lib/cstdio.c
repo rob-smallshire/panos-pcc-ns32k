@@ -13,7 +13,9 @@
 #define MEMORY 8
 #define USED 16
 #define NONE 32		/* no buffer: write at once */
-#define CHOSEN 64	/* the program has said what it wants */
+/* 64 and 128 are _EOF and _ERR */
+#define CHOSEN 256	/* the program has said what it wants */
+#define APPEND 512	/* every write goes to the end */
 
 FILE _files[FOPEN_MAX] = {
 	{ 0, 0, 0, 0, 0, 0, READ|USED, 0 },
@@ -134,6 +136,8 @@ int _spill(int c, FILE *f)
 		if (f->_rd > 0 || f->_end == 0 || f->_ptr >= f->_base + f->_size)
 			if (settle(f) != 0)
 				return EOF;
+		if (f->_end == 0 && (f->_flag & APPEND))
+			lseek(f->_file, 0L, SEEK_END);
 		f->_end = 1;
 		if (!(f->_flag & (LINE|NONE)))
 			f->_wr = f->_base + f->_size - f->_ptr;
@@ -208,8 +212,11 @@ static FILE *openinto(FILE *f, const char *name, const char *mode)
 		}
 		break;
 	case 'a':
-		if ((file = open(name, update ? O_RDWR : O_WRONLY)) < 0)
-			return openinto(f, name, update ? "w+" : "w");
+		if ((file = open(name, O_RDWR)) < 0) {		/* O_WRONLY would empty it */
+			if ((f = openinto(f, name, update ? "w+" : "w")) != NULL)
+				f->_flag |= APPEND;
+			return f;
+		}
 		lseek(file, 0L, SEEK_END);
 		break;
 	default:
@@ -217,7 +224,7 @@ static FILE *openinto(FILE *f, const char *name, const char *mode)
 	}
 	if (file < 0)
 		return NULL;
-	f->_flag = USED | (update ? READ|WRITE : mode[0] == 'r' ? READ : WRITE);
+	f->_flag = USED | (update ? READ|WRITE : mode[0] == 'r' ? READ : WRITE) | (mode[0] == 'a' ? APPEND : 0);
 	f->_file = file;
 	return f;
 }
@@ -244,7 +251,8 @@ FILE *fdopen(int file, const char *mode)
 	FILE *f = unused();
 
 	if (f) {
-		f->_flag = USED | (mode[1] == '+' || (mode[1] && mode[2] == '+') ? READ|WRITE : mode[0] == 'r' ? READ : WRITE);
+		f->_flag = USED | (mode[1] == '+' || (mode[1] && mode[2] == '+') ? READ|WRITE : mode[0] == 'r' ? READ : WRITE) |
+			(mode[0] == 'a' ? APPEND : 0);
 		f->_file = file;
 	}
 	return f;

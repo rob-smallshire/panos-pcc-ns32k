@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+extern int _ieee;	/* infinities are welcome: see cieeemn.c */
+
 #define WORDS 80		/* 2560 bits: room for the smallest double and 60 digits, with some to spare */
 #define DIGITS 60		/* more only matter if they are not all zero */
 
@@ -99,7 +101,7 @@ static double ratio(big *top, big *bottom)
 	}
 	if (exponent > 1023) {
 		errno = ERANGE;
-		return HUGE_VAL;
+		return _ieee ? INFINITY : HUGE_VAL;
 	}
 	if (exponent < -1022)
 		places -= -1022 - exponent;
@@ -127,11 +129,31 @@ static double ratio(big *top, big *bottom)
 		high += (unsigned int)(exponent + 1022) << 20;
 	if (high >= 0x7ff00000 || high < 0x100000) {
 		errno = ERANGE;
-		return high < 0x100000 ? 0.0 : HUGE_VAL;
+		return high < 0x100000 ? 0.0 : _ieee ? INFINITY : HUGE_VAL;
 	}
 	r.w[1] = high;
 	r.w[0] = low;
 	return r.d;
+}
+
+/* The number, with a sign. The FPU traps the negation of an infinity. */
+static double sign_of(double value, int negative)
+{
+	union { double d; unsigned int w[2]; } u;
+
+	u.d = value;
+	if (negative)
+		u.w[1] ^= 0x80000000;
+	return u.d;
+}
+
+/* Does s start with the word, in small letters or capitals? */
+static int starts(const char *s, const char *word)
+{
+	while (*word)
+		if ((*s++ | 32) != *word++)
+			return 0;
+	return 1;
 }
 
 double strtod(const char *s, char **end)
@@ -145,6 +167,13 @@ double strtod(const char *s, char **end)
 		s++;
 	if (*s == '-' || *s == '+')
 		negative = *s++ == '-';
+	if (starts(s, "inf") || starts(s, "nan")) {
+		value = (*s | 32) == 'i' ? 1e999 : __builtin_nan("");	/* not floats: widening those traps */
+		s += starts(s, "infinity") ? 8 : 3;
+		if (end)
+			*end = (char *)s;
+		return sign_of(value, negative);
+	}
 	top = malloc(sizeof(big));
 	bottom = malloc(sizeof(big));
 	if (top == NULL || bottom == NULL)
@@ -206,5 +235,5 @@ double strtod(const char *s, char **end)
 	}
 	free(top);
 	free(bottom);
-	return negative ? -value : value;
+	return sign_of(value, negative);
 }

@@ -22,7 +22,7 @@ unset MAIN
 for s_filepath in $work_dirpath/*.s; do echo "${s_filepath%.s}"; done | xargs -P 8 -I{} sh -c \
     'uv run --quiet --locked panasm asm {}.s --format aof -o {}.aof >{}.log 2>&1 || cat {}.log'
 
-library="C_INIT cheap cstdio cprintf cstdlib cstring cstrtod csystem cextra cmath cexp chyper ctrig cgamma cscanf cstrftm ctime longlong longflt"
+library="C_INIT cheap cstdio cprintf cstdlib cstring cstrtod csystem cextra cmath cexp chyper ctrig cgamma cscanf cstrftm ctime longlong longflt cieee cieeemn"
 pcpp="pccmain cpp bltin cpc token tempfile compat"
 pcc0="pccmain main builtins cgram code common compat complex external gcc_compat init inline local optim params pftn scan softfloat stabs symtabs trees unicode"
 pcc1="pccmain main2 common2 compat external local2 match optim2 order reader regs table"
