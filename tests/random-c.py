@@ -60,6 +60,15 @@ def main():
             if r.random() < 0.3:
                 statement = f"if ({expression(2, scope)}) {statement}"
             print("\t\t" + statement)
+            if r.random() < 0.25:
+                first, step = r.choice([0, 0, 1, 10, -3, -1000, constant()]), r.choice([1, 1, 1, 2, 5, 300])
+                values = sorted({int(first) + step * r.randrange(12) for _ in range(r.randint(1, 14))} | set(r.sample([-70000, 5000, 99999], r.randrange(3))))
+                values = [value for value in values if -2**31 < value < 2**31]
+                r.shuffle(values)
+                print(f"\t\tswitch ({r.choice([expression(2, scope), f'{int(first)} + (int)({expression(1, scope)} & 15) * {step}'])}) {{")
+                for value in values:
+                    print(f"\t\tcase {value}: {r.choice(scope)} {r.choice(['=', '+=', '^='])} {expression(1, scope + ['i'])};{r.choice([' break;', ' break;', '', ' continue;'])}")
+                print("\t\t" + r.choice(["", f"default: {r.choice(scope)} += 3;"]) + "}")
             # Functions change globals, so a call must not share an expression with anything they change
             if f and r.random() < 0.3:
                 arguments = ", ".join(expression(2, scope) for _ in range(3))
