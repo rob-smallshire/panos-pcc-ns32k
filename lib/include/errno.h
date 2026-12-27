@@ -11,5 +11,6 @@
 #define EINVAL 22
 #define EDOM 33
 #define ERANGE 34
+#define ENAMETOOLONG 63
 extern int errno;
 #endif

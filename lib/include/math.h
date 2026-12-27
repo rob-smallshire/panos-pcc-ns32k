@@ -20,29 +20,21 @@
 typedef float float_t;
 typedef double double_t;
 
-/* Acorn's library has functions with these names, which are less accurate, and some are wrong */
-#define acos ansi_acos
-#define asin ansi_asin
-#define atan ansi_atan
-#define atan2 ansi_atan2
-#define ceil ansi_ceil
-#define cos ansi_cos
-#define cosh ansi_cosh
-#define exp ansi_exp
-#define fabs ansi_fabs
-#define floor ansi_floor
-#define log ansi_log
-#define log10 ansi_log10
-#define pow ansi_pow
-#define sin ansi_sin
-#define sinh ansi_sinh
-#define sqrt ansi_sqrt
-#define tan ansi_tan
-#define tanh ansi_tanh
+/* Acorn's library has functions with some of these names, which are less accurate, and some are wrong */
+/* PCC's functions that replace Acorn's have other names for the linker, which refuses a name that is both in a program
+ * and in a library. For C they are ordinary names, so that a member or a variable may be called the same. */
+#ifndef _RENAMED
+#define _RENAMED(name) __asm__("_ansi_" name)
+#endif
 
-double acos(double), asin(double), atan(double), atan2(double, double), ceil(double), cos(double), cosh(double);
-double exp(double), fabs(double), floor(double), log(double), log10(double), pow(double, double), sin(double);
-double sinh(double), sqrt(double), tan(double), tanh(double);
+double acos(double) _RENAMED("acos"), asin(double) _RENAMED("asin"), atan(double) _RENAMED("atan");
+double atan2(double, double) _RENAMED("atan2"), ceil(double) _RENAMED("ceil"), cos(double) _RENAMED("cos");
+double cosh(double) _RENAMED("cosh");
+double exp(double) _RENAMED("exp"), fabs(double) _RENAMED("fabs"), floor(double) _RENAMED("floor");
+double log(double) _RENAMED("log"), log10(double) _RENAMED("log10"), pow(double, double) _RENAMED("pow");
+double sin(double) _RENAMED("sin");
+double sinh(double) _RENAMED("sinh"), sqrt(double) _RENAMED("sqrt"), tan(double) _RENAMED("tan");
+double tanh(double) _RENAMED("tanh");
 double fmod(double, double), frexp(double, int *), ldexp(double, int), modf(double, double *);
 
 double acosh(double), asinh(double), atanh(double), cbrt(double), copysign(double, double), erf(double), erfc(double);

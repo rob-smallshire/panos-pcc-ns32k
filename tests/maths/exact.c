@@ -1,22 +1,4 @@
 /* Compare the exact functions of lib/cmath.c with this computer's, for COUNT random arguments. See check-maths.sh. */
-#define my_acos ansi_acos
-#define my_asin ansi_asin
-#define my_atan ansi_atan
-#define my_atan2 ansi_atan2
-#define my_ceil ansi_ceil
-#define my_cos ansi_cos
-#define my_cosh ansi_cosh
-#define my_exp ansi_exp
-#define my_fabs ansi_fabs
-#define my_floor ansi_floor
-#define my_log ansi_log
-#define my_log10 ansi_log10
-#define my_pow ansi_pow
-#define my_sin ansi_sin
-#define my_sinh ansi_sinh
-#define my_sqrt ansi_sqrt
-#define my_tan ansi_tan
-#define my_tanh ansi_tanh
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

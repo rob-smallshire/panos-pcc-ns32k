@@ -1,6 +1,6 @@
 /*
  * The start of each of PCC's programs, and the assembler, on Panos. They are compiled with main, fopen,
- * freopen and access renamed to the pcc_ functions here (tools/build-self.sh).
+ * freopen and access renamed to the pcc_ functions here (pccnames.h).
  *
  * Panos looks for options of its own in a program's arguments, even inside a word: the -i of hello-i chooses
  * the input stream. Quotes prevent that, but also stop a command file from putting its arguments in. So:
@@ -16,11 +16,6 @@
 #include <string.h>
 #include <unistd.h>
 #undef main
-#undef fopen
-#undef freopen
-#undef access
-FILE *ansi_fopen(const char *, const char *), *ansi_freopen(const char *, const char *, FILE *);
-int access(const char *, int);
 
 #define MAXARGS 100
 #define MAXNAME 256
@@ -68,14 +63,14 @@ FILE *pcc_fopen(const char *name, const char *mode)
 {
 	char buffer[MAXNAME];
 
-	return copyname(buffer, name) ? ansi_fopen(buffer, mode) : NULL;
+	return copyname(buffer, name) ? fopen(buffer, mode) : NULL;
 }
 
 FILE *pcc_freopen(const char *name, const char *mode, FILE *f)
 {
 	char buffer[MAXNAME];
 
-	return copyname(buffer, name) ? ansi_freopen(buffer, mode, f) : NULL;
+	return copyname(buffer, name) ? freopen(buffer, mode, f) : NULL;
 }
 
 int pcc_access(const char *name, int mode)

@@ -2,13 +2,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#undef free
-extern void free();
+void acorn_free(void *) __asm__("_free");
 
-void ansi_free(void *p)
+void free(void *p)
 {
 	if (p)
-		free(p);
+		acorn_free(p);
 }
 
 void *realloc(void *old, size_t size)
@@ -24,7 +23,7 @@ void *realloc(void *old, size_t size)
 		return old;
 	if ((new = malloc(size)) != NULL) {
 		memcpy(new, old, had);
-		free(old);
+		acorn_free(old);
 	}
 	return new;
 }

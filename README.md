@@ -226,8 +226,9 @@ file `o.hello`, and on ADFS `hello` in a directory `_aof`. Then link it with the
 ## The library
 
 `lib` adds to Acorn's C library what ANSI C needs, and replaces its streams, `free` and `realloc`. Acorn's streams are slow,
-and its `free` damages the heap when it is given `NULL`. The headers give the new functions names like `ansi_printf`,
-because Panos's linker refuses a name that is defined both in a program and in a library.
+and its `free` damages the heap when it is given `NULL`. For the linker the new functions have names like
+`ansi_printf`, because it refuses a name that is defined both in a program and in a library. In C they have their usual names,
+if the header is included: without it, a call goes to Acorn's.
 
 All the functions of ANSI C are there, but for those on multibyte characters and `localeconv`, and with them `snprintf`, `strtoll`,
 `stdint.h`, `stdbool.h` and some others of C99 and POSIX. Some things depend on the machine:

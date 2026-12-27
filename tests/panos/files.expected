@@ -1,6 +1,6 @@
 args 2 abc
 at 8000 word 791900
-bad 0 eof -1 0
+bad 0 eof -1 1
 update 1 -5 1
 hole 0 7 end -1
 line 000 ab    |  0.00|0

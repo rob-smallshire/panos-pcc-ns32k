@@ -17,7 +17,7 @@ includes="-I$root_dirpath/lib/panos -I$own_dirpath -I$gen_dirpath/ccom -I$pcc_di
  -I$pcc_dirpath/arch/ns32k -I$pcc_dirpath/os/panos -I$pcc_dirpath/common -I$root_dirpath/lib/include"
 compile() {   # NAME SOURCE [DEFINE ...]
     name=$1 source=$2; shift 2
-    if "$bin-cpp" -D__PCC__=1 -D__ns32k__=1 -D__panos__=1 -Dmain=pcc_main -Dansi_fopen=pcc_fopen -Dansi_freopen=pcc_freopen -Daccess=pcc_access -Dos_panos -Dmach_ns32k -DGCC_COMPAT ${EXTRA_DEFINES:-} "$@" $includes \
+    if "$bin-cpp" -D__PCC__=1 -D__ns32k__=1 -D__panos__=1 -Dmain=pcc_main -i$root_dirpath/lib/panos/pccnames.h -Dos_panos -Dmach_ns32k -DGCC_COMPAT ${EXTRA_DEFINES:-} "$@" $includes \
             "$source" "$out_dirpath/$name.i" 2>"$out_dirpath/$name.err" &&
         "$bin-ccom" -xuchar -xtemps -xdeljumps -xinline "$out_dirpath/$name.i" "$out_dirpath/$name.s" 2>>"$out_dirpath/$name.err"
     then echo "ok   $name"; else echo "FAIL $name: $(grep -v '^ *$' "$out_dirpath/$name.err" | grep -v warning | head -${LINES_SHOWN:-3})"; fi

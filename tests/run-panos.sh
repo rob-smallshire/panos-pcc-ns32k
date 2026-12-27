@@ -13,7 +13,7 @@ panos() { console run "$1" --prompt "->" --timeout "${2:-60}" | tr -d '\r'; }
 MAIN= tools/panos-compile.sh $work_dirpath tests/panos/floats.c tests/panos/abi-main.c lib/longlong.c
 MAIN= tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
 
-tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/panosapi.c tests/panos/ansi.c tests/panos/maths.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
+tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/panosapi.c tests/panos/ansi.c tests/panos/maths.c tests/panos/names.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
 
 console read >/dev/null 2>&1 || {
     console launch --preset model-b-plus-32016-copro -- --speed 50 >/dev/null
@@ -41,11 +41,11 @@ console put $work_dirpath/pcc.lib --as pcc-lib
     panos "link abimain,abipcc,abicc c,pas"
 } > $work_dirpath/build.txt
 status=0
-for program in floats abimain files ansi maths api; do
+for program in floats abimain files ansi maths names api; do
     # These are linked one at a time, as the floppy hasn't room for all of them
     source=$program libraries=c,pas
     case $program in api) source=panosapi libraries=panos,c,pas ;; esac
-    case $program in files|ansi|maths|api)
+    case $program in files|ansi|maths|names|api)
         console put $work_dirpath/lib/$source.aof --as $program-aof
         panos "link $program dfs::0.pcc,$libraries" 300 >> $work_dirpath/build.txt ;;
     esac

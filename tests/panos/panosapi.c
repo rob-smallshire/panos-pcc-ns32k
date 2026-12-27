@@ -149,8 +149,14 @@ static void files(void)
 int main(void)
 {
 	unsigned x, y;
-	int carry;
+	int carry, i;
+	struct BTim now;
+	/* declared again, it must still be known to remove its own arguments, or this would use up the stack */
+	extern int BinaryTime(struct BTim *);
 
+	for (i = 0; i < 100000; i++)
+		if (BinaryTime(&now) < 0) break;
+	printf("declared again %d\n", i);
 	strings();
 	arguments();
 	times();

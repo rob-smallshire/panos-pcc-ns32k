@@ -10,7 +10,7 @@ programs=${PROGRAMS:-pcpp pcc0 pcc1 panasm}
 tools/try-pcc-sources.sh >$work_dirpath.txt 2>&1
 if grep FAIL $work_dirpath.txt; then exit 1; fi
 panasm_dirpath=${PANASM_DIRPATH:-../panasm}
-renamed="-Dansi_fopen=pcc_fopen -Dansi_freopen=pcc_freopen -Daccess=pcc_access"
+renamed="-i$PWD/lib/panos/pccnames.h"
 compile() { tools/panos-compile.sh $work_dirpath "$@" >$work_dirpath.txt 2>&1 || { cat $work_dirpath.txt; exit 1; }; }
 compile lib/*.c lib/panos/pccmain.c
 export MAIN=-Dmain=pcc_main

@@ -39,7 +39,7 @@ cat > "my program.c" <<'EOF'
 int main(void) { printf("%s %d\n", WORDS, NUMBER PLUS 1); return 0; }
 EOF
 pcc -I "my headers" -D 'WORDS="two words"' -DNUMBER=4 -E "my program.c" -o my.i
-check "macros, headers and spaces" "$(tail -1 my.i | tr -d ' ')" 'intansi_main(void){ansi_printf("%s%d\n","twowords",4+1);return0;}'
+check "macros, headers and spaces" "$(tail -1 my.i | tr -d ' ')" 'intansi_main(void){printf("%s%d\n","twowords",4+1);return0;}'
 pcc -S "my program.c" -I"my headers" '-DWORDS="x"' -DNUMBER=1 --acorn-main
 check "assembly language" "$(grep -c '_main\|^main' "my program.s" | sed 's/[1-9].*/some/')" some
 echo 'int f(void) { return x; }' > bad.c

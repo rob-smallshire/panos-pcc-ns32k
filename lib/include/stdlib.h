@@ -1,6 +1,11 @@
 #ifndef _STDLIB_H
 #define _STDLIB_H
 #include <stddef.h>
+/* PCC's functions that replace Acorn's have other names for the linker, which refuses a name that is both in a program
+ * and in a library. For C they are ordinary names, so that a member or a variable may be called the same. */
+#ifndef _RENAMED
+#define _RENAMED(name) __asm__("_ansi_" name)
+#endif
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
 #define RAND_MAX 32767
@@ -20,21 +25,16 @@ double atof(const char *), strtod(const char *, char **);
 void abort(void);
 void *bsearch(const void *, const void *, size_t, size_t, int (*)(const void *, const void *));
 void *calloc(size_t, size_t);
-#define exit ansi_exit
-void exit(int);
+void exit(int) _RENAMED("exit");
 /* Acorn's own free and realloc damage the heap when they are given NULL */
-#define free ansi_free
-#define realloc ansi_realloc
-void free(void *);
+void free(void *) _RENAMED("free");
 char *getenv(const char *);
 void *malloc(size_t);
 void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
 /* Acorn's own rand gives less than 16384, and ANSI C promises more */
-#define rand ansi_rand
-#define srand ansi_srand
-int rand(void);
-void *realloc(void *, size_t);
-void srand(unsigned int);
+int rand(void) _RENAMED("rand");
+void *realloc(void *, size_t) _RENAMED("realloc");
+void srand(unsigned int) _RENAMED("srand");
 long strtol(const char *, char **, int);
 unsigned long strtoul(const char *, char **, int);
 long long strtoll(const char *, char **, int);

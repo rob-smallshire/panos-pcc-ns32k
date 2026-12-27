@@ -6,6 +6,11 @@
 #include <stddef.h>
 #include <stdarg.h>
 #include <sys/types.h>
+/* PCC's functions that replace Acorn's have other names for the linker, which refuses a name that is both in a program
+ * and in a library. For C they are ordinary names, so that a member or a variable may be called the same. */
+#ifndef _RENAMED
+#define _RENAMED(name) __asm__("_ansi_" name)
+#endif
 typedef struct {
 	unsigned char *_ptr;	/* the next byte */
 	int _rd;		/* bytes left to read */
@@ -33,36 +38,6 @@ typedef long fpos_t;
 #define SEEK_SET 0
 #define SEEK_CUR 1
 #define SEEK_END 2
-#define fclose ansi_fclose
-#define fflush ansi_fflush
-#define fgetc ansi_fgetc
-#define fputc ansi_fputc
-#define fputs ansi_fputs
-#define fgets ansi_fgets
-#define fopen ansi_fopen
-#define fdopen ansi_fdopen
-#define gets ansi_gets
-#define freopen ansi_freopen
-#define fread ansi_fread
-#define fwrite ansi_fwrite
-#define fseek ansi_fseek
-#define ftell ansi_ftell
-#define rewind ansi_rewind
-#define setbuf ansi_setbuf
-#define perror ansi_perror
-#define getchar ansi_getchar
-#define putchar ansi_putchar
-#define puts ansi_puts
-#define ungetc ansi_ungetc
-#define getw ansi_getw
-#define putw ansi_putw
-#define printf ansi_printf
-#define fprintf ansi_fprintf
-#define sprintf ansi_sprintf
-#define scanf ansi_scanf
-#define fscanf ansi_fscanf
-#define sscanf ansi_sscanf
-#define clearerr ansi_clearerr
 int _fill(FILE *), _spill(int, FILE *);
 #define getc(f) (--(f)->_rd >= 0 ? *(f)->_ptr++ : _fill(f))
 #define putc(c, f) (--(f)->_wr >= 0 ? (*(f)->_ptr++ = (unsigned char)(c)) : _spill((c), (f)))
@@ -71,21 +46,28 @@ int _fill(FILE *), _spill(int, FILE *);
 #define feof(f) (((f)->_flag & _EOF) != 0)
 #define ferror(f) (((f)->_flag & _ERR) != 0)
 #define fileno(f) ((f)->_file)
-void clearerr(FILE *);
-int fclose(FILE *), fflush(FILE *), fgetc(FILE *), fputc(int, FILE *), fputs(const char *, FILE *);
-char *fgets(char *, int, FILE *);
-FILE *fopen(const char *, const char *), *fdopen(int, const char *), *freopen(const char *, const char *, FILE *), *tmpfile(void);
-size_t fread(void *, size_t, size_t, FILE *), fwrite(const void *, size_t, size_t, FILE *);
-int fseek(FILE *, long, int);
-long ftell(FILE *);
-void perror(const char *), rewind(FILE *), setbuf(FILE *, char *);
-int getchar(void), putchar(int), puts(const char *), ungetc(int, FILE *), getw(FILE *), putw(int, FILE *);
-int printf(const char *, ...), fprintf(FILE *, const char *, ...), sprintf(char *, const char *, ...);
+void clearerr(FILE *) _RENAMED("clearerr");
+int fclose(FILE *) _RENAMED("fclose"), fflush(FILE *) _RENAMED("fflush"), fgetc(FILE *) _RENAMED("fgetc");
+int fputc(int, FILE *) _RENAMED("fputc"), fputs(const char *, FILE *) _RENAMED("fputs");
+char *fgets(char *, int, FILE *) _RENAMED("fgets");
+FILE *fopen(const char *, const char *) _RENAMED("fopen"), *fdopen(int, const char *) _RENAMED("fdopen");
+FILE *freopen(const char *, const char *, FILE *) _RENAMED("freopen"), *tmpfile(void);
+size_t fread(void *, size_t, size_t, FILE *) _RENAMED("fread");
+size_t fwrite(const void *, size_t, size_t, FILE *) _RENAMED("fwrite");
+int fseek(FILE *, long, int) _RENAMED("fseek");
+long ftell(FILE *) _RENAMED("ftell");
+void perror(const char *) _RENAMED("perror"), rewind(FILE *) _RENAMED("rewind");
+void setbuf(FILE *, char *) _RENAMED("setbuf");
+int getchar(void) _RENAMED("getchar"), putchar(int) _RENAMED("putchar"), puts(const char *) _RENAMED("puts");
+int ungetc(int, FILE *) _RENAMED("ungetc"), getw(FILE *) _RENAMED("getw"), putw(int, FILE *) _RENAMED("putw");
+int printf(const char *, ...) _RENAMED("printf"), fprintf(FILE *, const char *, ...) _RENAMED("fprintf");
+int sprintf(char *, const char *, ...) _RENAMED("sprintf");
 int vprintf(const char *, va_list), vfprintf(FILE *, const char *, va_list), vsprintf(char *, const char *, va_list);
 int snprintf(char *, size_t, const char *, ...), vsnprintf(char *, size_t, const char *, va_list);
-int scanf(const char *, ...), fscanf(FILE *, const char *, ...), sscanf(const char *, const char *, ...);
+int scanf(const char *, ...) _RENAMED("scanf"), fscanf(FILE *, const char *, ...) _RENAMED("fscanf");
+int sscanf(const char *, const char *, ...) _RENAMED("sscanf");
 int vscanf(const char *, va_list), vfscanf(FILE *, const char *, va_list), vsscanf(const char *, const char *, va_list);
 int setvbuf(FILE *, char *, int, size_t), fgetpos(FILE *, fpos_t *), fsetpos(FILE *, const fpos_t *);
 int remove(const char *), rename(const char *, const char *);
-char *gets(char *), *tmpnam(char *);
+char *gets(char *) _RENAMED("gets"), *tmpnam(char *);
 #endif

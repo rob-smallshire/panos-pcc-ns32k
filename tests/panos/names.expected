@@ -1,0 +1,15 @@
+members 1023 1 2 3 4
+local 42
+pointers 5.437 4.000
+inner 5.000
+allocated
+10 NULL 0 -1 -1
+30 NULL 0 -1 -1
+31 NULL 1 -1 -1
+60 NULL 1 -1 -1
+75 NULL 1 -1 -1
+80 NULL 1 -1 -1
+100 NULL 1 -1 -1
+200 NULL 1 -1 -1
+256 NULL 1 -1 -1
+device 1

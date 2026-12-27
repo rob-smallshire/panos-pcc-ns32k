@@ -10,8 +10,12 @@
 #include <strings.h>
 #include <unistd.h>
 
+int _toolong(const char *);	/* in cstdio.c, sets errno */
+
 int remove(const char *name)
 {
+	if (_toolong(name))
+		return -1;
 	if (DeleteFile(name, strlen(name)) >= 0)
 		return 0;
 	errno = ENOENT;
@@ -25,6 +29,8 @@ int unlink(const char *name)
 
 int rename(const char *old, const char *new)
 {
+	if (_toolong(old) || _toolong(new))
+		return -1;
 	if (RenameFile(old, strlen(old), new, strlen(new)) >= 0)
 		return 0;
 	errno = ENOENT;

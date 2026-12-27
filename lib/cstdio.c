@@ -6,7 +6,6 @@
 #include <string.h>
 #include <unistd.h>
 #undef main
-#undef exit
 
 #define READ 1
 #define WRITE 2
@@ -23,12 +22,12 @@ FILE _files[FOPEN_MAX] = {
 };
 
 int ansi_main(int, char **);
-void exit(int);		/* Acorn's, which knows nothing of these streams */
+void acorn_exit(int) __asm__("_exit");		/* Acorn's, which knows nothing of these streams */
 
 void (*_atexit)(void);	/* set by atexit, so that only programs which use that have it */
 
 /* A command file goes on after a program unless its result is -64 or less (CLI$Stop), so 1 becomes -64 */
-void ansi_exit(int status)
+void exit(int status)
 {
 	FILE *f;
 
@@ -37,12 +36,12 @@ void ansi_exit(int status)
 	for (f = _files; f < _files + FOPEN_MAX; f++)
 		if (f->_flag & USED)
 			fclose(f);
-	exit(status > 0 ? -63 - (status & 255) : status);
+	acorn_exit(status > 0 ? -63 - (status & 255) : status);
 }
 
 int main(int argc, char **argv)
 {
-	ansi_exit(ansi_main(argc, argv));
+	exit(ansi_main(argc, argv));
 	return 0;
 }
 
@@ -172,10 +171,31 @@ int fclose(FILE *f)
 	return status;
 }
 
+/*
+ * Panos copies the last part of a file's name to 15 characters on its stack without checking, so that from about 75 it
+ * stops the program. No filing system allows a name nearly as long as this.
+ */
+int _toolong(const char *name)
+{
+	int n = 0;
+
+	while (*name) {
+		n = *name == '.' || *name == ':' ? 0 : n + 1;
+		name++;
+		if (n > 30) {
+			errno = ENAMETOOLONG;
+			return 1;
+		}
+	}
+	return 0;
+}
+
 static FILE *openinto(FILE *f, const char *name, const char *mode)
 {
 	int update = mode[1] == '+' || (mode[1] && mode[2] == '+'), file;
 
+	if (_toolong(name))
+		return NULL;
 	switch (mode[0]) {
 	case 'r':
 		file = open(name, update ? O_RDWR : O_RDONLY);
