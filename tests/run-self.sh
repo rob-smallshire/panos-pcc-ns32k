@@ -23,7 +23,7 @@ fi
 
 c_filepath=$2
 name=$(basename "${c_filepath%.[ci]}" | cut -c1-7)
-work_dirpath=$root_dirpath/build/selftest/$name
+work_dirpath=$root_dirpath/${SELF_DIRPATH:-build/self}test/$name
 rm -rf "$work_dirpath"
 mkdir -p "$work_dirpath/panos"
 export BEEBIUM_CONSOLE_DIRPATH="$work_dirpath/console"
@@ -47,8 +47,8 @@ case $c_filepath in
 esac
 (cd "$work_dirpath" && "$cross-cpp" "$name-c" "$name-i" && "$cross-cc0" $flags "$name-i" "$name-m" && "$cross-cc1" $flags "$name-m" "$name-s")
 
-cp build/self/panos.dat "$work_dirpath/disc.dat"
-cp build/self/panos.dsc "$work_dirpath/disc.dsc"
+cp "${SELF_DIRPATH:-build/self}/panos.dat" "$work_dirpath/disc.dat"
+cp "${SELF_DIRPATH:-build/self}/panos.dsc" "$work_dirpath/disc.dsc"
 tools/adfs-file.sh put "$work_dirpath/disc.dat" "$work_dirpath/$name-c" "work.$name-c"
 console launch --preset "${PRESET:-model-b-plus-32016-copro}" -- --speed 50 \
     --scsi-hdd "id=disc:image=$work_dirpath/disc.dat" >> "$log_filepath" 2>&1

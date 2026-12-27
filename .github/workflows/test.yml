@@ -78,6 +78,10 @@ jobs:
         if: matrix.part == 'code'
         run: python3 tests/run-pandora.py --jobs 4
 
+      - name: Check that the headers mark the functions of Acorn's library
+        if: matrix.part == 'code'
+        run: python3 tests/check-marks.py
+
       - name: Test the mathematical functions without Panos
         if: matrix.part == 'code'
         run: tests/check-maths.sh accuracy
@@ -94,9 +98,7 @@ jobs:
 
       - name: Test its code, the library and linking on Panos
         if: matrix.part == 'panos'
-        run: |
-          tests/run-panos.sh
-          tools/console.sh stop
+        run: tests/run-panos.sh
 
       - name: Build the native compiler
         if: matrix.part == 'native'

@@ -244,6 +244,23 @@ It also replaces the start of a program, Acorn's module `C_INIT`, which can over
 from a command file with a `.key` line
 ([issue 31](https://github.com/rob-smallshire/acorn-32016-notes/issues/31)). A program linked without this library still has that fault.
 
+### Variables in registers
+
+In Acorn's convention a function may change every register, so a variable that is needed after a call has to be in memory. With an
+option, `--keep-registers` for `panos-pcc` or `-registers keep` for `pcc` on Panos, functions keep R4 to R7, and rely on the
+functions that they call to do so. PCC itself, compiled in this way, is 3 to 6% smaller and 4% faster on the emulated machine.
+
+Use it for all the files of a program, and link with the library of the same version of PCC, or a later one. That library works for
+programs with and without the option. PCC's headers mark the functions of Acorn's library, and `panos.h` Panos's procedures. Others
+that were not compiled with the option, by Acorn's compilers for example, need a mark in their declarations:
+
+```c
+int sum(int, int) __attribute__((no_callee_saved_registers));
+```
+
+The mark works only in calls by name. Don't call such a function through a pointer from a file compiled with the option, not even
+`strcmp`: write a function that calls it, and use a pointer to that. Functions compiled with the option may be called from anywhere.
+
 ### Mathematical functions
 
 `math.h` and `tgmath.h` have all the functions and macros of C99, for `double`, `float` and `long double`, which is the same as

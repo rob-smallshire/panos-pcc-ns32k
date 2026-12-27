@@ -20,6 +20,8 @@ VARIANTS = {
     "two-O": ["--build", "two", "--option=-xtemps", "--option=-xdeljumps", "--option=-xinline"],
     "one-I": ["--build", "one", "--option=-xtemps", "--option=-xdeljumps", "--option=-xinline", "--option=-xieee"],
     "two-I": ["--build", "two", "--option=-xieee"],
+    "one-K": ["--build", "one", "--option=-xtemps", "--option=-xdeljumps", "--option=-xinline", "--option=-xkeepregs"],
+    "two-K": ["--build", "two", "--option=-xtemps", "--option=-xdeljumps", "--option=-xkeepregs"],
 }
 IEEE_ONLY = {"ieee"}        # programs that the FPU would stop
 

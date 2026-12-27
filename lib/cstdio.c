@@ -23,8 +23,8 @@ FILE _files[FOPEN_MAX] = {
 	{ 0, 0, 0, 0, 0, 0, WRITE|USED|LINE, 2 },
 };
 
-int ansi_main(int, char **);
-void acorn_exit(int) __asm__("_exit");		/* Acorn's, which knows nothing of these streams */
+int ansi_main(int, char **) _ACORN;	/* it may be compiled without -xkeepregs */
+void acorn_exit(int) __asm__("_exit") _ACORN;		/* Acorn's, which knows nothing of these streams */
 
 void (*_atexit)(void);	/* set by atexit, so that only programs which use that have it */
 

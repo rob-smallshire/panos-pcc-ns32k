@@ -127,6 +127,7 @@ The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
 |---|---|
 | `tests/run-pandora.py` | the code of both forms of the cross-compiler, run on an emulated 32016 without Panos |
 | `tests/run-pandora.py --random N` | the same with random programs, compared with the host's compiler |
+| `tests/check-marks.py` | the headers mark the functions of Acorn's library, which may change every register |
 | `tests/check-panos-api.py` | the words of arguments of each procedure in `panos.h`, against the table in Panos 1.40 |
 | `tests/check-maths.sh` | the mathematical functions, on this computer. `accuracy` measures their errors, and `update` makes `maths.expected`, which Panos must then give too |
 | `tests/run-panos.sh` | linking, calls to and from code by cc 1.6, floating point, the library (compared with a modern computer's), and the procedures of `panos.h`, on Panos |
@@ -136,7 +137,7 @@ The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
 | `tests/run-cross.sh ARCHIVE` | an archive of the cross-compiler, on this computer |
 | `tests/compare-cross.sh DIRPATH ...` | the objects which that made: they must be the same as those of the cross-compiler built here |
 
-`tests/run-panos.sh` leaves its machine running: `tools/console.sh stop` stops it. The three from `run-pcc.sh` to
+`tests/run-panos.sh` runs four machines at once, and leaves what each did in `build/panos`. The three from `run-pcc.sh` to
 `run-floppies.py` need `tools/build-self.sh` first, and the floppies `tools/make-floppies.py build/floppies` too: run both
 Python scripts with `uv run --locked python`. To try the native compiler on its own sources, give `tests/run-self.sh` files from `build/self/*.i`. `cgram.i` needs the 4 MB board:
 

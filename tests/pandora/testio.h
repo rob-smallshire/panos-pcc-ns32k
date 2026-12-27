@@ -1,8 +1,10 @@
 /* Output for tests, the same on the host and on the 32016. */
 #ifdef __ns32k__
 int putchar(int c);
+void clobber(void) __attribute__((no_callee_saved_registers));	/* changes every register */
 #else
 #include <stdio.h>
+#define clobber()
 #endif
 
 static void put(const char *s)

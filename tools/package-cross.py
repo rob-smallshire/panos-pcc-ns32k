@@ -70,7 +70,7 @@ def main(platform, output_dirpath):
             text("licenses.txt", MUSL=MUSL_NOTE if linux else "", COPYRIGHTS=copyrights(PCC_DIRPATH),
                  PCC=pcc_licenses(PCC_DIRPATH), LIBRARY=library_licenses(ROOT_DIRPATH),
                  PANASM=(PANASM_DIRPATH / "LICENSE").read_text()))
-        subprocess.run([command_filepath, *(ROOT_DIRPATH / "lib" / f"{name}.c" for name in library)],
+        subprocess.run([command_filepath, "--keep-registers=library", *(ROOT_DIRPATH / "lib" / f"{name}.c" for name in library)],
                        cwd=temporary_dirname, check=True)
         # A library is its objects, one after another
         (package_dirpath / "lib/pcc.lib").write_bytes(

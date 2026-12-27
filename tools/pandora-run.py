@@ -52,6 +52,22 @@ _putchar: enter [], 0
         movd    12(fp), r0
         exit    []
         rxp     0
+; void clobber(void) changes every register, as Acorn's functions may
+_clobber: enter [], 0
+        movd    H'5A5A5A5A, r0
+        movd    r0, r1
+        movd    r0, r2
+        movd    r0, r3
+        movd    r0, r4
+        movd    r0, r5
+        movd    r0, r6
+        movd    r0, r7
+        movdl   r0, f0
+        movl    f0, f2
+        movl    f0, f4
+        movl    f0, f6
+        exit    []
+        rxp     0
 ; void __ieee_start(void), for a main() compiled with -xieee
 ___ieee_start: rxp 0
 """
@@ -88,7 +104,7 @@ def compile_c(c_filepath, work_dirpath, build, options):
 
 def flatten(sources):
     """Join assembler sources, and resolve calls through one link table."""
-    exported = {"_putchar", "___ieee_start"}
+    exported = {"_putchar", "_clobber", "___ieee_start"}
     for text in sources:
         exported |= set(re.findall(r"^\t\.exportp? (\w+) =", text, re.M))
     links, lines = [], []

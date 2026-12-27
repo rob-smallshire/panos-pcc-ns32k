@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void acorn_free(void *) __asm__("_free");
+void acorn_free(void *) __asm__("_free") _ACORN;
 
 void free(void *p)
 {

@@ -18,7 +18,7 @@ int ArgumentInit(int *handle, const char *key, int length, int, int, const char 
 int GetNumberOfValues(int *number, const char *keyword, int length, int handle) PANOS;
 int GetStringArg(char *buffer, int size, int *length, const char *keyword, int klength, int n, int handle) PANOS;
 int DecodeEnd(int handle) PANOS;
-void acorn_exit(int) __asm__("_exit");		/* Acorn's: no stream is open yet */
+void acorn_exit(int) __asm__("_exit") _ACORN;		/* Acorn's: no stream is open yet */
 void _initio(const char *, const char *, const char *);
 
 int _ieee;		/* the program was compiled with --ieee: set by cieeemn.c */

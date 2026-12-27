@@ -8,6 +8,7 @@
  *	+xuchar		is -xuchar
  *	+DA=1,B		is -DA=1 -DB, and the same for I, S and U; +D alone is nothing
  *	+xansi		is nothing: pcc-cmd gives +x<Float>, which is +xansi or +xieee
+ *	+xacornregs	is nothing, too: +x<Registers>regs is that or +xkeepregs
  *	hello.c		is hello-c
  *
  * An included file "sys/stat.h" is sys.stat-h.
@@ -100,7 +101,7 @@ int ansi_main(int argc, char **argv)
 
 	for (i = 0; i < argc; i++) {
 		arg = argv[i];
-		if (strcmp(arg, "+xansi") == 0)
+		if (strcmp(arg, "+xansi") == 0 || strcmp(arg, "+xacornregs") == 0)
 			continue;
 		if (i == 0 || arg[0] == '-' || arg[0] == 0)
 			addarg(arg);

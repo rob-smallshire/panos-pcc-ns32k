@@ -14,6 +14,11 @@ TO COMPILE A PROGRAM, such as the example:
 makes hello.aof, an Acorn object. bin/panos-pcc --help lists the options.
 If the program needs infinities and NaNs, compile all of it with --ieee.
 
+With --keep-registers a program is smaller and faster. Compile all of it so,
+and link it with the library of this version of PCC or a later one. Functions
+from another compiler must then be declared with
+__attribute__((no_callee_saved_registers)), and not be called through pointers.
+
 TO LINK IT you need Panos, as only Acorn's linker can do it. Copy the object
 to Panos, where its name must be hello-aof. On a DFS floppy that is the file
 hello in the directory o, "o.hello"; on ADFS it is hello in a directory

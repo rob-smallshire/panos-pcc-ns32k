@@ -13,6 +13,8 @@ Compiles each FILE.c to FILE.aof, an Acorn object, in the current directory.
   -S                stop at the assembly language, FILE.s
   -E                stop at the preprocessed source, FILE.i
   --ieee            infinities and NaNs work: slower. For all files of a program
+  --keep-registers  variables stay in registers during calls: faster. For all files of
+                    a program, and see README.txt about code from other compilers
   --acorn-main      for a program linked without PCC's library: keep the name main
   --library         print where the library is, to copy to PanosLib:pcc-lib
   --version         print the version
@@ -34,7 +36,7 @@ done
 root_dirpath=$(cd "$(dirname "$self_filepath")/.." && pwd)
 programs_dirpath=$root_dirpath/libexec
 
-stage=aof output= main=-Dmain=ansi_main ieee_define= ieee_option=
+stage=aof output= main=-Dmain=ansi_main ieee_define= ieee_option= registers_option=
 # The preprocessor's options and the sources are kept in the positional parameters, as names may have spaces: each argument
 # is taken from the front, and what is kept goes to the back.
 count=$# sources=0
@@ -47,6 +49,8 @@ while [ $count -gt 0 ]; do
         --library) echo "$root_dirpath/lib/pcc.lib"; exit ;;
         --acorn-main) main= ;;
         --ieee) ieee_define=-D__PCC_ieee__=1 ieee_option=-xieee ;;
+        --keep-registers) registers_option=-xkeepregs ;;
+        --keep-registers=library) registers_option=-xkeepregslib ;;     # for PCC's library: doesn't rely on the program
         -S) stage=s ;;
         -E) stage=i ;;
         -D|-U|-I|-o)
@@ -78,7 +82,7 @@ compile() {   # SOURCE OPTION ...
     stem=$work_dirpath/$name
     "$programs_dirpath/cpp" -D__PCC__=1 -D__ns32k__=1 -D__panos__=1 $ieee_define $main "$@" -S "$root_dirpath/include" "${source#./}" "$stem.i" || return
     if [ $stage != i ]; then
-        "$programs_dirpath/ccom" -xuchar -xtemps -xdeljumps -xinline $ieee_option "$stem.i" "$stem.s" || return
+        "$programs_dirpath/ccom" -xuchar -xtemps -xdeljumps -xinline $ieee_option $registers_option "$stem.i" "$stem.s" || return
     fi
     if [ $stage = aof ]; then
         "$programs_dirpath/panasm" -aof -o "$stem.aof" "$stem.s" || return
