@@ -1,0 +1,62 @@
+chdir 'adfs::0.$': ok
+mkdir 'dirtest': ok
+chdir 'dirtest': ok
+in adfs::0.$.dirtest
+getcwd 'a small array': ERANGE
+adfs::0.$.dirtest
+mkdir 'robots': ok
+mkdir 'robots': EEXIST
+mkdir 'nosuch.robots': ENOENT
+mkdir 'robots-py': EINVAL
+mkdir 'robots.old': ok
+mkdir 'robots.notes': EEXIST
+robots: Corners-py notes notes-txt old/ tracker-py (5)
+$.dirtest.robots: Corners-py notes notes-txt old/ tracker-py (5)
+robots.old: (0)
+.: robots/ (1)
+opendir 'robots.tracker-py': ENOTDIR
+opendir 'nosuch': ENOENT
+$.dirtest.robots.^: robots/ (1)
+stat 'adfs::0.$.dirtest.robots.^.robots.notes': file of 5 bytes, date 28 Dec 1986
+dirtest:robots: Corners-py notes notes-txt old/ tracker-py (5)
+stat 'dirtest:robots.notes': file of 5 bytes, date 28 Dec 1986
+chdir 'dirtest:robots': ok
+in adfs::0.$.dirtest.robots
+chdir '$.dirtest': ok
+stat 'robots': directory
+stat 'robots.tracker-py': file of 5 bytes, date 28 Dec 1986
+stat 'robots.tracker': ENOENT
+stat 'nosuch.a': ENOENT
+stat 'a-very-long-name-that-panos-would-write-over-its-stack': ENAMETOOLONG
+chdir 'robots.notes': ENOTDIR
+chdir 'nosuch': ENOENT
+rmdir 'robots.notes': ENOTDIR
+rmdir 'nosuch': ENOENT
+rmdir 'robots': ENOTEMPTY
+chdir 'robots': ok
+in adfs::0.$.dirtest.robots
+hello
+rmdir '$.dirtest.robots': EBUSY
+chdir '..': ok
+in adfs::0.$.dirtest
+robots: Corners-py notes notes-txt old/ tracker-py (5)
+heap lost: none
+remove 'robots.tracker-py': ok
+remove 'robots.Corners-py': ok
+remove 'robots.notes': ok
+remove 'robots.notes-txt': ok
+remove 'robots.notes-txt': ENOENT
+rmdir 'robots': ENOTEMPTY
+rmdir 'robots.old': ok
+rmdir 'robots': ok
+stat 'robots': ENOENT
+chdir '^': ok
+rmdir 'dirtest': ok
+chdir 'dfs::0': ok
+in dfs::0.$
+stat 'dirtest-c': file of 5 bytes, date 28 Dec 1986
+stat '$': directory
+mkdir 'robots': EPERM
+opendir 'robots': ENOENT
+rmdir 'robots': ENOENT
+remove 'dirtest-c': ok

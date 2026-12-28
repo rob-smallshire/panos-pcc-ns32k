@@ -265,6 +265,21 @@ It also replaces the start of a program, Acorn's module `C_INIT`, which can over
 from a command file with a `.key` line
 ([issue 31](https://github.com/rob-smallshire/acorn-32016-notes/issues/31)). A program linked without this library still has that fault.
 
+### Directories
+
+`dirent.h`, `sys/stat.h` and `unistd.h` have `opendir`, `readdir`, `rewinddir`, `closedir`, `stat`, `mkdir`, `rmdir`, `chdir` and `getcwd`.
+
+- Names are Panos's. A path that begins with a device, `adfs::0.$.work`, or with `$` is absolute, and an alias such as `PanosLib:` works too.
+  Others begin at the current directory, `@`, and `^` is the directory outside. `.` and `..` alone also mean these.
+- `readdir` gives the names that `fopen` takes, such as `tracker-py`, in alphabetical order, with `d_type`. There is no entry for `.` or `..`.
+  Put a dot between the directory and the name, unless the directory ends with a colon.
+- `getcwd` gives the whole name, with the device and drive.
+- `st_mtime` is 0 for a file without a date. Panos gives files dates only if its clock is set.
+- `rmdir` deletes a directory if it is empty, though ADFS makes them all locked.
+- A DFS floppy has one directory, `dfs::0`. In it, Panos shows files whose DFS directory has no type in `File$dfs:` as in a directory of that
+  letter: `B.TOOL`. Such a name can be used with `fopen` and `opendir`, but `&` and `#` can't: `dfs::0.&` is the main directory again,
+  so a program that looks in every directory must not go into it. `mkdir` fails with `EPERM`.
+
 ### Variables in registers
 
 In Acorn's convention a function may change every register, so a variable that is needed after a call has to be in memory. With an

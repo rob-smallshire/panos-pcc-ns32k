@@ -11,15 +11,16 @@
 #include <unistd.h>
 
 int _toolong(const char *);	/* in cstdio.c, sets errno */
+int _panoserror(int);		/* in csystem.c, sets errno and returns -1 */
 
 int remove(const char *name)
 {
+	int result;
+
 	if (_toolong(name))
 		return -1;
-	if (DeleteFile(name, strlen(name)) >= 0)
-		return 0;
-	errno = ENOENT;
-	return -1;
+	result = DeleteFile(name, strlen(name));
+	return result < 0 ? _panoserror(result) : 0;
 }
 
 int unlink(const char *name)
@@ -29,12 +30,12 @@ int unlink(const char *name)
 
 int rename(const char *old, const char *new)
 {
+	int result;
+
 	if (_toolong(old) || _toolong(new))
 		return -1;
-	if (RenameFile(old, strlen(old), new, strlen(new)) >= 0)
-		return 0;
-	errno = ENOENT;
-	return -1;
+	result = RenameFile(old, strlen(old), new, strlen(new));
+	return result < 0 ? _panoserror(result) : 0;
 }
 
 /* Names of files in memory */
