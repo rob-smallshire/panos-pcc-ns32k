@@ -261,6 +261,12 @@ int sum(int, int) __attribute__((no_callee_saved_registers));
 The mark works only in calls by name. Don't call such a function through a pointer from a file compiled with the option, not even
 `strcmp`: write a function that calls it, and use a pointer to that. Functions compiled with the option may be called from anywhere.
 
+Acorn's `setjmp` doesn't put R4 to R7 in its `jmp_buf`. `longjmp` is still right, as a function that calls `setjmp` saves them itself.
+But a garbage collector that looks for pointers in a `jmp_buf` misses those registers. Call `setjmp` in one function, and scan the
+stack from another that it calls: the registers are then in the frame of the first.
+
+In MicroPython this option made a benchmark 7% faster, and the program 4% smaller.
+
 ### Mathematical functions
 
 `math.h` and `tgmath.h` have all the functions and macros of C99, for `double`, `float` and `long double`, which is the same as
