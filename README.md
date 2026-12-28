@@ -265,6 +265,19 @@ It also replaces the start of a program, Acorn's module `C_INIT`, which can over
 from a command file with a `.key` line
 ([issue 31](https://github.com/rob-smallshire/acorn-32016-notes/issues/31)). A program linked without this library still has that fault.
 
+### Memory
+
+Acorn's `malloc` takes memory from Panos until there is none, though Panos needs some itself, to read a directory for example
+([issue 32](https://github.com/rob-smallshire/acorn-32016-notes/issues/32)). With this library, `malloc` gives `NULL` while Panos still has
+32 KB. `stdlib.h` declares two things for that:
+
+- `_panosreserve` is what `malloc` leaves to Panos, in bytes. A program can change it at any time; with 0 it can use everything.
+- `_panosfree()` gives the size of the largest block that `malloc` could get from Panos now. It is the size for a program that manages
+  a heap of its own, on a machine with any amount of memory: `heap = malloc(size = _panosfree());`. Nothing is left for other calls of
+  `malloc` then, such as those for the buffers of files, so take somewhat less.
+
+`free` never gives memory back to Panos, only to `malloc`.
+
 ### Directories
 
 `dirent.h`, `sys/stat.h` and `unistd.h` have `opendir`, `readdir`, `rewinddir`, `closedir`, `stat`, `mkdir`, `rmdir`, `chdir` and `getcwd`.

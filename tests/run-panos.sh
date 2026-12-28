@@ -12,7 +12,7 @@ work_dirpath=build/panos
 MAIN= tools/panos-compile.sh $work_dirpath tests/panos/floats.c tests/panos/abi-main.c lib/longlong.c
 MAIN= tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
 
-tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/dirs.c tests/panos/panosapi.c tests/panos/ansi.c tests/panos/maths.c tests/panos/names.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
+tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/dirs.c tests/panos/memory.c tests/panos/panosapi.c tests/panos/ansi.c tests/panos/maths.c tests/panos/names.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
 
 # The programs that use infinities and NaNs, with the same library
 cp tests/panos/maths.c $work_dirpath/mathsi.c
@@ -92,7 +92,7 @@ run_group() {   # GROUP PROGRAM ...
 }
 pids=
 (run_group abi floats abimain) & pids="$pids $!"
-(run_group library files ansi names api) & pids="$pids $!"
+(run_group library files memory ansi names api) & pids="$pids $!"
 (run_group maths maths keep keepoff) & pids="$pids $!"
 (run_group ieee mathsi ieee dirs) & pids="$pids $!"
 status=0

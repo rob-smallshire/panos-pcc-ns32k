@@ -34,6 +34,9 @@ void exit(int) _RENAMED("exit");
 void free(void *) _RENAMED("free");
 char *getenv(const char *) _ACORN;
 void *malloc(size_t) _ACORN;
+/* What malloc leaves to Panos, which can be changed at any time, and the largest block that it could get from Panos now */
+extern long _panosreserve;
+long _panosfree(void);
 void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
 /* Acorn's own rand gives less than 16384, and ANSI C promises more */
 int rand(void) _RENAMED("rand");

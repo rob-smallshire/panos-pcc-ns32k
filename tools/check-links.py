@@ -14,7 +14,7 @@ ftell fwrite gcvt getchar getenv gets getw isatty log log10 longjmp lseek malloc
 rand read realloc rewind sbrk scanf setbuf setjmp sin sinh sprintf sqrt srand sscanf strcat strcmp strcpy strlen strncat
 strncmp strncpy system tan tanh tolower toupper ungetc write""".split())
 # Panos's own procedures, which the linker also finds
-PANOS = {"_initio"} | set(re.findall(r"^\w[\w *]*?(\w+)\(", (Path(__file__).parents[1] / "lib/include/panos.h").read_text(), re.MULTILINE))
+PANOS = {"_initio", "_allocp"} | set(re.findall(r"^\w[\w *]*?(\w+)\(", (Path(__file__).parents[1] / "lib/include/panos.h").read_text(), re.MULTILINE))
 
 defined, used, problems = {}, {}, []
 for s_filepath in map(Path, sys.argv[1:]):

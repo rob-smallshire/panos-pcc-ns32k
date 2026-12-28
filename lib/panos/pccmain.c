@@ -99,6 +99,7 @@ int ansi_main(int argc, char **argv)
 	char *arg, *item, *next, *option;
 	int i;
 
+	_panosreserve = 0;	/* the larger sources need all the memory there is */
 	for (i = 0; i < argc; i++) {
 		arg = argv[i];
 		if (strcmp(arg, "+xansi") == 0 || strcmp(arg, "+xacornregs") == 0)
