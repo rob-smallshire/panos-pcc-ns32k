@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      # The three repositories go side by side, as in DEVELOPING.md
+      # The repositories go side by side, as in DEVELOPING.md
       - uses: actions/checkout@v7
         with:
           path: panos-pcc-ns32k
@@ -149,7 +149,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      # The three repositories go side by side, as in DEVELOPING.md
+      # The repositories go side by side, as in DEVELOPING.md
       - uses: actions/checkout@v7
         with:
           path: panos-pcc-ns32k
@@ -171,6 +171,12 @@ jobs:
           repository: rob-smallshire/panasm
           ref: v0.7.0
           path: panasm
+
+      - uses: actions/checkout@v7
+        with:
+          repository: rob-smallshire/panlink
+          ref: v0.1.0
+          path: panlink
 
       - name: Build it for Linux
         if: runner.os == 'Linux'
@@ -203,12 +209,12 @@ jobs:
 
   compare:
     # The other jobs run the code of the cross-compiler that is built here on Panos. Those in the packages must make the same
-    name: Compare the packages' objects
+    name: Compare the packages' objects, and link with one
     needs: cross
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
-      # The three repositories go side by side, as in DEVELOPING.md
+      # The repositories go side by side, as in DEVELOPING.md
       - uses: actions/checkout@v7
         with:
           path: panos-pcc-ns32k
@@ -252,3 +258,19 @@ jobs:
         run: |
           test "$(ls build/crosstest | wc -l)" = 4
           tests/compare-cross.sh build/crosstest/*
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: download-linux-x86_64
+          path: panos-pcc-ns32k/build/downloads
+
+      - name: Link programs with the package, and run them on Panos
+        run: tests/run-link.sh build/downloads/*-cross-linux-x86_64.tar.gz
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: logs-link
+          path: |
+            panos-pcc-ns32k/build/linktest/**/*.txt
+            panos-pcc-ns32k/build/linktest/**/*.transcript

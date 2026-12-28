@@ -19,26 +19,36 @@ and link it with the library of this version of PCC or a later one. Functions
 from another compiler must then be declared with
 __attribute__((no_callee_saved_registers)), and not be called through pointers.
 
-TO LINK IT you need Panos, as only Acorn's linker can do it. Copy the object
-to Panos, where its name must be hello-aof. On a DFS floppy that is the file
-hello in the directory o, "o.hello"; on ADFS it is hello in a directory
-called _aof. If PCC is installed on Panos, its library is there. If not,
-copy lib/pcc.lib to PanosLib:pcc-lib: on ADFS that is pcc in PanosLib._lib,
-and on a DFS floppy q.pcc. Then, on Panos:
+TO MAKE A PROGRAM, you need three of Acorn's libraries. They are not here, as
+they are Acorn's: C-lib, Pas-lib and Panos-lib, in the directory PanosLib of a
+Panos disc. (On ADFS they are C, Pas and Panos in PanosLib._lib, and on a DFS
+floppy in the directory q.) Copy them, as they are, to the directory lib/acorn
+beside lib/pcc.lib, or to one that the variable PANOS_LIBRARIES_DIRPATH names.
+Then:
 
-    link hello PanosLib:pcc,c,pas
+    bin/panos-pcc --link hello.c
+
+makes hello.rif, for Panos to run. It can link several sources and objects:
+see bin/panos-pcc --help.
+
+TO RUN IT, copy it to Panos, where its name must be hello-rif. On a DFS floppy
+that is the file hello in the directory r, "r.hello"; on ADFS it is hello in a
+directory called _rif. Then, on Panos:
+
     hello
 
-For a program that includes panos.h, to call Panos itself, name Panos's
-library too:
+TO LINK ON PANOS instead, with Acorn's linker, copy the object there as
+hello-aof: "o.hello" on DFS, and hello in _aof on ADFS. If PCC is not installed
+on Panos, copy lib/pcc.lib to PanosLib:pcc-lib too: on ADFS that is pcc in
+PanosLib._lib, and on a DFS floppy q.pcc. Then:
 
-    link NAME PanosLib:pcc,panos,c,pas
+    link hello PanosLib:pcc,panos,c,pas
 
 WHAT IS HERE
   bin/panos-pcc   the command, a shell script
-  libexec         its programs: the preprocessor, compiler and assembler
+  libexec         its programs: preprocessor, compiler, assembler and linker
   include         the headers; panos.h has the prototypes of Panos's procedures
-  lib             the library, for the linker on Panos
+  lib             PCC's library; put Acorn's in lib/acorn
 @NOTE@
 More, and where to report faults:
 https://github.com/rob-smallshire/panos-pcc-ns32k

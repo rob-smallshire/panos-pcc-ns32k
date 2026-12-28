@@ -216,9 +216,30 @@ bin/panos-pcc hello.c
 This makes `hello.aof`, an Acorn object. Put `bin` on your `PATH` to have the command `panos-pcc` everywhere; `panos-pcc --help` lists
 its options. If macOS refuses to run it, as it isn't signed, run `xattr -dr com.apple.quarantine .` in its directory.
 
-Only Acorn's linker can make a program of the object, so copy it to Panos under the name `hello-aof`. On a DFS floppy that is the
-file `o.hello`, and on ADFS `hello` in a directory `_aof`. Then link it with the library that is
-[installed with PCC](#getting-started), or that is in the package, `lib/pcc.lib`, copied to `PanosLib:pcc-lib`:
+### Making a program
+
+`panos-pcc --link` makes a program for Panos of one or more sources and objects. For that it needs three of Acorn's libraries, which are
+not in the package as they are Acorn's: `C-lib`, `Pas-lib` and `Panos-lib`, from the directory `PanosLib` of a Panos disc. Copy them to
+`lib/acorn` in the package, or to a directory that the variable `PANOS_LIBRARIES_DIRPATH` names. From an image of a hard disc or an ADFS
+floppy, [oaknut-disc](https://pypi.org/project/oaknut-disc/) can do it:
+
+```sh
+mkdir lib/acorn
+for name in C Pas Panos; do disc cat "panos.dat:\$.PanosLib._lib.$name" > lib/acorn/$name-lib; done
+```
+
+Then
+
+```sh
+bin/panos-pcc --link hello.c
+```
+
+makes `hello.rif`, the same as Acorn's linker would. Copy it to Panos under the name `hello-rif`: on a DFS floppy that is the file
+`r.hello`, and on ADFS `hello` in a directory `_rif`. There, `hello` runs it. The linker is
+[panlink](https://github.com/rob-smallshire/panlink), which tells how it differs from Acorn's.
+
+You can also link on Panos, with Acorn's linker: copy the object there as `hello-aof`, which is `o.hello` on DFS and `hello` in `_aof` on
+ADFS. PCC's library is [installed with PCC](#getting-started), or is in the package, `lib/pcc.lib`, to copy to `PanosLib:pcc-lib`:
 
 ```
 -> link hello PanosLib:pcc,c,pas

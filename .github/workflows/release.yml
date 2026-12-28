@@ -59,13 +59,14 @@ jobs:
 
           ## To run on a modern computer
 
-          The cross-compiler makes the same objects, much faster. They still have to be linked on Panos.
+          The cross-compiler makes the same objects, much faster, and links them to programs. For that it needs three of Acorn's
+          libraries, which you copy from your Panos disc.
 
           - `cross-macos-universal.tar.gz`: macOS 11 and later, on Apple and Intel processors
           - `cross-linux-x86_64.tar.gz`: any Linux on a PC
           - `cross-linux-aarch64.tar.gz`: any Linux on a 64-bit ARM processor
 
-          Unpack it, and `bin/panos-pcc hello.c` compiles the example to `hello.aof`. `README.txt` tells more.
+          Unpack it, and `bin/panos-pcc hello.c` compiles the example to `hello.aof`. `README.txt` tells how to make a program of it.
 
           ## Notes
 

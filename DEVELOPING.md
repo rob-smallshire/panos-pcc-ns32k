@@ -21,18 +21,20 @@ You need a Mac, or Linux with glibc 2.41 or newer (such as Ubuntu 26.04 or Debia
 sudo apt install git build-essential bison flex python3
 ```
 
-Clone three repositories side by side: this one, the [fork of PCC](https://github.com/rob-smallshire/pcc) with the NS32016
-target, at the commit in `pcc-commit.txt`, and the assembler [panasm](https://github.com/rob-smallshire/panasm):
+Clone four repositories side by side: this one, the [fork of PCC](https://github.com/rob-smallshire/pcc) with the NS32016
+target, at the commit in `pcc-commit.txt`, the assembler [panasm](https://github.com/rob-smallshire/panasm), and the linker
+[panlink](https://github.com/rob-smallshire/panlink), which only the packages for other computers need:
 
 ```sh
 git clone -b ns32k https://github.com/rob-smallshire/pcc.git
 git clone -b v0.7.0 https://github.com/rob-smallshire/panasm.git
+git clone -b v0.1.0 https://github.com/rob-smallshire/panlink.git
 git clone https://github.com/rob-smallshire/panos-pcc-ns32k.git
 cd panos-pcc-ns32k
 git -C ../pcc checkout $(cat pcc-commit.txt)
 ```
 
-If they are somewhere else, set `PCC_DIRPATH` and `PANASM_DIRPATH`. Then build both compilers, which takes a minute or two:
+If they are somewhere else, set `PCC_DIRPATH`, `PANASM_DIRPATH` and `PANLINK_DIRPATH`. Then build both compilers, which takes a minute or two:
 
 ```sh
 tools/build-pcc.sh      # the cross-compiler, in build/one (one pass) and build/two (two passes)
@@ -86,8 +88,8 @@ copies a file back.
 tools/panos-compile.sh out hello.c
 ```
 
-This makes `out/hello.aof`, an Acorn object. There is no linker for it outside Panos, so copy it to the disc as `work.hello-aof`,
-and link it there as above.
+This makes `out/hello.aof`, an Acorn object. Copy it to the disc as `work.hello-aof`, and link it there as above. `panos-pcc --link`,
+in the packages below, makes the program too.
 
 ### The packages for other computers
 
@@ -99,9 +101,10 @@ tools/make-cross-linux.sh linux-aarch64          # or linux-x86_64: in Docker
 python3 tools/package-cross.py linux-aarch64 build/downloads        # on that kind of computer
 tests/run-cross.sh build/downloads/panos-pcc-*-cross-linux-aarch64.tar.gz build/crosstest/linux-aarch64
 tests/compare-cross.sh build/crosstest/linux-aarch64
+tests/run-link.sh build/downloads/panos-pcc-*-cross-linux-aarch64.tar.gz
 ```
 
-The last compares the objects with those of the cross-compiler in `build/one`. They have panasm's version in them, so `../panasm`
+`compare-cross.sh` compares the objects with those of the cross-compiler in `build/one`. They have panasm's version in them, so `../panasm`
 must be at the version in `pyproject.toml`.
 
 ## What is where
@@ -135,6 +138,7 @@ The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
 | `tests/run-self.sh [FILE ...]` | the native compiler: its results must be the same as the cross-compiler's |
 | `tests/run-floppies.py build/floppies` | the floppies: install from them, compare every file, and compile the example. `FORMAT=zip` and `FORMAT=adfs` test the others |
 | `tests/run-cross.sh ARCHIVE` | an archive of the cross-compiler, on this computer |
+| `tests/run-link.sh ARCHIVE` | its `--link`: the programs must be the same as those of Acorn's linker on Panos, and run there |
 | `tests/compare-cross.sh DIRPATH ...` | the objects which that made: they must be the same as those of the cross-compiler built here |
 
 `tests/run-panos.sh` runs four machines at once, and leaves what each did in `build/panos`. The three from `run-pcc.sh` to
@@ -151,7 +155,7 @@ built yourself, set `BEEBIUM_DIRPATH` to its source tree.
 ## Versions and releases
 
 A tag `v<version>` of this repository stands for one compiler: `pcc-commit.txt` has the commit of the fork of PCC that it is
-built from, and `pyproject.toml` the versions of panasm and Beebium. To use a known version from another project, check out
+built from, `pyproject.toml` the versions of panasm and Beebium, and `.github/workflows/test.yml` those of panasm and panlink. To use a known version from another project, check out
 the tag, then the other two as above.
 
 After a change to the fork, push it, put its new commit in `pcc-commit.txt`, and run the tests. To release:

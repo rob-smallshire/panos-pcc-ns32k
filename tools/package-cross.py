@@ -3,7 +3,7 @@
     python3 tools/package-cross.py PLATFORM OUTPUT_DIRPATH
 
 makes OUTPUT_DIRPATH/panos-pcc-VERSION-cross-PLATFORM.tar.gz. Run tools/make-cross.sh PLATFORM first. The library is compiled by
-the package itself, so this must run on that kind of computer. PCC_DIRPATH and PANASM_DIRPATH are as for that.
+the package itself, so this must run on that kind of computer. PCC_DIRPATH, PANASM_DIRPATH and PANLINK_DIRPATH are as for that.
 """
 import os
 import re
@@ -20,6 +20,7 @@ from licenses import copyrights, library_licenses, pcc_licenses
 ROOT_DIRPATH = Path(__file__).resolve().parents[1]
 PCC_DIRPATH = Path(os.environ.get("PCC_DIRPATH", ROOT_DIRPATH / "../pcc"))
 PANASM_DIRPATH = Path(os.environ.get("PANASM_DIRPATH", ROOT_DIRPATH / "../panasm"))
+PANLINK_DIRPATH = Path(os.environ.get("PANLINK_DIRPATH", ROOT_DIRPATH / "../panlink"))
 CROSS_DIRPATH = ROOT_DIRPATH / "cross"
 VERSION = tomllib.loads((ROOT_DIRPATH / "pyproject.toml").read_text())["project"]["version"]
 SYSTEMS = {
@@ -60,7 +61,7 @@ def main(platform, output_dirpath):
         command_filepath = package_dirpath / "bin/panos-pcc"
         command_filepath.write_text(text("panos-pcc"))
         command_filepath.chmod(0o755)
-        for name in ("cpp", "ccom", "panasm"):
+        for name in ("cpp", "ccom", "panasm", "panlink"):
             shutil.copy(ROOT_DIRPATH / "build/cross" / platform / name, package_dirpath / "libexec")
         shutil.copytree(ROOT_DIRPATH / "lib/include", package_dirpath / "include")
         shutil.copy(ROOT_DIRPATH / "floppy/hello.c", package_dirpath)
@@ -69,7 +70,8 @@ def main(platform, output_dirpath):
         (package_dirpath / "LICENSES.txt").write_text(
             text("licenses.txt", MUSL=MUSL_NOTE if linux else "", COPYRIGHTS=copyrights(PCC_DIRPATH),
                  PCC=pcc_licenses(PCC_DIRPATH), LIBRARY=library_licenses(ROOT_DIRPATH),
-                 PANASM=(PANASM_DIRPATH / "LICENSE").read_text()))
+                 PANASM=(PANASM_DIRPATH / "LICENSE").read_text(),
+                 PANLINK=(PANLINK_DIRPATH / "LICENSE").read_text()))
         subprocess.run([command_filepath, "--keep-registers=library", *(ROOT_DIRPATH / "lib" / f"{name}.c" for name in library)],
                        cwd=temporary_dirname, check=True)
         # A library is its objects, one after another

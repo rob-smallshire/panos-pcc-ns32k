@@ -4,7 +4,8 @@ The PCC cross-compiler for Panos is several programs, with several licenses:
   licenses of BSD and ISC type in part 1;
 - the command, the library and its headers are under the BSD 2-Clause
   License in part 2;
-- libexec/panasm is under the MIT License in part 3.
+- libexec/panasm is under the MIT License in part 3;
+- libexec/panlink is under the MIT License in part 4.
 @MUSL@
 ----------------------------------------------------------------------
 1. THE PORTABLE C COMPILER
@@ -20,3 +21,7 @@ The PCC cross-compiler for Panos is several programs, with several licenses:
 3. PANASM
 
 @PANASM@
+----------------------------------------------------------------------
+4. PANLINK
+
+@PANLINK@

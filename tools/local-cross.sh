@@ -1,5 +1,5 @@
 #!/bin/sh
-# Make the cross-compiler from the working copies of PCC, panasm and this repository, for trying changes before a release:
+# Make the cross-compiler from the working copies of PCC, panasm, panlink and this repository, for trying changes before a release:
 #   tools/local-cross.sh PLATFORM
 # with PLATFORM as for tools/make-cross.sh. It is then build/local/panos-pcc/bin/panos-pcc, always at that path, with the
 # commits it came from in build/local/panos-pcc/commits.txt. That is a link, changed in one step, so that a program which is
@@ -12,7 +12,7 @@ if [ "$(readlink "$local_dirpath/panos-pcc")" = one ]; then name=two; else name=
 new_dirpath=$local_dirpath/$name
 rm -rf "$new_dirpath"
 mkdir -p "$new_dirpath"
-for repository in pcc=${PCC_DIRPATH:-../pcc} panasm=${PANASM_DIRPATH:-../panasm} panos-pcc-ns32k=.; do
+for repository in pcc=${PCC_DIRPATH:-../pcc} panasm=${PANASM_DIRPATH:-../panasm} panlink=${PANLINK_DIRPATH:-../panlink} panos-pcc-ns32k=.; do
     echo "${repository%%=*} $(git -C "${repository#*=}" describe --always --dirty --abbrev=10 --exclude '*')"
 done > "$new_dirpath/commits.txt"
 tools/make-cross.sh "$platform" > "$new_dirpath/make.log" 2>&1 || { tail -20 "$new_dirpath/make.log"; exit 1; }

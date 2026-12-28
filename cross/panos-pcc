@@ -1,15 +1,17 @@
 #!/bin/sh
-# Compile C for Acorn Panos on a modern computer, with the Portable C Compiler and panasm.
+# Compile C for Acorn Panos on a modern computer, with the Portable C Compiler and panasm, and link it with panlink.
 usage() {
-    cat <<'EOF'
+    sed "s|@LIBRARIES@|    $root_dirpath/lib/acorn|" <<'EOF'
 usage: panos-pcc [option ...] FILE.c ...
+       panos-pcc --link [option ...] FILE.c|FILE.aof ...
 
-Compiles each FILE.c to FILE.aof, an Acorn object, in the current directory.
+Compiles each FILE.c to FILE.aof, an Acorn object, in the current directory. With --link,
+makes one program of all the files, named after the first of them, FILE.rif.
 
   -D NAME[=VALUE]   define a macro
   -U NAME           undefine a macro
   -I DIRECTORY      look for headers there first
-  -o OUTPUT         the name of the result, for one source file
+  -o OUTPUT         the name of the result, for one source file or a program
   -S                stop at the assembly language, FILE.s
   -E                stop at the preprocessed source, FILE.i
   --ieee            infinities and NaNs work: slower. For all files of a program
@@ -19,8 +21,14 @@ Compiles each FILE.c to FILE.aof, an Acorn object, in the current directory.
   --library         print where the library is, to copy to PanosLib:pcc-lib
   --version         print the version
 
-There is no linker outside Panos. Copy the object there as NAME-aof, and link it with
-    link NAME PanosLib:pcc,c,pas
+With --link:
+  -l LIBRARY        take what is needed from this file too, before the libraries of PCC and Acorn
+  --map MAP         write a map to this file: where every module, area and symbol is
+It needs Acorn's libraries C-lib, Pas-lib and Panos-lib, from PanosLib on a Panos disc, in
+@LIBRARIES@
+or in the directory that the variable PANOS_LIBRARIES_DIRPATH names. Copy the program to
+Panos as NAME-rif. Or link there, with the object as NAME-aof:
+    link NAME PanosLib:pcc,panos,c,pas
 EOF
 }
 version=@VERSION@
@@ -36,10 +44,10 @@ done
 root_dirpath=$(cd "$(dirname "$self_filepath")/.." && pwd)
 programs_dirpath=$root_dirpath/libexec
 
-stage=aof output= main=-Dmain=ansi_main ieee_define= ieee_option= registers_option=
+stage=aof output= link= map= main=-Dmain=ansi_main ieee_define= ieee_option= registers_option=
 # The preprocessor's options and the sources are kept in the positional parameters, as names may have spaces: each argument
 # is taken from the front, and what is kept goes to the back.
-count=$# sources=0
+count=$# sources=0 objects=0
 [ $count -gt 0 ] || { usage >&2; exit 2; }
 while [ $count -gt 0 ]; do
     argument=$1; shift; count=$((count - 1))
@@ -51,34 +59,62 @@ while [ $count -gt 0 ]; do
         --ieee) ieee_define=-D__PCC_ieee__=1 ieee_option=-xieee ;;
         --keep-registers) registers_option=-xkeepregs ;;
         --keep-registers=library) registers_option=-xkeepregslib ;;     # for PCC's library: doesn't rely on the program
+        --link) link=yes ;;
         -S) stage=s ;;
         -E) stage=i ;;
-        -D|-U|-I|-o)
+        -D|-U|-I|-o|-l|--map)
             [ $count -gt 0 ] || fail "$argument needs a value"
             value=$1; shift; count=$((count - 1))
-            if [ "$argument" = -o ]; then output=$value; else set -- "$@" "$argument$value"; fi ;;
-        -D*|-U*|-I*) set -- "$@" "$argument" ;;
+            case $argument in
+                -o) output=$value ;;
+                --map) map=$value ;;
+                *) set -- "$@" "$argument$value" ;;
+            esac ;;
+        -D*|-U*|-I*|-l*) set -- "$@" "$argument" ;;
         -o*) output=${argument#-o} ;;
         -*) fail "unknown option $argument; panos-pcc --help lists them" ;;
         *.c)
             [ -f "$argument" ] || fail "no file $argument"
             sources=$((sources + 1))
             case $argument in /*) set -- "$@" "$argument" ;; *) set -- "$@" "./$argument" ;; esac ;;
-        *) fail "$argument is not a C source, FILE.c" ;;
+        *.aof)
+            [ -f "$argument" ] || fail "no file $argument"
+            objects=$((objects + 1))
+            case $argument in /*) set -- "$@" "$argument" ;; *) set -- "$@" "./$argument" ;; esac ;;
+        *) fail "$argument is not a C source, FILE.c, or an object, FILE.aof" ;;
     esac
 done
-[ $sources -gt 0 ] || fail "no source file"
-[ -z "$output" ] || [ $sources = 1 ] || fail "-o takes one source file"
+if [ -n "$link" ]; then
+    [ $stage = aof ] || fail "--link can't be used with -S or -E"
+    [ $((sources + objects)) -gt 0 ] || fail "no source file or object"
+    acorn_dirpath=${PANOS_LIBRARIES_DIRPATH:-$root_dirpath/lib/acorn}
+    find_library() {    # NAME: it may be called C-lib, C.lib or C, in capitals or not
+        for name in "$1-lib" "$1.lib" "$1"; do
+            lower=$(echo "$name" | tr CP cp)
+            for filename in "$name" "$lower"; do
+                if [ -f "$acorn_dirpath/$filename" ]; then echo "$acorn_dirpath/$filename"; return; fi
+            done
+        done
+        fail "there is no $1-lib in $acorn_dirpath. It is Acorn's: copy C-lib, Pas-lib and Panos-lib there from PanosLib on a Panos disc"
+    }
+    c_filepath=$(find_library C)
+    pas_filepath=$(find_library Pas)
+    panos_filepath=$(find_library Panos)
+else
+    [ $objects = 0 ] && [ -z "$map" ] || fail "objects and --map are only for --link"
+    for argument; do case $argument in -l*) fail "-l is only for --link" ;; esac; done
+    [ $sources -gt 0 ] || fail "no source file"
+    [ -z "$output" ] || [ $sources = 1 ] || fail "-o takes one source file"
+fi
 
 work_dirpath=$(mktemp -d "${TMPDIR:-/tmp}/panos-pcc.XXXXXX")
 trap 'rm -rf "$work_dirpath"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-compile() {   # SOURCE OPTION ...
-    source=$1; shift
+compile() {   # SOURCE RESULT OPTION ...
+    source=$1 result=$2; shift 2
     name=$(basename "$source" .c)
-    result=${output:-$name.$stage}
     stem=$work_dirpath/$name
     "$programs_dirpath/cpp" -D__PCC__=1 -D__ns32k__=1 -D__panos__=1 $ieee_define $main "$@" -S "$root_dirpath/include" "${source#./}" "$stem.i" || return
     if [ $stage != i ]; then
@@ -90,22 +126,44 @@ compile() {   # SOURCE OPTION ...
     cp "$stem.$stage" "$result"
 }
 
-# Every source, each with all the options
+# Every source, each with all the options. To link, the objects go in directories of their own, as two may have the same name
 count=$# status=0
 index=0
 while [ $index -lt $count ]; do
     index=$((index + 1))
     argument=$1; shift
     set -- "$@" "$argument"
+    case $argument in *.c) ;; *) continue ;; esac
     case $argument in -*) continue ;; esac
+    result=${output:-$(basename "$argument" .c).$stage}
+    if [ -n "$link" ]; then mkdir "$work_dirpath/$index"; result=$work_dirpath/$index/$(basename "$argument" .c).aof; fi
     (
         left=$count
         while [ $left -gt 0 ]; do     # keep the options alone
             left=$((left - 1))
             option=$1; shift
-            case $option in -*) set -- "$@" "$option" ;; esac
+            case $option in -l*) ;; -*) set -- "$@" "$option" ;; esac
         done
-        compile "$argument" "$@"
+        compile "$argument" "$result" "$@"
     ) || status=1
 done
+[ $status = 0 ] && [ -n "$link" ] || exit $status
+
+index=0
+while [ $index -lt $count ]; do       # leave panlink's arguments: the objects, and what is after -l
+    index=$((index + 1))
+    argument=$1; shift
+    case $argument in
+        -l*) set -- "$@" -l "${argument#-l}" ;;
+        -*) ;;
+        *)
+            output=${output:-$(basename "${argument%.*}").rif}
+            case $argument in *.c) argument=$work_dirpath/$index/$(basename "$argument" .c).aof ;; esac
+            set -- "$@" "$argument" ;;
+    esac
+done
+if [ -n "$map" ]; then set -- "$@" -m "$map"; fi
+"$programs_dirpath/panlink" -o "$output" "$@" -l "$root_dirpath/lib/pcc.lib" -l "$panos_filepath" -l "$c_filepath" -l "$pas_filepath" \
+    2> "$work_dirpath/messages" || status=1
+sed "s|$work_dirpath/[0-9]*/||g" "$work_dirpath/messages" >&2
 exit $status

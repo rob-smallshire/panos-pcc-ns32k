@@ -46,6 +46,14 @@ echo 'int f(void) { return x; }' > bad.c
 if pcc bad.c "the package/hello.c" -o out.aof 2>/dev/null; then echo "-o with two files: accepted"; exit 1; fi
 if pcc bad.c "the package/hello.c" 2>errors.txt; then echo "an error in C: not reported"; exit 1; fi
 check "an error in C" "$(grep -c 'bad.c.*line 1' errors.txt | sed 's/[1-9].*/some/') $(ls bad.aof 2>/dev/null)" "some "
+printf 'char *s = "abc;\nint x;\n' > bad.c
+pcc -E bad.c -o bad.i 2>errors.txt
+check "a string without its end" "$(grep -c 'unterminated literal' errors.txt | sed 's/[1-9].*/some/') $(tail -1 bad.i)" "some int x;"
+# Without Acorn's libraries it can only say so. tests/run-link.sh links
+unset PANOS_LIBRARIES_DIRPATH
+if pcc --link "the package/hello.c" 2>errors.txt; then echo "no libraries of Acorn's: not reported"; exit 1; fi
+check "no libraries of Acorn's" "$(grep -c 'there is no C-lib in .*the package/lib/acorn' errors.txt) $(ls ./*.rif 2>/dev/null)" "1 "
+check "its linker" "$(${RUN:-} "the package/libexec/panlink" -V | sed 's/ .*//')" panlink
 check "no files left over" "$(ls temporary)" ""
 
 mkdir objects

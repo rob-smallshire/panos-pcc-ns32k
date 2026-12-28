@@ -9,6 +9,7 @@ root_dirpath=$PWD
 platform=$1
 pcc_dirpath=$(cd "${PCC_DIRPATH:-../pcc}" && pwd)
 panasm_dirpath=$(cd "${PANASM_DIRPATH:-../panasm}" && pwd)
+panlink_dirpath=$(cd "${PANLINK_DIRPATH:-../panlink}" && pwd)
 work_dirpath=$root_dirpath/build/cross/$platform
 rm -rf "$work_dirpath"
 
@@ -21,6 +22,7 @@ build() {   # DIRECTORY MACHINE_FLAGS LINK_FLAGS
     cp cc/cpp/ns32k-acorn-panos-cpp ../cpp
     cp cc/ccom/ns32k-acorn-panos-ccom ../ccom
     ${CC:-cc} -std=c89 -O2 $2 $3 -o ../panasm "$panasm_dirpath"/core/*.c
+    ${CC:-cc} -std=c89 -O2 $2 $3 -o ../panlink "$panlink_dirpath"/core/*.c
 }
 
 case $platform in
@@ -30,11 +32,11 @@ case $platform in
             (build "$work_dirpath/$machine" "-arch $machine -mmacosx-version-min=11.0" "") & pids="$pids $!"
         done
         for pid in $pids; do wait $pid; done
-        for program in cpp ccom panasm; do
+        for program in cpp ccom panasm panlink; do
             lipo -create "$work_dirpath/arm64/$program" "$work_dirpath/x86_64/$program" -output "$work_dirpath/$program"
         done ;;
     linux-*) (build "$work_dirpath" "" "-static -s") ;;
     *) echo "unknown platform $platform" >&2; exit 2 ;;
 esac
 cd "$work_dirpath"
-ls -l cpp ccom panasm
+ls -l cpp ccom panasm panlink
