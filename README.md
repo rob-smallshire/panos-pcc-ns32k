@@ -484,6 +484,17 @@ The compiler's target is in the [fork of PCC](https://github.com/rob-smallshire/
 - [Chris's Acorns](https://chrisacorns.computinghistory.org.uk/8bit_Upgrades/Acorn_ANC05_320162ndproc.html): pictures of the hardware,
   and Acorn's manuals.
 
+## Reporting problems
+
+| the problem | where |
+|---|---|
+| the library, `pcc`, `panos-pcc`, installing, Panos, or you can't tell | [this project](https://github.com/rob-smallshire/panos-pcc-ns32k/issues) |
+| the compiler, only for the NS32K: wrong code, or a crash | [our fork of PCC](https://github.com/rob-smallshire/pcc/issues) |
+| the compiler, and upstream's PCC does the same for another machine, such as C that it wrongly refuses | [upstream PCC](https://github.com/PortableCC/pcc/issues) |
+
+A small C file that shows the problem helps most, with the version and the command. If you haven't got upstream's PCC to compare with, report
+it here.
+
 ## Licence
 
 [BSD 2-Clause](LICENSE). `tools/pandora-disc.py` comes from [ns32k-probe](https://github.com/rob-smallshire/ns32k-probe), by the same author.
