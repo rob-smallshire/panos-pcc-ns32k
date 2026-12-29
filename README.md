@@ -275,7 +275,7 @@ Acorn's `malloc` takes memory from Panos until there is none, though Panos needs
 - `_panosfree()` gives the size of the largest block that `malloc` could get from Panos now. It is the size for a program that manages
   a heap of its own, on a machine with any amount of memory: `heap = malloc(size = _panosfree() - 16384);`. The 16 KB are for other
   calls of `malloc`, such as those for the buffers of files. In a test 4 KB was enough for three open files and a directory, and with
-  nothing left the second file couldn't be opened.
+  nothing left the second file couldn't be opened. A file that is never closed keeps its memory, so close them all.
 
 `free` never gives memory back to Panos, only to `malloc`.
 
