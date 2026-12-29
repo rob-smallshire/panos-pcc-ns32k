@@ -29,7 +29,7 @@ IEEE_ONLY = {"ieee"}        # programs that the FPU would stop
 def expected(c_filepath):
     program_filepath = WORK_DIRPATH / c_filepath.stem / "host"
     program_filepath.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["cc", "-w", "-O1", "-funsigned-char", "-fwrapv", "-I", TESTS_DIRPATH / "pandora", c_filepath,
+    subprocess.run(["cc", "-w", "-O1", "-funsigned-char", "-fwrapv", "-ffp-contract=off", "-I", TESTS_DIRPATH / "pandora", c_filepath,
                     "-o", program_filepath], check=True)
     return subprocess.run([program_filepath], capture_output=True, encoding="latin-1", check=True).stdout
 
@@ -93,7 +93,7 @@ def main():
     for seed in range(arguments.seed, arguments.seed + arguments.random):
         c_filepath = WORK_DIRPATH / f"random{seed}.c"
         with c_filepath.open("w") as c_file:
-            subprocess.run([sys.executable, TESTS_DIRPATH / "random-c.py", str(seed), *(["ll"] if seed % 3 == 0 else [])],
+            subprocess.run([sys.executable, TESTS_DIRPATH / "random-c.py", str(seed), *(["ll"], ["fp"], [])[seed % 3]],
                            stdout=c_file, check=True)
         c_filepaths.append(c_filepath)
     failures = cases = 0
