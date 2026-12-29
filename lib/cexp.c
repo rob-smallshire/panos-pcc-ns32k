@@ -240,34 +240,80 @@ static double logparts(double x, double *rest)
 	return h;
 }
 
-/* The logarithm to another base, of which the high part has 29 bits, so that the product is exact */
-static double logto(double x, double high, double low)
+/*
+ * The logarithm to a base, from its table. A number is 2^k m, and c is nearly 1/m, with 8 bits. So the first half of m times c is exact, and
+ * so is the r that it is more than 1. Then the logarithm is k log 2 - log c + log (1 + r), where all that is large is exact but for one sum,
+ * whose error is known. No quotient is needed. Powers of the base are exact.
+ */
+static double logto(double x, const double *table)
 {
-	double first, rest;
-	int e = 0, done;
+	union words m;
+	double low, sum, z;
+	int high, k = 0, i;
 
-	GET_HIGH_WORD(done, x);
-	if (done < 0x100000 || done >= 0x7ff00000) {
-		first = notlog(x, &done);
-		if (done)
-			return first;
-		x = frexp(x, &e);
-		first = logparts(x, &rest);
-		first += e * LN2_HIGH;		/* a denormal number: large, so there is room */
-		return first * high + ((rest + e * LN2_LOW) * high + first * low);
+	m.d = x;
+	high = m.w[1];
+	if (high < 0x100000 || high >= 0x7ff00000) {
+		sum = notlog(x, &i);
+		if (i)
+			return sum;
+		m.d = frexp(x, &k);		/* a denormal number */
+		high = m.w[1];
 	}
-	first = logparts(x, &rest);
-	return first * high + (rest * high + (first + rest) * low);
+	k += (high >> 20) - 1023;
+	high &= 0xfffff;
+	if (high < 0x68000) {
+		m.w[1] = high | 0x3ff00000;
+		i = (high + 0x4000 >> 15) + 32 - LOG_FIRST;
+	} else {
+		k++;
+		m.w[1] = high | 0x3fe00000;
+		i = (high + 0x8000 >> 16) + 16 - LOG_FIRST;
+	}
+	/* From here m is r, as only the other variables fit the registers */
+	if (i == 32 - LOG_FIRST) {		/* c is 1, and r may be tiny */
+		z = m.d - 1.0;
+		low = SHORT(z);
+		m.d = low;
+		low = z - low;
+	} else {
+		z = SHORT(m.d);
+		low = m.d - z;
+		low = low * log_inverses[i];
+		z = z * log_inverses[i];
+		z = z - 1.0;
+		m.d = z;
+		z = z + low;
+	}
+	sum = LOGR_C2 + z * (LOGR_C3 + z * (LOGR_C4 + z * (LOGR_C5 + z * (LOGR_C6 + z * (LOGR_C7 + z * (LOGR_C8 + z * LOGR_C9))))));
+	sum = sum * z * z;
+	low = low + sum;
+	z = z + sum;
+	low = low * table[0];
+	z = z * table[1];
+	low = low + z;
+	m.d = m.d * table[0];			/* exact */
+	z = k;
+	low = low + z * table[3];
+	z = z * table[2];			/* exact */
+	table += 4 + 2 * i;
+	low = low + table[1];
+	z = z + table[0];			/* exact */
+	sum = z + m.d;
+	z = z - sum;
+	z = z + m.d;				/* what the sum lacks, as r is less than z or z is 0 */
+	low = low + z;
+	return sum + low;
 }
 
 double log2(double x)
 {
-	return logto(x, IVLN2_HIGH, IVLN2_LOW);
+	return logto(x, log2_table);
 }
 
 double log10(double x)
 {
-	return logto(x, IVLN10_HIGH, IVLN10_LOW);
+	return logto(x, log10_table);
 }
 
 /* 0 if a number that isn't denormal or infinite has a fraction, 1 if it is odd, or 2 if even */

@@ -216,7 +216,7 @@ double sinh(double x)
 	}
 	if (ix >= 0x7ff00000)
 		return x;
-	z = fabs(x);
+	z = negative ? -x : x;			/* fabs would be a call */
 	if (ix >= 0x40360000)
 		return large(z, negative);
 	z = _exphalves(z, -0.5);
@@ -226,13 +226,14 @@ double sinh(double x)
 double cosh(double x)
 {
 	double z;
-	int ix;
+	int ix, negative;
 
 	GET_HIGH_WORD(ix, x);
+	negative = ix < 0;
 	ix &= 0x7fffffff;
-	z = fabs(x);
 	if (ix >= 0x7ff00000)
-		return z;
+		return fabs(x);
+	z = negative ? -x : x;
 	if (ix < 0x3fe00000) {			/* 1 + 2 sinh(x/2)^2 */
 		if (ix < 0x3e300000)
 			return 1.0;
@@ -244,30 +245,38 @@ double cosh(double x)
 
 double tanh(double x)
 {
-	double z, high, low, q, d;
+	double z, high, low, d;
 	int ix, negative;
 
 	GET_HIGH_WORD(ix, x);
 	negative = ix < 0;
 	ix &= 0x7fffffff;
-	if (ix < 0x3fe19999) {			/* 0.55 */
+	if (ix < 0x3fe66666) {			/* 0.7 */
 		if (ix < 0x3e300000)
 			return x;
 		z = x * x;
-		q = 1.0 + z * (TANH_Q1 + z * (TANH_Q2 + z * TANH_Q3));
-		return x + x * z * (TANH_P0 + z * (TANH_P1 + z * TANH_P2)) / q;
+		d = 1.0 + z * (TANH_Q1 + z * (TANH_Q2 + z * TANH_Q3));
+		return x + x * z * (TANH_P0 + z * (TANH_P1 + z * TANH_P2)) / d;
 	}
 	if (ix >= 0x7ff00000 && _classify(x) == FP_NAN)
 		return x;
 	z = 1.0;
-	if (ix < 0x40360000) {			/* 1 - 2 / (e^2x + 1), with what the sum lacks */
-		high = _expparts(2.0 * fabs(x), &low);
+	if (ix < 0x40360000) {			/* 1 - 2 / (e^2x + 1), with what the sums lack */
+		z = x + x;
+		high = _expparts(negative ? -z : z, &low);
 		z = 1.0 + high;
-		low = low + (1.0 - (z - high));
-		d = z + low;
-		low = low - (d - z);
-		q = 2.0 / d;
-		z = 1.0 - (q - 0.5 * q * q * low);
+		d = 1.0 - (z - high);
+		d = d + low;
+		high = z + d;
+		z = high - z;
+		d = d - z;			/* high + d is e^2x + 1 */
+		z = 2.0 / high;
+		d = d * z;
+		d = d * z * 0.5;
+		high = 1.0 - z;
+		z = (1.0 - high) - z;
+		d = d + z;
+		z = high + d;
 	}
 	return negative ? -z : z;
 }

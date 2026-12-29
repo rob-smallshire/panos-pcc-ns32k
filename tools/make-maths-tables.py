@@ -93,9 +93,24 @@ for i in range(FIRST, LAST + 1):
 table("log_table", values, 2)
 print(f"#define LOG_FIRST {FIRST}\n/* ln 2, first 32 bits and the rest */")
 print(f"#define LN2_HIGH {double(high_bits(ln2, 32))}\n#define LN2_LOW {double(ln2 - high_bits(ln2, 32))}")
-for name, base in ("IVLN2", 2), ("IVLN10", 10):
-    first = high_bits(1 / log(base), 29)
-    print(f"#define {name}_HIGH {double(first)}\n#define {name}_LOW {double(1 / log(base) - first)}")
+first = high_bits(1 / ln2, 29)
+print(f"#define IVLN2_HIGH {double(first)}\n#define IVLN2_LOW {double(1 / ln2 - first)}")
+print("/* 32/i to 8 bits, for log2 and log10 */")
+inverses = [floor(mpf(32) / i * 2 ** (7 if i <= 32 else 8) + 0.5) / 2 ** (7 if i <= 32 else 8) for i in range(FIRST, LAST + 1)]
+table("log_inverses", inverses, 4)
+for base in 2, 10:
+    print(f"/* log{base}(e) and log{base}(2), first some bits and the rest, and the same for minus log{base} of those numbers */")
+    first = high_bits(1 / log(base), 26)
+    values = [first, 1 / log(base) - first]
+    for whole in [ln2 / log(base)] + [-log(c) / log(base) for c in inverses]:
+        first = floor(whole * 2**41 + 0.5) / mpf(2) ** 41
+        values += [first, whole - first]
+    table(f"log{base}_table", values, 2)
+print("/* (ln(1 + r) - r) / r^2, by powers of r */")
+largest = max(max(abs((mpf(i) / 32 + e) * c - 1) for e in (mpf(1) / 64, -mpf(1) / 64)) for i, c in zip(range(FIRST, LAST + 1), inverses))
+print(f"r to {float(largest):.4f}", file=sys.stderr)
+series = lambda r: -sum((-r) ** n / (n + 2) for n in range(40))
+defines("LOGR_C", 2, fit(series, lambda r: abs(r) + largest / 100, -largest, largest, 8))
 largest = max(mpf(1) / 64 / (2 * mpf(i) / 32 - mpf(1) / 64) for i in range(FIRST, LAST + 1)) ** 2
 rest = lambda z: 2 * (atanh(sqrt(z)) / sqrt(z) - 1) / z
 print("/* 2 (atanh(s) - s) / s^3, by powers of z = s^2: for log, and one more for pow */")
@@ -115,9 +130,9 @@ defines("TAN_Q", 1, solution[3:])
 print("#endif")
 
 print("#ifdef WANT_SINH")
-print("/* (sinh(x) - x) / x^3 up to 1, and (tanh(x) - x) / x^3 up to 0.55, by powers of z = x^2 */")
+print("/* (sinh(x) - x) / x^3 up to 1, and (tanh(x) - x) / x^3 up to 0.7, by powers of z = x^2 */")
 defines("SINH_C", 1, fit(lambda z: (sinh(sqrt(z)) / sqrt(z) - 1) / z, lambda z: z + mpf(1) / 1000, mpf(10) ** -5, mpf("1.0001"), 7))
-largest = mpf("0.5501") ** 2
+largest = mpf("0.7001") ** 2
 solution = fit(lambda z: (tanh(sqrt(z)) / sqrt(z) - 1) / z, lambda z: z + largest / 1000, largest / 10**5, largest, 3, 3)
 defines("TANH_P", 0, solution[:3])
 defines("TANH_Q", 1, solution[3:])

@@ -320,7 +320,7 @@ In MicroPython this option made a benchmark 7% faster, and the program 4% smalle
 ### Mathematical functions
 
 `math.h` and `tgmath.h` have all the functions and macros of C99, for `double`, `float` and `long double`, which is the same as
-`double`. They replace Acorn's too: its `floor` and `ceil` return an `int`, as was usual before ANSI C, and its `sqrt(4.0)` is less than
+`double`. They replace Acorn's too: its `floor` and `ceil` return an `int`, unlike those of Unix and ANSI C, and its `sqrt(4.0)` is less than
 2 ([issue 36](https://github.com/rob-smallshire/acorn-32016-notes/issues/36)). There is no `fenv.h` and no `complex.h`.
 
 #### Infinities and NaNs
@@ -351,8 +351,8 @@ largest error found in some thousands of arguments, in units in the last place, 
 | functions | largest error |
 |---|---|
 | `exp`, `exp2`, `log2`, `log10`, `pow` | 0.6 |
-| `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `expm1`, `log`, `log1p`, `cbrt`, `hypot`, `sinh`, `cosh`, `erf` | 0.9 |
-| `tanh`, `acosh`, `atan2`, `asinh` | 1.2 |
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `expm1`, `log`, `log1p`, `cbrt`, `hypot`, `sinh`, `cosh`, `tanh`, `erf` | 0.9 |
+| `acosh`, `atan2`, `asinh` | 1.2 |
 | `atanh`, `erfc` | 2.1 |
 | `tgamma` | 6.2 |
 | `lgamma` | 1,300, near its zeros at negative arguments |
@@ -368,8 +368,9 @@ Times on the emulated 6 MHz 32016, in milliseconds:
 | `tan` | 0.5 up to π/4, then 0.85 |
 | `atan`, `asin`, `acos` | 0.4 to 1.4 |
 | `exp`, `exp2`, `log`, `sqrt` | 0.4 |
-| `sinh`, `cosh`, `tanh` | 0.7 |
-| `log2`, `log10`, `hypot`, `atan2` | 1 |
+| `sinh`, `cosh`, `tanh` | 0.6 to 0.7 |
+| `log2`, `log10` | 0.8 |
+| `hypot`, `atan2` | 1 |
 | `pow` | 1.6 |
 | `tgamma` | 4 |
 | `fma` | 12 |
