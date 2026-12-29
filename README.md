@@ -365,12 +365,13 @@ Times on the emulated 6 MHz 32016, in milliseconds:
 | function | time |
 |---|---|
 | `sin`, `cos` | 0.24 and 0.33 up to π/4, then 0.55 |
-| `tan` | 0.5 up to π/4, then 0.85 |
+| `tan` | 0.5 up to π/4, then 0.8 |
 | `atan`, `asin`, `acos` | 0.4 to 1.4 |
 | `exp`, `exp2`, `log`, `sqrt` | 0.4 |
 | `sinh`, `cosh`, `tanh` | 0.6 to 0.7 |
 | `log2`, `log10` | 0.8 |
-| `hypot`, `atan2` | 1 |
+| `atan2` | 0.9 |
+| `hypot` | 1.1 |
 | `pow` | 1.6 |
 | `tgamma` | 4 |
 | `fma` | 12 |

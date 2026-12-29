@@ -216,7 +216,7 @@ double sinh(double x)
 	}
 	if (ix >= 0x7ff00000)
 		return x;
-	z = negative ? -x : x;			/* fabs would be a call */
+	z = _size(x);
 	if (ix >= 0x40360000)
 		return large(z, negative);
 	z = _exphalves(z, -0.5);
@@ -226,14 +226,13 @@ double sinh(double x)
 double cosh(double x)
 {
 	double z;
-	int ix, negative;
+	int ix;
 
 	GET_HIGH_WORD(ix, x);
-	negative = ix < 0;
 	ix &= 0x7fffffff;
 	if (ix >= 0x7ff00000)
 		return fabs(x);
-	z = negative ? -x : x;
+	z = _size(x);
 	if (ix < 0x3fe00000) {			/* 1 + 2 sinh(x/2)^2 */
 		if (ix < 0x3e300000)
 			return 1.0;
@@ -263,7 +262,7 @@ double tanh(double x)
 	z = 1.0;
 	if (ix < 0x40360000) {			/* 1 - 2 / (e^2x + 1), with what the sums lack */
 		z = x + x;
-		high = _expparts(negative ? -z : z, &low);
+		high = _expparts(_size(z), &low);
 		z = 1.0 + high;
 		d = 1.0 - (z - high);
 		d = d + low;

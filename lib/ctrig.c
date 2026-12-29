@@ -88,41 +88,53 @@ double _kcos(double x)
 	return cosine1(x);
 }
 
-/* The tangent of x + y, or if odd, that of x + y + pi/2, which is -1 over it. The tangent itself is x and a quotient of polynomials. */
+/*
+ * The tangent of y[0] + y[1], or if odd, that of the sum and pi/2, which is -1 over it. The tangent itself is x and a quotient of
+ * polynomials. x and what it lacks stay in memory, as the registers are for z and the polynomials.
+ */
 #define WANT_TAN
 #define pio4 7.85398163397448278999e-01
 #define pio4lo 3.06161699786838301793e-17
 #include "maths_tables.h"
-static double tangent(double x, double y, int odd)
+static inline double tangent(union words *y, int odd)
 {
 	double z, r, w, a, t;
-	int high;
+	int high = y[0].w[1], large = (high & 0x7fffffff) >= 0x3fe59428;
 
-	GET_HIGH_WORD(high, x);
-	if ((high & 0x7fffffff) >= 0x3fe59428) {	/* 0.67: here x + r would be less exact. tan(pi/4 - x) is (1 - tan x) / (1 + tan x) */
+	if (large) {	/* 0.67: here x + r would be less exact. tan(pi/4 - x) is (1 - tan x) / (1 + tan x) */
 		if (high < 0) {
-			x = -x;
-			y = -y;
+			y[0].d = -y[0].d;
+			y[1].d = -y[1].d;
 		}
-		x = (pio4 - x) + (pio4lo - y);
+		y[0].d = (pio4 - y[0].d) + (pio4lo - y[1].d);
 	}
-	z = x * x;
-	r = z * x * (3.33333333333333333e-01 + z * (TAN_P0 + z * (TAN_P1 + z * TAN_P2)) / (1.0 + z * (TAN_Q1 + z * (TAN_Q2 + z * TAN_Q3))));
-	if ((high & 0x7fffffff) >= 0x3fe59428) {
-		w = x + r;
+	z = y[0].d * y[0].d;
+	r = z * (TAN_P0 + z * (TAN_P1 + z * TAN_P2));
+	w = 1.0 + z * (TAN_Q1 + z * (TAN_Q2 + z * TAN_Q3));
+	r = r / w;
+	r = r + 3.33333333333333333e-01;
+	r = r * z * y[0].d;
+	if (large) {
+		w = y[0].d + r;
 		a = odd ? -1.0 : 1.0;
-		w = a - 2.0 * (x - (w * w / (w + a) - r));
+		t = w * w;
+		w = w + a;
+		t = t / w;
+		t = t - r;
+		w = a - 2.0 * (y[0].d - t);
 		return high < 0 ? -w : w;
 	}
-	r = r + (y + z * y);
-	w = x + r;
+	z = z * y[1].d;
+	r = r + (y[1].d + z);
+	w = y[0].d + r;
 	if (!odd)
 		return w;
 	/* -1/w, with what w and the quotient lack. As a float a number has 24 bits, and the product of two is exact. */
 	z = (float)w;
 	a = -1.0 / w;
 	t = (float)a;
-	return t + a * ((1.0 + t * z) + t * (r - (z - x)));
+	r = r - (z - y[0].d);
+	return t + a * ((1.0 + t * z) + t * r);
 }
 
 static const int ipio2[] = {
@@ -366,12 +378,18 @@ double tan(double x)
 
 	y[0].d = x;
 	ix = y[0].w[1] & 0x7fffffff;
-	if (ix <= 0x3fe921fb)
-		return ix < 0x3e400000 ? x : tangent(x, 0.0, 0);
-	if (ix >= 0x7ff00000)
-		return _classify(x) == FP_NAN ? x : _invalid();
-	REDUCE(x, ix, k, r, w, y);
-	return tangent(r, w, k & 1);
+	if (ix <= 0x3fe921fb) {
+		if (ix < 0x3e400000)
+			return x;
+		y[1].d = 0.0;
+		k = 0;
+	} else {
+		if (ix >= 0x7ff00000)
+			return _classify(x) == FP_NAN ? x : _invalid();
+		REDUCE(x, ix, k, r, w, y);		/* r is y[0].d already */
+		y[1].d = w;
+	}
+	return tangent(y, k & 1);
 }
 
 static const double
@@ -404,7 +422,7 @@ double atan(double x)
 	    }
 	    id = -1;
 	} else {
-	x = fabs(x);
+	x = _size(x);
 	if (ix < 0x3ff30000) {
 	    if (ix < 0x3fe60000) {
 		id = 0; x = (2.0*x-1.0)/(2.0+x);
@@ -479,7 +497,7 @@ double atan2(double y, double x)
 	    m&=1;
 	}
 	else if(hx<0&&k<-60) z=0.0;
-	else z=atan(fabs(y/x));
+	else z=atan(_size(y/x));
 	switch (m) {
 	    case 0: return       z  ;
 	    case 1: return      -z  ;

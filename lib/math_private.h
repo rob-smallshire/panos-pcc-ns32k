@@ -35,6 +35,16 @@ static inline int _nearest(double x)
 	__asm__("roundld %1,%0" : "=r" (n) : "f" (x));
 	return n;
 }
+
+/* fabs without a call, but not for infinities and NaNs, which would trap */
+static inline double _size(double x)
+{
+	double y;
+
+	__asm__("absl %1,%0" : "=f" (y) : "f" (x));
+	return y;
+}
 #else
+#define _size(x) __builtin_fabs(x)
 #define _nearest(x) ((int)__builtin_lrint(x))
 #endif
