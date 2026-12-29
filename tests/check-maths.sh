@@ -8,7 +8,7 @@ work_dirpath=build/maths
 mkdir -p $work_dirpath/include
 same() { cmp $work_dirpath/$1.out tests/panos/$1.expected || exit 1; echo "$2: ok"; }
 cp lib/include/math.h lib/include/tgmath.h $work_dirpath/include
-cc="cc -O1 -w -fno-builtin -ffp-contract=off -I $work_dirpath/include -I lib -D_RENAMED(name)="
+cc="cc -O1 -w -fPIC -fno-builtin -ffp-contract=off -I $work_dirpath/include -I lib -D_RENAMED(name)="
 for name in cmath cexp chyper ctrig cgamma; do
     # The functions get names of their own here, beside this computer's
     sed -nE 's/^(double|float|int|long|long long) (_?[a-z0-9]+)\(.*/#define \2 my_\2/p' lib/$name.c
@@ -42,6 +42,6 @@ if [ "${1:-}" = accuracy ]; then
     cc -O2 -w -fno-builtin -ffp-contract=off -DIEEE=0 $work_dirpath/ieee.c tests/maths/accuracy.c $objects -lm -o $work_dirpath/accuracy
     $work_dirpath/accuracy 2000 > $work_dirpath/accuracy.txt
     uv run --quiet --no-project --with mpmath python tests/maths/accuracy.py $work_dirpath/accuracy.txt
-    cc -shared -DIEEE=0 $work_dirpath/ieee.c $objects -lm -o $work_dirpath/maths.so
+    cc -shared -fPIC -DIEEE=0 $work_dirpath/ieee.c $objects -lm -o $work_dirpath/maths.so
     uv run --quiet --no-project --with mpmath python tests/maths/near.py $work_dirpath/maths.so
 fi

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make lib/maths_tables.h: the tables and polynomials of exp, log, pow, tan and sqrt.
+"""Make lib/maths_tables.h: the tables and polynomials of exp, log, pow, tan, sinh, tanh and sqrt.
 
     uv run --no-project --with mpmath python tools/make-maths-tables.py > lib/maths_tables.h
 
@@ -9,7 +9,7 @@ weights raised again and again where the error is large. What they are for is to
 import struct
 import sys
 
-from mpmath import atanh, exp, floor, log, matrix, mp, mpf, pi, qr_solve, sqrt, tan
+from mpmath import atanh, exp, floor, log, matrix, mp, mpf, pi, qr_solve, sinh, sqrt, tan, tanh
 
 mp.prec = 200
 ln2 = log(2)
@@ -112,6 +112,15 @@ largest = (pi / 4 * mpf("1.0001")) ** 2
 solution = fit(lambda z: (tan(sqrt(z)) / sqrt(z) - 1 - z / 3) / z**2, lambda z: z**2 + largest**2 / 10**6, largest / 10**5, largest, 3, 3)
 defines("TAN_P", 0, solution[:3])
 defines("TAN_Q", 1, solution[3:])
+print("#endif")
+
+print("#ifdef WANT_SINH")
+print("/* (sinh(x) - x) / x^3 up to 1, and (tanh(x) - x) / x^3 up to 0.55, by powers of z = x^2 */")
+defines("SINH_C", 1, fit(lambda z: (sinh(sqrt(z)) / sqrt(z) - 1) / z, lambda z: z + mpf(1) / 1000, mpf(10) ** -5, mpf("1.0001"), 7))
+largest = mpf("0.5501") ** 2
+solution = fit(lambda z: (tanh(sqrt(z)) / sqrt(z) - 1) / z, lambda z: z + largest / 1000, largest / 10**5, largest, 3, 3)
+defines("TANH_P", 0, solution[:3])
+defines("TANH_Q", 1, solution[3:])
 print("#endif")
 
 print("#ifdef WANT_SQRT")

@@ -14,6 +14,8 @@
  * ====================================================
  */
 #include "math_private.h"
+#define WANT_SINH
+#include "maths_tables.h"
 
 static const double
 	e_o_threshold = 7.09782712893383973096e+02,
@@ -178,85 +180,96 @@ double log1p(double x)
 }
 
 
-double sinh(double x)
+/*
+ * sinh, cosh and tanh aren't from msun. For small arguments there is a polynomial or a quotient. For the others e^x comes in two parts
+ * from cexp.c, so that only the last sum of the result is rounded at its full size.
+ */
+
+/* e^x / 2, or minus that, for an x of 22 or more, where e^-x is too small to matter. An infinity can't be negated: that would trap. */
+static double large(double x, int negative)
 {
-	double t,h;
-	int ix,jx;
-	unsigned int lx;
-	GET_HIGH_WORD(jx,x);
-	ix = jx&0x7fffffff;
-	if(ix>=0x7ff00000) return x;
-	h = 0.5;
-	if (jx<0) h = -h;
-	if (ix < 0x40360000) {
-	    if (ix<0x3e300000)
-		return x;
-	    t = expm1(fabs(x));
-	    if(ix<0x3ff00000) return h*(2.0*t-t*t/(t+1.0));
-	    return h*(t+t/(t+1.0));
-	}
-	if (ix < 0x40862E42)  return h*exp(fabs(x));
-	GET_LOW_WORD(lx,x);
-	if (ix<0x408633CE || (ix==0x408633CE && lx<=0x8fb9f87d)) {
-	    t = exp(0.5*fabs(x));
-	    return (h*t)*t;
-	}
-	return _overflow(jx<0);
+	double low, high;
+
+	if (x < 700)
+		return (negative ? -0.5 : 0.5) * exp(x);
+	if (x > 710.4758600739439)
+		return _overflow(negative);
+	/* 2^512 is e to 512 times the high part of ln 2, which is exact, and a little more, for which the constant is */
+	high = _expparts(x - 512 * 6.93147180369123816490e-01, &low);
+	high = high + (low - (high + low) * 9.77005996059502e-08);
+	return ldexp(negative ? -high : high, 511);
 }
 
+double sinh(double x)
+{
+	double z;
+	int ix, negative;
+
+	GET_HIGH_WORD(ix, x);
+	negative = ix < 0;
+	ix &= 0x7fffffff;
+	if (ix < 0x3ff00000) {
+		if (ix < 0x3e300000)
+			return x;
+		z = x * x;
+		return x + x * z * (SINH_C1 + z * (SINH_C2 + z * (SINH_C3 + z * (SINH_C4 + z * (SINH_C5 + z * (SINH_C6 + z * SINH_C7))))));
+	}
+	if (ix >= 0x7ff00000)
+		return x;
+	z = fabs(x);
+	if (ix >= 0x40360000)
+		return large(z, negative);
+	z = _exphalves(z, -0.5);
+	return negative ? -z : z;
+}
 
 double cosh(double x)
 {
-	double t,w;
+	double z;
 	int ix;
-	unsigned int lx;
-	GET_HIGH_WORD(ix,x);
-	ix &= 0x7fffffff;
-	if(ix>=0x7ff00000) return fabs(x);
-	if(ix<0x3fd62e43) {
-	    t = expm1(fabs(x));
-	    w = 1.0+t;
-	    if (ix<0x3c800000) return w;
-	    return 1.0+(t*t)/(w+w);
-	}
-	if (ix < 0x40360000) {
-		t = exp(fabs(x));
-		return 0.5*t+0.5/t;
-	}
-	if (ix < 0x40862E42)  return 0.5*exp(fabs(x));
-	GET_LOW_WORD(lx,x);
-	if (ix<0x408633CE || (ix==0x408633CE && lx<=0x8fb9f87d)) {
-	    t = exp(0.5*fabs(x));
-	    return (0.5*t)*t;
-	}
-	return _overflow(0);
-}
 
+	GET_HIGH_WORD(ix, x);
+	ix &= 0x7fffffff;
+	z = fabs(x);
+	if (ix >= 0x7ff00000)
+		return z;
+	if (ix < 0x3fe00000) {			/* 1 + 2 sinh(x/2)^2 */
+		if (ix < 0x3e300000)
+			return 1.0;
+		z = sinh(0.5 * z);
+		return 1.0 + 2.0 * z * z;
+	}
+	return ix < 0x40360000 ? _exphalves(z, 0.5) : large(z, 0);
+}
 
 double tanh(double x)
 {
-	double t,z;
-	int jx,ix;
-	GET_HIGH_WORD(jx,x);
-	ix = jx&0x7fffffff;
-	if(ix>=0x7ff00000) {
-	    return _classify(x)==FP_NAN ? x : copysign(1.0, x);
+	double z, high, low, q, d;
+	int ix, negative;
+
+	GET_HIGH_WORD(ix, x);
+	negative = ix < 0;
+	ix &= 0x7fffffff;
+	if (ix < 0x3fe19999) {			/* 0.55 */
+		if (ix < 0x3e300000)
+			return x;
+		z = x * x;
+		q = 1.0 + z * (TANH_Q1 + z * (TANH_Q2 + z * TANH_Q3));
+		return x + x * z * (TANH_P0 + z * (TANH_P1 + z * TANH_P2)) / q;
 	}
-	if (ix < 0x40360000) {
-	    if (ix<0x3e300000) {
+	if (ix >= 0x7ff00000 && _classify(x) == FP_NAN)
 		return x;
-	    }
-	    if (ix>=0x3ff00000) {
-		t = expm1(2.0*fabs(x));
-		z = 1.0 - 2.0/(t+2.0);
-	    } else {
-	        t = expm1(-2.0*fabs(x));
-	        z= -t/(t+2.0);
-	    }
-	} else {
-	    z = 1.0;
+	z = 1.0;
+	if (ix < 0x40360000) {			/* 1 - 2 / (e^2x + 1), with what the sum lacks */
+		high = _expparts(2.0 * fabs(x), &low);
+		z = 1.0 + high;
+		low = low + (1.0 - (z - high));
+		d = z + low;
+		low = low - (d - z);
+		q = 2.0 / d;
+		z = 1.0 - (q - 0.5 * q * q * low);
 	}
-	return (jx>=0)? z: -z;
+	return negative ? -z : z;
 }
 
 static const double

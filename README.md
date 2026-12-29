@@ -273,8 +273,9 @@ Acorn's `malloc` takes memory from Panos until there is none, though Panos needs
 
 - `_panosreserve` is what `malloc` leaves to Panos, in bytes. A program can change it at any time; with 0 it can use everything.
 - `_panosfree()` gives the size of the largest block that `malloc` could get from Panos now. It is the size for a program that manages
-  a heap of its own, on a machine with any amount of memory: `heap = malloc(size = _panosfree());`. Nothing is left for other calls of
-  `malloc` then, such as those for the buffers of files, so take somewhat less.
+  a heap of its own, on a machine with any amount of memory: `heap = malloc(size = _panosfree() - 16384);`. The 16 KB are for other
+  calls of `malloc`, such as those for the buffers of files. In a test 4 KB was enough for three open files and a directory, and with
+  nothing left the second file couldn't be opened.
 
 `free` never gives memory back to Panos, only to `malloc`.
 
@@ -319,8 +320,8 @@ In MicroPython this option made a benchmark 7% faster, and the program 4% smalle
 ### Mathematical functions
 
 `math.h` and `tgmath.h` have all the functions and macros of C99, for `double`, `float` and `long double`, which is the same as
-`double`. They replace Acorn's too, some of which are wrong: its `floor` and `ceil` don't return their results, and its `sqrt(4.0)` is
-less than 2 ([issue 36](https://github.com/rob-smallshire/acorn-32016-notes/issues/36)). There is no `fenv.h` and no `complex.h`.
+`double`. They replace Acorn's too: its `floor` and `ceil` return an `int`, as was usual before ANSI C, and its `sqrt(4.0)` is less than
+2 ([issue 36](https://github.com/rob-smallshire/acorn-32016-notes/issues/36)). There is no `fenv.h` and no `complex.h`.
 
 #### Infinities and NaNs
 
@@ -350,9 +351,9 @@ largest error found in some thousands of arguments, in units in the last place, 
 | functions | largest error |
 |---|---|
 | `exp`, `exp2`, `log2`, `log10`, `pow` | 0.6 |
-| `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `expm1`, `log`, `log1p`, `cbrt`, `hypot`, `erf` | 0.9 |
-| `acosh`, `atan2`, `asinh`, `cosh` | 1.2 |
-| `sinh`, `atanh`, `tanh`, `erfc` | 2.1 |
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `expm1`, `log`, `log1p`, `cbrt`, `hypot`, `sinh`, `cosh`, `erf` | 0.9 |
+| `tanh`, `acosh`, `atan2`, `asinh` | 1.2 |
+| `atanh`, `erfc` | 2.1 |
 | `tgamma` | 6.2 |
 | `lgamma` | 1,300, near its zeros at negative arguments |
 
@@ -367,7 +368,8 @@ Times on the emulated 6 MHz 32016, in milliseconds:
 | `tan` | 0.5 up to π/4, then 0.85 |
 | `atan`, `asin`, `acos` | 0.4 to 1.4 |
 | `exp`, `exp2`, `log`, `sqrt` | 0.4 |
-| `log2`, `log10`, `hypot`, `sinh`, `tanh`, `atan2` | 1 |
+| `sinh`, `cosh`, `tanh` | 0.7 |
+| `log2`, `log10`, `hypot`, `atan2` | 1 |
 | `pow` | 1.6 |
 | `tgamma` | 4 |
 | `fma` | 12 |

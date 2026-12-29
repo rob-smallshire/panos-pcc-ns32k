@@ -22,6 +22,8 @@ double _overflow(int negative);		/* these set errno */
 double _underflow(int negative);
 double _invalid(void);
 float _narrow(double);
+double _expparts(double x, double *low);	/* e^x for an x of 0.5 to 700, as a sum */
+double _exphalves(double x, double sign);	/* e^x / 2 + sign / e^x, for an x of 0.5 to 22 */
 double _ksin(double), _kcos(double);	/* for up to pi/4 or so */
 
 /* The nearest whole number, which must fit an int; the even one of two. The FPU has an instruction for it that C can't express. */

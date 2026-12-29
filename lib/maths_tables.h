@@ -137,6 +137,22 @@ static const double log_table[] = {
 #define TAN_Q2 0.02456687377731584
 #define TAN_Q3 -0.00025626782120904675
 #endif
+#ifdef WANT_SINH
+/* (sinh(x) - x) / x^3 up to 1, and (tanh(x) - x) / x^3 up to 0.55, by powers of z = x^2 */
+#define SINH_C1 0.1666666666666667
+#define SINH_C2 0.008333333333332603
+#define SINH_C3 0.00019841269841710418
+#define SINH_C4 2.755731908741347e-06
+#define SINH_C5 2.5052132307400423e-08
+#define SINH_C6 1.6056649161308382e-10
+#define SINH_C7 7.774964494049643e-13
+#define TANH_P0 -0.3333333333333333
+#define TANH_P1 -0.020500355466831696
+#define TANH_P2 -0.0001992470138992763
+#define TANH_Q1 0.46150106640049077
+#define TANH_Q2 0.023293405697227185
+#define TANH_Q3 0.0002066076120269631
+#endif
 #ifdef WANT_SQRT
 /* The high word of a root is half that of the number and this, by the last bit of the exponent and 5 of the fraction */
 static const int sqrt_seeds[] = {

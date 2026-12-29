@@ -66,6 +66,41 @@ double exp(double x)
 	return power((x - steps * EXP_STEP_HIGH) - steps * EXP_STEP_LOW, k, 0, &u);
 }
 
+/* e^x for an x of 0.5 to 700, as a high part, which is returned, and a low part of less than a hundredth of it. u is for the work */
+static inline double parts(double x, double *low, union words *u)
+{
+	const double *t;
+	int k;
+
+	k = _nearest(x * EXP_STEPS);
+	t = &exp_table[(k & 63) * 2];
+	u->w[0] = 0;
+	u->w[1] = (unsigned int)(1023 + (k >> 6)) << 20;
+	*low = k;
+	x = (x - *low * EXP_STEP_HIGH) - *low * EXP_STEP_LOW;
+	x = x + x * x * (EXP_C2 + x * (EXP_C3 + x * (EXP_C4 + x * EXP_C5)));
+	*low = (t[0] * x + t[1]) * u->d;
+	return t[0] * u->d;
+}
+
+double _expparts(double x, double *low)
+{
+	union words u;
+
+	return parts(x, low, &u);
+}
+
+/* e^x / 2, and half of e^-x with the sign of the second argument, for an x of 0.5 to 22. Only the last sum is rounded at full size. */
+double _exphalves(double x, double sign)
+{
+	union words u;
+	double low;
+
+	x = parts(x, &low, &u);
+	sign = sign / (x + low);
+	return 0.5 * x + (0.5 * low + sign);
+}
+
 double exp2(double x)
 {
 	union words u;
