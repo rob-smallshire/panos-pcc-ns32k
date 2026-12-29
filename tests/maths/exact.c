@@ -139,6 +139,16 @@ static float valf(int k) {
 }
 int main(int c, char **v) {
 	long N = atol(v[1]);
+	/* The hardest roots: next to halfway between two numbers */
+	for (long i = 0; i < N; i++) {
+		unsigned __int128 y = rnd() >> 11 | 1ULL << 52, square = (y * y + y) << 11;
+		int zeros = square >> 116 ? 64 : 63;			/* the square of y + 1/2 has 106 or 105 bits, and 11 more here */
+		u m = (u)(square >> zeros);
+		for (int k = -1; k < 2; k++) {
+			double x = ldexp((double)(m + k), (int)(rnd() % 1000) * 2 - 1000 + (zeros & 1));
+			ck("sqrt", x, 0, 0, my_sqrt(x), sqrt(x));
+		}
+	}
 	for (long i = 0; i < N; i++) {
 		double x = val(rnd()), y = val(rnd()), z = val(rnd());
 		float a = valf(rnd()), q = valf(rnd()), r = valf(rnd());

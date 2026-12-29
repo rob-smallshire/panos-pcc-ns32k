@@ -3,6 +3,8 @@
  *
  * From FreeBSD's msun, release 13.2, changed for the NS32081: no result is infinite, as that would trap, and neither
  * is any step on the way; and what was only there to raise flags is left out. msun has long comments on the methods.
+ * It also breaks polynomials into parts, for processors that can do several things at once. This one can't, and a sum takes it as
+ * long as a product, so here they are done from the last term to the first, which needs the fewest operations.
  *
  * ====================================================
  * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
@@ -22,15 +24,32 @@ static const double
 	ks_S4 = 2.75573137070700676789e-06,
 	ks_S5 = -2.50507602534068634195e-08,
 	ks_S6 = 1.58969099521155010221e-10;
-double _ksin(double x, double y, int iy)
+/*
+ * The sine and cosine of an x of up to pi/4 or so, and of x[0] + x[1], where x[1] is so small that it only corrects the last place.
+ * Every variable should have a register: there are four, and PCC keeps one without in memory all its life. So x stays there.
+ */
+#define SINE(z) (ks_S1 + (z) * (ks_S2 + (z) * (ks_S3 + (z) * (ks_S4 + (z) * (ks_S5 + (z) * ks_S6)))))
+static inline double sine1(double x)
 {
-	double z,r,v,w;
-	z	=  x*x;
-	w	=  z*z;
-	r	=  ks_S2+z*(ks_S3+z*ks_S4) + z*w*(ks_S5+z*ks_S6);
-	v	=  z*x;
-	if(iy==0) return x+v*(ks_S1+z*r);
-	else      return x-((z*(0.5*y-v*r)-y)-v*ks_S1);
+	double z = x * x;
+
+	return x + SINE(z) * z * x;
+}
+
+static inline double sine2(double x, double y)
+{
+	double z = x * x, r = SINE(z) * z * x;
+
+	z = 0.5 * z;
+	z = z * y;
+	y = y - z;
+	y = y + r;
+	return y + x;
+}
+
+double _ksin(double x)
+{
+	return sine1(x);
 }
 
 static const double
@@ -40,64 +59,70 @@ static const double
 	kc_C4 = -2.75573143513906633035e-07,
 	kc_C5 = 2.08757232129817482790e-09,
 	kc_C6 = -1.13596475577881948265e-11;
-double _kcos(double x, double y)
+#define COSINE(z) (kc_C1 + (z) * (kc_C2 + (z) * (kc_C3 + (z) * (kc_C4 + (z) * (kc_C5 + (z) * kc_C6)))))
+static inline double cosine1(double x)
 {
-	double hz,z,r,w;
-	z  = x*x;
-	w  = z*z;
-	r  = z*(kc_C1+z*(kc_C2+z*kc_C3)) + w*w*(kc_C4+z*(kc_C5+z*kc_C6));
-	hz = 0.5*z;
-	w  = 1.0-hz;
-	return w + (((1.0-w)-hz) + (z*r-x*y));
+	double z = x * x, r = COSINE(z) * z * z, w;
+
+	z = 0.5 * z;
+	w = 1.0 - z;
+	return w + (((1.0 - w) - z) + r);
 }
 
-static const double
-	T[] = { 3.33333333333334091986e-01, 1.33333333333201242699e-01, 5.39682539762260521377e-02, 2.18694882948595424599e-02, 8.86323982359930005737e-03, 3.59207910759131235356e-03, 1.45620945432529025516e-03, 5.88041240820264096874e-04, 2.46463134818469906812e-04, 7.81794442939557092300e-05, 7.14072491382608190305e-05, -1.85586374855275456654e-05, 2.59073051863633712884e-05, };
+static inline double cosine2(double x, double y)
+{
+	double z = x * x, r = COSINE(z) * z * z;
+
+	y = y * x;
+	r = r - y;
+	z = 0.5 * z;
+	x = 1.0 - z;
+	y = 1.0 - x;
+	y = y - z;
+	y = y + r;
+	return y + x;
+}
+
+double _kcos(double x)
+{
+	return cosine1(x);
+}
+
+/* The tangent of x + y, or if odd, that of x + y + pi/2, which is -1 over it. The tangent itself is x and a quotient of polynomials. */
+#define WANT_TAN
 #define pio4 7.85398163397448278999e-01
 #define pio4lo 3.06161699786838301793e-17
-static double ktan(double x, double y, int iy)
+#include "maths_tables.h"
+static double tangent(double x, double y, int odd)
 {
-	double z, r, v, w, s;
-	int ix, hx;
-	GET_HIGH_WORD(hx,x);
-	ix = hx & 0x7fffffff;
-	if (ix >= 0x3FE59428) {
-		if (hx < 0) {
+	double z, r, w, a, t;
+	int high;
+
+	GET_HIGH_WORD(high, x);
+	if ((high & 0x7fffffff) >= 0x3fe59428) {	/* 0.67: here x + r would be less exact. tan(pi/4 - x) is (1 - tan x) / (1 + tan x) */
+		if (high < 0) {
 			x = -x;
 			y = -y;
 		}
-		z = pio4 - x;
-		w = pio4lo - y;
-		x = z + w;
-		y = 0.0;
+		x = (pio4 - x) + (pio4lo - y);
 	}
 	z = x * x;
-	w = z * z;
-	r = T[1] + w * (T[3] + w * (T[5] + w * (T[7] + w * (T[9] +
-		w * T[11]))));
-	v = z * (T[2] + w * (T[4] + w * (T[6] + w * (T[8] + w * (T[10] +
-		w * T[12])))));
-	s = z * x;
-	r = y + z * (s * (r + v) + y);
-	r += T[0] * s;
+	r = z * x * (3.33333333333333333e-01 + z * (TAN_P0 + z * (TAN_P1 + z * TAN_P2)) / (1.0 + z * (TAN_Q1 + z * (TAN_Q2 + z * TAN_Q3))));
+	if ((high & 0x7fffffff) >= 0x3fe59428) {
+		w = x + r;
+		a = odd ? -1.0 : 1.0;
+		w = a - 2.0 * (x - (w * w / (w + a) - r));
+		return high < 0 ? -w : w;
+	}
+	r = r + (y + z * y);
 	w = x + r;
-	if (ix >= 0x3FE59428) {
-		v = (double) iy;
-		return (double) (1 - ((hx >> 30) & 2)) *
-			(v - 2.0 * (x - (w * w / (w + v) - r)));
-	}
-	if (iy == 1)
+	if (!odd)
 		return w;
-	else {
-		double a, t;
-		z = w;
-		SET_LOW_WORD(z,0);
-		v = r - (z - x);
-		t = a = -1.0 / w;
-		SET_LOW_WORD(t,0);
-		s = 1.0 + t * z;
-		return t + a * (s + t * v);
-	}
+	/* -1/w, with what w and the quotient lack. As a float a number has 24 bits, and the product of two is exact. */
+	z = (float)w;
+	a = -1.0 / w;
+	t = (float)a;
+	return t + a * ((1.0 + t * z) + t * (r - (z - x)));
 }
 
 static const int ipio2[] = {
@@ -225,104 +250,32 @@ static const double
 	r_pio2_2t = 2.02226624879595063154e-21,
 	r_pio2_3 = 2.02226624871116645580e-21,
 	r_pio2_3t = 8.47842766036889956997e-32;
-static int reduce(double x, double *y)
+/* x less the nearest multiple n of pi/2, as y[0] + y[1], for what reduce() can't do */
+static int reduce_more(double x, union words *y)
 {
 	double z,w,t,r,fn;
 	double tx[3],ty[2];
-	int e0,i,j,nx,n,ix,hx;
+	int e0,i,nx,n,ix,hx;
 	unsigned int low;
 	GET_HIGH_WORD(hx,x);
 	ix = hx&0x7fffffff;
-	if (ix <= 0x400f6a7a) {
-	    if ((ix & 0xfffff) == 0x921fb)
-		goto medium;
-	    if (ix <= 0x4002d97c) {
-		if (hx > 0) {
-		    z = x - r_pio2_1;
-		    y[0] = z - r_pio2_1t;
-		    y[1] = (z-y[0])-r_pio2_1t;
-		    return 1;
-		} else {
-		    z = x + r_pio2_1;
-		    y[0] = z + r_pio2_1t;
-		    y[1] = (z-y[0])+r_pio2_1t;
-		    return -1;
-		}
-	    } else {
-		if (hx > 0) {
-		    z = x - 2*r_pio2_1;
-		    y[0] = z - 2*r_pio2_1t;
-		    y[1] = (z-y[0])-2*r_pio2_1t;
-		    return 2;
-		} else {
-		    z = x + 2*r_pio2_1;
-		    y[0] = z + 2*r_pio2_1t;
-		    y[1] = (z-y[0])+2*r_pio2_1t;
-		    return -2;
-		}
+	if(ix<0x413921fb) {			/* next to a multiple: with more of pi/2 */
+	    n  = _nearest(x*r_invpio2);
+	    fn = n;
+	    t  = x-fn*r_pio2_1;			/* exact */
+	    w  = fn*r_pio2_2;
+	    r  = t-w;
+	    w  = fn*r_pio2_2t-((t-r)-w);
+	    y[0].d = r-w;
+	    i = y[0].w[1];
+	    if((ix>>20)-((i>>20)&0x7ff)>49) {
+		t  = r;
+		w  = fn*r_pio2_3;
+		r  = t-w;
+		w  = fn*r_pio2_3t-((t-r)-w);
+		y[0].d = r-w;
 	    }
-	}
-	if (ix <= 0x401c463b) {
-	    if (ix <= 0x4015fdbc) {
-		if (ix == 0x4012d97c)
-		    goto medium;
-		if (hx > 0) {
-		    z = x - 3*r_pio2_1;
-		    y[0] = z - 3*r_pio2_1t;
-		    y[1] = (z-y[0])-3*r_pio2_1t;
-		    return 3;
-		} else {
-		    z = x + 3*r_pio2_1;
-		    y[0] = z + 3*r_pio2_1t;
-		    y[1] = (z-y[0])+3*r_pio2_1t;
-		    return -3;
-		}
-	    } else {
-		if (ix == 0x401921fb)
-		    goto medium;
-		if (hx > 0) {
-		    z = x - 4*r_pio2_1;
-		    y[0] = z - 4*r_pio2_1t;
-		    y[1] = (z-y[0])-4*r_pio2_1t;
-		    return 4;
-		} else {
-		    z = x + 4*r_pio2_1;
-		    y[0] = z + 4*r_pio2_1t;
-		    y[1] = (z-y[0])+4*r_pio2_1t;
-		    return -4;
-		}
-	    }
-	}
-	if(ix<0x413921fb) {
-medium:
-	    fn = rint(x*r_invpio2);
-	    n  = (int)fn;
-	    r  = x-fn*r_pio2_1;
-	    w  = fn*r_pio2_1t;
-	    {
-	        unsigned int high;
-	        j  = ix>>20;
-	        y[0] = r-w;
-		GET_HIGH_WORD(high,y[0]);
-	        i = j-((high>>20)&0x7ff);
-	        if(i>16) {
-		    t  = r;
-		    w  = fn*r_pio2_2;
-		    r  = t-w;
-		    w  = fn*r_pio2_2t-((t-r)-w);
-		    y[0] = r-w;
-		    GET_HIGH_WORD(high,y[0]);
-		    i = j-((high>>20)&0x7ff);
-		    if(i>49)  {
-		    	t  = r;
-		    	w  = fn*r_pio2_3;
-		    	r  = t-w;
-		    	w  = fn*r_pio2_3t-((t-r)-w);
-		    	y[0] = r-w;
-		    }
-		}
-	    }
-	    y[1] = (r-y[0])-w;
+	    y[1].d = (r-y[0].d)-w;
 	    return n;
 	}
 	GET_LOW_WORD(low,x);
@@ -336,86 +289,108 @@ medium:
 	nx = 3;
 	while(tx[nx-1]==0.0) nx--;
 	n  =  reduce_large(tx,ty,e0,nx);
-	if(hx<0) {y[0] = -ty[0]; y[1] = -ty[1]; return -n;}
-	y[0] = ty[0]; y[1] = ty[1]; return n;
+	if(hx<0) {y[0].d = -ty[0]; y[1].d = -ty[1]; return -n;}
+	y[0].d = ty[0]; y[1].d = ty[1]; return n;
 }
 
+/*
+ * x less the nearest multiple k of pi/2, as r + w. ix is the high word of x without the sign, and y is for the work. A macro, because the
+ * results then stay in registers: PCC inlines only functions without variables in memory.
+ */
+#define REDUCE(x, ix, k, r, w, y) \
+	do { \
+		if (ix < 0x413921fb) { \
+			k = _nearest(x * r_invpio2); \
+			w = k; \
+			x = x - w * r_pio2_1;			/* exact */ \
+			w = w * r_pio2_1t; \
+			r = x - w; \
+			y[0].d = r; \
+			if ((ix >> 20) - (y[0].w[1] >> 20 & 0x7ff) <= 16) {	/* enough of it is left */ \
+				x = x - r; \
+				w = x - w; \
+				break; \
+			} \
+			x = k * r_pio2_1 + x;			/* exact, too */ \
+		} \
+		k = reduce_more(x, y); \
+		r = y[0].d; \
+		w = y[1].d; \
+	} while (0)
+
+/* The sine of x + n pi/2, for an x of more than pi/4, of which ix is the high word without the sign */
+static inline double turned(double x, int ix, int n, union words *y)
+{
+	double r, w;
+	int k;
+
+	REDUCE(x, ix, k, r, w, y);
+	k += n;
+	x = k & 1 ? cosine2(r, w) : sine2(r, w);
+	return k & 2 ? -x : x;
+}
 
 double sin(double x)
 {
-	double y[2],z=0.0;
-	int n, ix;
-	GET_HIGH_WORD(ix,x);
-	ix &= 0x7fffffff;
-	if(ix <= 0x3fe921fb) {
-	    if(ix<0x3e500000)
-	       {if((int)x==0) return x;}
-	    return _ksin(x,z,0);
-	}
-	else if (ix>=0x7ff00000) return _classify(x)==FP_NAN ? x : _invalid();
-	else {
-	    n = reduce(x,y);
-	    switch(n&3) {
-		case 0: return  _ksin(y[0],y[1],1);
-		case 1: return  _kcos(y[0],y[1]);
-		case 2: return -_ksin(y[0],y[1],1);
-		default:
-			return -_kcos(y[0],y[1]);
-	    }
-	}
-}
+	union words y[2];
+	int ix;
 
+	y[0].d = x;
+	ix = y[0].w[1] & 0x7fffffff;
+	if (ix <= 0x3fe921fb)
+		return ix < 0x3e500000 ? x : sine1(x);
+	if (ix >= 0x7ff00000)
+		return _classify(x) == FP_NAN ? x : _invalid();
+	return turned(x, ix, 0, y);
+}
 
 double cos(double x)
 {
-	double y[2],z=0.0;
-	int n, ix;
-	GET_HIGH_WORD(ix,x);
-	ix &= 0x7fffffff;
-	if(ix <= 0x3fe921fb) {
-	    if(ix<0x3e46a09e)
-		if(((int)x)==0) return 1.0;
-	    return _kcos(x,z);
-	}
-	else if (ix>=0x7ff00000) return _classify(x)==FP_NAN ? x : _invalid();
-	else {
-	    n = reduce(x,y);
-	    switch(n&3) {
-		case 0: return  _kcos(y[0],y[1]);
-		case 1: return -_ksin(y[0],y[1],1);
-		case 2: return -_kcos(y[0],y[1]);
-		default:
-		        return  _ksin(y[0],y[1],1);
-	    }
-	}
-}
+	union words y[2];
+	int ix;
 
+	y[0].d = x;
+	ix = y[0].w[1] & 0x7fffffff;
+	if (ix <= 0x3fe921fb)
+		return ix < 0x3e46a09e ? 1.0 : cosine1(x);
+	if (ix >= 0x7ff00000)
+		return _classify(x) == FP_NAN ? x : _invalid();
+	return turned(x, ix, 1, y);
+}
 
 double tan(double x)
 {
-	double y[2],z=0.0;
-	int n, ix;
-	GET_HIGH_WORD(ix,x);
-	ix &= 0x7fffffff;
-	if(ix <= 0x3fe921fb) {
-	    if(ix<0x3e400000)
-		if((int)x==0) return x;
-	    return ktan(x,z,1);
-	}
-	else if (ix>=0x7ff00000) return _classify(x)==FP_NAN ? x : _invalid();
-	else {
-	    n = reduce(x,y);
-	    return ktan(y[0],y[1],1-((n&1)<<1));
-	}
+	union words y[2];
+	double r, w;
+	int ix, k;
+
+	y[0].d = x;
+	ix = y[0].w[1] & 0x7fffffff;
+	if (ix <= 0x3fe921fb)
+		return ix < 0x3e400000 ? x : tangent(x, 0.0, 0);
+	if (ix >= 0x7ff00000)
+		return _classify(x) == FP_NAN ? x : _invalid();
+	REDUCE(x, ix, k, r, w, y);
+	return tangent(r, w, k & 1);
 }
 
 static const double
 	atanhi[] = { 4.63647609000806093515e-01, 7.85398163397448278999e-01, 9.82793723247329054082e-01, 1.57079632679489655800e+00, },
 	atanlo[] = { 2.26987774529616870924e-17, 3.06161699786838301793e-17, 1.39033110312309984516e-17, 6.12323399573676603587e-17, },
-	aT[] = { 3.33333333333329318027e-01, -1.99999999998764832476e-01, 1.42857142725034663711e-01, -1.11111104054623557880e-01, 9.09088713343650656196e-02, -7.69187620504482999495e-02, 6.66107313738753120669e-02, -5.83357013379057348645e-02, 4.97687799461593236017e-02, -3.65315727442169155270e-02, 1.62858201153657823623e-02, };
+	aT0 = 3.33333333333329318027e-01,
+	aT1 = -1.99999999998764832476e-01,
+	aT2 = 1.42857142725034663711e-01,
+	aT3 = -1.11111104054623557880e-01,
+	aT4 = 9.09088713343650656196e-02,
+	aT5 = -7.69187620504482999495e-02,
+	aT6 = 6.66107313738753120669e-02,
+	aT7 = -5.83357013379057348645e-02,
+	aT8 = 4.97687799461593236017e-02,
+	aT9 = -3.65315727442169155270e-02,
+	aT10 = 1.62858201153657823623e-02;
 double atan(double x)
 {
-	double w,s1,s2,z;
+	double z;
 	int ix,hx,id;
 	GET_HIGH_WORD(hx,x);
 	ix = hx&0x7fffffff;
@@ -444,12 +419,10 @@ double atan(double x)
 	    }
 	}}
 	z = x*x;
-	w = z*z;
-	s1 = z*(aT[0]+w*(aT[2]+w*(aT[4]+w*(aT[6]+w*(aT[8]+w*aT[10])))));
-	s2 = w*(aT[1]+w*(aT[3]+w*(aT[5]+w*(aT[7]+w*aT[9]))));
-	if (id<0) return x - x*(s1+s2);
+	z = z*x*(aT0+z*(aT1+z*(aT2+z*(aT3+z*(aT4+z*(aT5+z*(aT6+z*(aT7+z*(aT8+z*(aT9+z*aT10))))))))));
+	if (id<0) return x - z;
 	else {
-	    z = atanhi[id] - ((x*(s1+s2) - atanlo[id]) - x);
+	    z = atanhi[id] - ((z - atanlo[id]) - x);
 	    return (hx<0)? -z:z;
 	}
 }
@@ -561,8 +534,7 @@ double asin(double x)
 	    w = p/q;
 	    t = a_pio2_hi-(2.0*(s+s*w)-a_pio2_lo);
 	} else {
-	    w  = s;
-	    SET_LOW_WORD(w,0);
+	    w  = (float)s;
 	    c  = (t-w*w)/(s+w);
 	    r  = p/q;
 	    p  = 2.0*s*r-(a_pio2_lo-2.0*c);
@@ -607,8 +579,7 @@ double acos(double x)
 	} else {
 	    z = (1.0-x)*0.5;
 	    s = sqrt(z);
-	    df = s;
-	    SET_LOW_WORD(df,0);
+	    df = (float)s;
 	    c  = (z-df*df)/(s+df);
 	    p = z*(a_pS0+z*(a_pS1+z*(a_pS2+z*(a_pS3+z*(a_pS4+z*a_pS5)))));
 	    q = 1.0+z*(a_qS1+z*(a_qS2+z*(a_qS3+z*a_qS4)));

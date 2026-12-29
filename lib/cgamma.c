@@ -253,14 +253,14 @@ static double sin_pi(double x)
 	n &= 7;
 	y = y - z + n * 0.25;
 	switch (n) {
-	    case 0:   y =  _ksin(pi*y,0.0,0); break;
+	    case 0:   y =  _ksin(pi*y); break;
 	    case 1:
-	    case 2:   y =  _kcos(pi*(0.5-y),0.0); break;
+	    case 2:   y =  _kcos(pi*(0.5-y)); break;
 	    case 3:
-	    case 4:   y =  _ksin(pi*(1.0-y),0.0,0); break;
+	    case 4:   y =  _ksin(pi*(1.0-y)); break;
 	    case 5:
-	    case 6:   y = -_kcos(pi*(y-1.5),0.0); break;
-	    default:  y =  _ksin(pi*(y-2.0),0.0,0); break;
+	    case 6:   y = -_kcos(pi*(y-1.5)); break;
+	    default:  y =  _ksin(pi*(y-2.0)); break;
 	    }
 	return -y;
 }

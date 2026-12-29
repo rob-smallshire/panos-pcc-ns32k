@@ -11,26 +11,13 @@ union pair {
 	word w[2];		/* low half first */
 };
 
-/* 32 by 32 bits, giving 64 */
-static ull mul32(word a, word b)
-{
-	union pair r;
-	word al = a & 0xffff, ah = a >> 16, bl = b & 0xffff, bh = b >> 16;
-	word low = al * bl, m1 = ah * bl, m2 = al * bh, mid;
-
-	mid = (low >> 16) + (m1 & 0xffff) + (m2 & 0xffff);
-	r.w[0] = (mid << 16) | (low & 0xffff);
-	r.w[1] = ah * bh + (m1 >> 16) + (m2 >> 16) + (mid >> 16);
-	return r.v;
-}
-
 ll __muldi3(ll a, ll b)
 {
 	union pair x, y, r;
 
 	x.v = a;
 	y.v = b;
-	r.v = mul32(x.w[0], y.w[0]);
+	r.v = (ull)x.w[0] * y.w[0];		/* one instruction, meid */
 	r.w[1] += x.w[0] * y.w[1] + x.w[1] * y.w[0];
 	return r.v;
 }

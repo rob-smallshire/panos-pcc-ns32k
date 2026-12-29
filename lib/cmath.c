@@ -5,6 +5,8 @@
 #include <float.h>
 #include <limits.h>
 #include "math_private.h"
+#define WANT_SQRT
+#include "maths_tables.h"
 
 #define SIGN 0x80000000
 #define TWO52 4503599627370496.0
@@ -211,10 +213,16 @@ double frexp(double x, int *e)
 double ldexp(double x, int n)
 {
 	union words u;
+	int e;
 
+	u.d = x;
+	e = u.w[1] >> 20 & 0x7ff;
+	if (e > 0 && e < 2047 && e + n > 0 && e + n < 2047 && n < 5000) {	/* nearly always */
+		u.w[1] += (unsigned int)n << 20;
+		return u.d;
+	}
 	if (!isfinite(x) || _classify(x) == FP_ZERO)
 		return x;
-	u.d = x;
 	if (n > 5000)
 		n = 5000;
 	if (n < -5000)
@@ -451,48 +459,57 @@ double fdim(double x, double y)
 }
 
 /*
- * Newton's method on the number scaled to between 1 and 4, and then a correction, so the result is the nearest number
- * to the root. y is that if the exact m - y*y is above -y*UNIT and not above y*UNIT, which are exact.
+ * Three steps of Newton's method, from a table. Then y is the nearest number to the root, or next to it. To know which, take x and y as
+ * whole numbers X and Y, with Y of 53 bits and X scaled as Y*Y. Y is right if E = Y*Y - X is less than Y and not less than -Y. E is so
+ * small that its low 64 bits are enough, and those are cheap: X has none of the first 32, and there is an instruction for Y's low half.
  */
-#define UNIT 2.2204460492503131e-16
-
 double sqrt(double x)
 {
-	union words u;
-	double m, y, high, low, rest;
-	int e, i;
+	union words u, v;
+	union { unsigned long long all; unsigned int w[2]; } square;
+	double y;
+	unsigned int high, low, rest;
+	int e, scale;
 
-	if (_classify(x) == FP_ZERO || _classify(x) == FP_NAN)
-		return x;
-	if (_signbit(x))
-		return _invalid();
-	if (!isfinite(x))
-		return x;
 	u.d = x;
-	e = exponent(&u) - 1023;
-	u.w[1] = (u.w[1] & 0xfffff) | (1023 + (e & 1)) << 20;
-	m = u.d;
-	u.w[1] = (u.w[1] >> 1) + 0x1ff80000;	/* within 7% */
-	y = u.d;
-	for (i = 0; i < 4; i++)
-		y = 0.5 * (y + m / y);
-	if (y >= 2)
-		y = 2 - UNIT;
-	if (y < 1)
-		y = 1;
-	for (;;) {
-		high = y * 134217729.0;		/* halves of 26 bits, so that all the products are exact */
-		high -= high - y;
-		low = y - high;
-		rest = ((m - high * high) - 2 * high * low) - low * low;
-		if (rest > y * UNIT)
-			y += UNIT;
-		else if (rest <= -y * UNIT)
-			y -= UNIT;
-		else
-			break;
+	high = u.w[1];
+	if (high - 0x100000 >= 0x7fe00000) {	/* anything but a normal positive number */
+		if (_classify(x) == FP_ZERO || _classify(x) == FP_NAN)
+			return x;
+		if (high & SIGN)
+			return _invalid();
+		if (!isfinite(x))
+			return x;
+		e = exponent(&u);		/* a denormal number, as 2^(e - 1024) times one from 1 to 4 */
+		u.w[1] = (u.w[1] & 0xfffff) | (1024 - (e & 1)) << 20;
+		return ldexp(sqrt(u.d), (e - 1024 + (e & 1)) / 2);
 	}
-	return ldexp(y, (e - (e & 1)) / 2);
+	v.w[0] = 0;
+	v.w[1] = (high >> 1) + sqrt_seeds[high >> 15 & 63];
+	y = v.d;
+	y = 0.5 * (y + x / y);
+	y = 0.5 * (y + x / y);
+	v.d = 0.5 * (y + x / y);
+	low = v.w[0];
+	scale = v.w[1];
+	scale = (int)(high >> 20) + 1075 - (scale >> 20) * 2;	/* X has this many zeros at the end, 52 or 53 */
+	if (scale < 52) {			/* it was rounded up to a power of 2: take the number before */
+		v.w[0] = low = 0xffffffff;
+		v.w[1]--;
+		scale += 2;
+	}
+	high = (v.w[1] & 0xfffff) | 0x100000;
+	square.all = (unsigned long long)low * low;
+	e = square.w[1] + high * low * 2 - (u.w[0] << (scale - 32));
+	rest = square.w[0];
+	if ((int)(e + high + (rest + low < low)) < 0) {
+		if (++v.w[0] == 0)
+			v.w[1]++;
+	} else if ((int)(e - high - (rest < low)) >= 0) {
+		if (v.w[0]-- == 0)
+			v.w[1]--;
+	}
+	return v.d;
 }
 
 /* x*y + z, rounded once. The sums are done on whole numbers of 128 bits. From musl, by Szabolcs Nagy: see LICENSE-maths.txt. */

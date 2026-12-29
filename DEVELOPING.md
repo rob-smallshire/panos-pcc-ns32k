@@ -117,6 +117,7 @@ must be at the version in `pyproject.toml`.
 | `tests/` | the tests, below |
 | `tools/build-pcc.sh`, `build-self.sh` | build the compilers |
 | `tools/panos-compile.sh` | the cross-compiler and assembler in one command |
+| `tools/make-maths-tables.py` | `lib/maths_tables.h`, the tables and polynomials of the mathematical functions |
 | `tools/make-floppies.py` | the downloads for Panos |
 | `tools/local-cross.sh PLATFORM` | the cross-compiler from the working copies, at a fixed path, to try changes before a release |
 | `tools/make-cross.sh`, `make-cross-linux.sh`, `package-cross.py` | the downloads for other computers |
@@ -129,7 +130,7 @@ The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
 | command | what it tests |
 |---|---|
 | `tests/run-pandora.py` | the code of both forms of the cross-compiler, run on an emulated 32016 without Panos |
-| `tests/run-pandora.py --random N` | the same with random programs, compared with the host's compiler |
+| `tests/run-pandora.py --random N` | the same with random programs, compared with the host's compiler. A third have 64-bit integers, and a third floating point |
 | `tests/check-marks.py` | the headers mark the functions of Acorn's library, which may change every register |
 | `tests/check-panos-api.py` | the words of arguments of each procedure in `panos.h`, against the table in Panos 1.40 |
 | `tests/check-maths.sh` | the mathematical functions, on this computer. `accuracy` measures their errors, and `update` makes `maths.expected`, which Panos must then give too |
@@ -140,6 +141,15 @@ The compiler's target is in the fork of PCC, in `arch/ns32k` and `os/panos`.
 | `tests/run-cross.sh ARCHIVE` | an archive of the cross-compiler, on this computer |
 | `tests/run-link.sh ARCHIVE` | its `--link`: the programs must be the same as those of Acorn's linker on Panos, and run there |
 | `tests/compare-cross.sh DIRPATH ...` | the objects which that made: they must be the same as those of the cross-compiler built here |
+
+The mathematical functions are C, not assembler, so that they can be checked on any computer. PCC's code for a polynomial is what one
+would write by hand, if it's in Horner's form and needs no more than the four registers that the NS32081 has for `double`s. A `sin`
+in assembler was only 10 to 16% faster. So count the variables that are needed at the same time, change them in place, and keep unions
+and arrays out of `inline` functions: PCC inlines only functions without variables in memory. To make the tables again:
+
+```
+uv run -q --no-project --with mpmath python tools/make-maths-tables.py > lib/maths_tables.h
+```
 
 `tests/run-panos.sh` runs four machines at once, and leaves what each did in `build/panos`. The three from `run-pcc.sh` to
 `run-floppies.py` need `tools/build-self.sh` first, and the floppies `tools/make-floppies.py build/floppies` too: run both

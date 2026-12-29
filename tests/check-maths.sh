@@ -42,4 +42,6 @@ if [ "${1:-}" = accuracy ]; then
     cc -O2 -w -fno-builtin -ffp-contract=off -DIEEE=0 $work_dirpath/ieee.c tests/maths/accuracy.c $objects -lm -o $work_dirpath/accuracy
     $work_dirpath/accuracy 2000 > $work_dirpath/accuracy.txt
     uv run --quiet --no-project --with mpmath python tests/maths/accuracy.py $work_dirpath/accuracy.txt
+    cc -shared -DIEEE=0 $work_dirpath/ieee.c $objects -lm -o $work_dirpath/maths.so
+    uv run --quiet --no-project --with mpmath python tests/maths/near.py $work_dirpath/maths.so
 fi

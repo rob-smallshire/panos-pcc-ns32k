@@ -349,7 +349,8 @@ largest error found in some thousands of arguments, in units in the last place, 
 
 | functions | largest error |
 |---|---|
-| `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `exp`, `exp2`, `expm1`, `log`, `log2`, `log10`, `log1p`, `pow`, `cbrt`, `hypot`, `erf` | 0.9 |
+| `exp`, `exp2`, `log2`, `log10`, `pow` | 0.6 |
+| `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `expm1`, `log`, `log1p`, `cbrt`, `hypot`, `erf` | 0.9 |
 | `acosh`, `atan2`, `asinh`, `cosh` | 1.2 |
 | `sinh`, `atanh`, `tanh`, `erfc` | 2.1 |
 | `tgamma` | 6.2 |
@@ -358,8 +359,19 @@ largest error found in some thousands of arguments, in units in the last place, 
 `sin`, `cos` and `tan` are as good for large arguments. The `float` versions calculate in `double`, so all but `lgammaf` are nearly
 always correctly rounded.
 
-On a 6 MHz 32016 most take about 1 ms, `sqrt` 1.6 ms, `pow` 3 ms, `tgamma` 6 ms, `fma` 12 ms, and `fmod` 0.5 ms for each bit that
-the quotient has.
+Times on the emulated 6 MHz 32016, in milliseconds:
+
+| function | time |
+|---|---|
+| `sin`, `cos` | 0.24 and 0.33 up to π/4, then 0.55 |
+| `tan` | 0.5 up to π/4, then 0.85 |
+| `atan`, `asin`, `acos` | 0.4 to 1.4 |
+| `exp`, `exp2`, `log`, `sqrt` | 0.4 |
+| `log2`, `log10`, `hypot`, `sinh`, `tanh`, `atan2` | 1 |
+| `pow` | 1.6 |
+| `tgamma` | 4 |
+| `fma` | 12 |
+| `fmod` | 0.5 for each bit that the quotient has |
 
 ### Calling Panos
 
