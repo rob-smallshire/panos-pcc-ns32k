@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: rob-smallshire/panasm
-          ref: v0.7.0
+          ref: v0.7.2
           path: panasm
 
       - uses: astral-sh/setup-uv@v8.0.0
@@ -169,13 +169,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: rob-smallshire/panasm
-          ref: v0.7.0
+          ref: v0.7.2
           path: panasm
 
       - uses: actions/checkout@v7
         with:
           repository: rob-smallshire/panlink
-          ref: v0.2.0
+          ref: v0.2.1
           path: panlink
 
       - name: Build it for Linux
@@ -234,7 +234,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: rob-smallshire/panasm
-          ref: v0.7.0
+          ref: v0.7.2
           path: panasm
 
       - uses: astral-sh/setup-uv@v8.0.0

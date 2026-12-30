@@ -303,11 +303,11 @@ Acorn's own `malloc` takes memory from Panos until there is none, though Panos n
 
 ### Variables in registers
 
-In Acorn's convention a function may change every register, so a variable that is needed after a call has to be in memory. Functions
-that PCC compiles keep R4 to R7, and rely on the functions that they call to do so. PCC's headers mark the functions of Acorn's
-library, which don't, and `panos.h` Panos's procedures. A function that is called without a prototype, and isn't defined in the same
-file, is taken for one of those. Others by Acorn's compilers, and those in assembler that change R4 to R7, need a mark in their
-declarations:
+In Acorn's convention a function may change every register, so a variable that is needed after a call has to be in memory. Functions that
+PCC compiles keep R4 to R7, and rely on the functions that they call to do so. PCC's headers mark the functions of Acorn's library, which
+don't, and `panos.h` Panos's procedures. A function that is called without a prototype, and isn't defined in the same file, is taken for one
+of those, and PCC warns if it isn't declared at all. Others by Acorn's compilers, and those in assembler that change R4 to R7, need a mark
+in their declarations:
 
 ```c
 int sum(int, int) __attribute__((no_callee_saved_registers));
