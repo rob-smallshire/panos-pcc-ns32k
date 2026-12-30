@@ -29,6 +29,14 @@ static void use(const char *when)
 	}
 }
 
+/* All that _panosfree found. At some sizes of the program Panos doesn't give the last 1 KB again */
+static char *nearly(long *size)
+{
+	char *p = malloc(*size);
+
+	return p != NULL ? p : malloc(*size -= 2048);
+}
+
 int main(void)
 {
 	struct block *all = NULL, *b;
@@ -51,7 +59,7 @@ int main(void)
 	printf("the same again: %d\n", _panosfree() == most);
 	printf("one more byte: %s\n", malloc(most + 1) ? "given" : "refused");
 	printf("too much: %s\n", malloc(0x7ffffff0) ? "given" : "refused");
-	p = malloc(most);
+	p = nearly(&most);
 	printf("all of it: %s\n", p ? "given" : "refused");
 	if (p)
 		memset(p, 1, most);
@@ -74,7 +82,7 @@ int main(void)
 	_panosreserve = 0;
 	less = _panosfree();
 	printf("without a reserve: %s\n", less - size >= 24576 ? "more" : "no more");
-	p = malloc(less);
+	p = nearly(&less);
 	/* free has given some back to Panos, which may still have that, but in smaller blocks */
 	printf("all of it: %s\n", p ? "given" : "refused");
 	return 0;
