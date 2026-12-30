@@ -111,13 +111,13 @@ int main(void)
 	REPORT("calloc-4000", 20, wrong)
 
 	START
-	for (i = 0; i < 10; i++) {
+	for (i = 0; i < 200; i++) {
 		p = (char *)malloc(50000);
 		if (p == 0)
 			wrong++;
 		else
 			free(p);
 	}
-	REPORT("large", 10, wrong)
+	REPORT("large", 200, wrong)
 	return 0;
 }

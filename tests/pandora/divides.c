@@ -15,7 +15,7 @@ int main(void)
 {
 	unsigned int i, j, wrong = 0;
 	ull sum = 0, a, b, q, r, seed = 88172645463325252ULL;
-	long long signedsum = 0;
+	ull signedsum = 0;
 
 	for (i = 0; i < COUNT; i++) {
 		for (j = 1; j < COUNT; j++) {
@@ -26,7 +26,8 @@ int main(void)
 			if (r >= b || q * b + r != a)
 				wrong++;
 			sum = sum * 31 + q + r;
-			signedsum = signedsum * 33 + (long long)a / (long long)b - (long long)a % (long long)b;
+			if (a != 0x8000000000000000ULL || b != ~0ULL)	/* that has no answer: an x86 stops */
+				signedsum = signedsum * 33 + (ull)((long long)a / (long long)b) - (ull)((long long)a % (long long)b);
 		}
 		show64("quotients", sum);
 		show64("signed", signedsum);
