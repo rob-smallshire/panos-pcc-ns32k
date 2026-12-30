@@ -28,13 +28,12 @@ VARIANT = "float"
 SCRIPTS = {
     "empty": None,
     "misc_pystone": "(60,)",
-    "bm_chaos": "(0.25, 40, 20, 20, 25, 1234)",
+    "bm_float": "(1, 50)",
     "bm_nqueens": "(1, 5)",
     "bm_fannkuch": "(5,)",
     "bm_pidigits": "(1, 30)",
     "bm_wordcount": "(2,)",
     "core_str": "(1,)",
-    "misc_raytrace": "(3, 3, 1)",
 }
 GROUPS = 3
 
@@ -71,8 +70,9 @@ def measure(micropython_dirpath, name, group, scripts, output_dirpath):
     for suffix in ("dat", "dsc"):
         shutil.copy(ROOT_DIRPATH / "build" / "blank" / f"panos.{suffix}", work_dirpath / f"disc.{suffix}")
     with ADFS.from_file(work_dirpath / "disc.dat") as disc:
-        for path in ("b", "b/_rif", "b/_py"):
-            (disc.root / path).mkdir()
+        (disc.root / "b").mkdir()
+        (disc.root / "b" / "_rif").mkdir()
+        (disc.root / "b" / "_py").mkdir()
         (disc.root / "b" / "_rif" / "micropy").write_bytes((output_dirpath / name / "micropy.rif").read_bytes())
         for number, script in enumerate(scripts):
             text = ""

@@ -115,6 +115,7 @@ must be at the version in `pyproject.toml`.
 | `lib/` | the C library, its headers, and in `lib/panos/` what the native compiler needs to run on Panos |
 | `cross/`, `floppy/` | what only the downloads have: commands, readmes and licenses |
 | `tests/` | the tests, below |
+| `bench/` | what measures the speed and size of the code and the library, with [the results](bench/README.md) |
 | `tools/build-pcc.sh`, `build-self.sh` | build the compilers |
 | `tools/panos-compile.sh` | the cross-compiler and assembler in one command |
 | `tools/make-maths-tables.py` | `lib/maths_tables.h`, the tables and polynomials of the mathematical functions |

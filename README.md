@@ -248,8 +248,8 @@ ADFS. PCC's library is [installed with PCC](#getting-started), or is in the pack
 
 ## The library
 
-`lib` adds to Acorn's C library what ANSI C needs, and replaces its streams, `free` and `realloc`. Acorn's streams are slow,
-and its `free` damages the heap when it is given `NULL`. For the linker the new functions have names like
+`lib` adds to Acorn's C library what ANSI C needs, and replaces its streams, its heap, `printf` and `scanf`, and its functions
+for strings, sorting, numbers and mathematics. Most of them are faster than Acorn's: see [the measurements](bench/README.md). For the linker the new functions have names like
 `ansi_printf`, because it refuses a name that is defined both in a program and in a library. In C they have their usual names,
 if the header is included: without it, a call goes to Acorn's.
 
@@ -267,7 +267,12 @@ from a command file with a `.key` line
 
 ### Memory
 
-Acorn's `malloc` takes memory from Panos until there is none, though Panos needs some itself, to read a directory for example
+`malloc` and `free` are this library's own, for Acorn's functions and code by Acorn's compilers too, if this library comes before
+Acorn's when the program is linked. The time that they take doesn't depend on how many blocks there are, but for the first request
+after many blocks were freed, which may join them. A block takes 4 bytes more than its size, and is at a multiple of 4. The size of a
+block that is written past its end is lost, and then `free` or a later call goes wrong.
+
+Acorn's own `malloc` takes memory from Panos until there is none, though Panos needs some itself, to read a directory for example
 ([issue 32](https://github.com/rob-smallshire/acorn-32016-notes/issues/32)). With this library, `malloc` gives `NULL` while Panos still has
 32 KB. `stdlib.h` declares two things for that:
 
@@ -277,7 +282,7 @@ Acorn's `malloc` takes memory from Panos until there is none, though Panos needs
   calls of `malloc`, such as those for the buffers of files. In a test 4 KB was enough for three open files and a directory, and with
   nothing left the second file couldn't be opened. A file that is never closed keeps its memory, so close them all.
 
-`free` never gives memory back to Panos, only to `malloc`.
+`free` gives a piece of memory back to Panos when nothing in it is used, but keeps one for the next `malloc`.
 
 ### Directories
 
@@ -302,7 +307,8 @@ functions that they call to do so. PCC itself, compiled in this way, is 3 to 6% 
 
 Use it for all the files of a program, and link with the library of the same version of PCC, or a later one. That library works for
 programs with and without the option. PCC's headers mark the functions of Acorn's library, and `panos.h` Panos's procedures. Others
-that were not compiled with the option, by Acorn's compilers for example, need a mark in their declarations:
+that were not compiled with the option, by Acorn's compilers for example, need a mark in their declarations. A function that is
+called without a prototype, and isn't defined in the same file, is taken to have it.
 
 ```c
 int sum(int, int) __attribute__((no_callee_saved_registers));

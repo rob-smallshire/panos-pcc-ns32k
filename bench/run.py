@@ -116,15 +116,22 @@ def measure(panos_pcc, variant, name, output_dirpath):
         with ADFS.from_file(disc_filepath, read_only=True) as disc:
             path = disc.root / "b" / "_rif" / name
             size = len(path.read_bytes()) if path.exists() else 0
-            object_data = (disc.root / "b" / "_aof" / name).read_bytes()
+            (work_dirpath / f"{name}.aof").write_bytes((disc.root / "b" / "_aof" / name).read_bytes())
     else:
         size = (work_dirpath / f"{name}.rif").stat().st_size
-        object_data = (work_dirpath / f"{name}.aof").read_bytes()
-    return (variant, name), times, [size, code_size(object_data)]
+    return (variant, name), times, [size, code_size(panos_pcc, name, work_dirpath)]
 
 
-def code_size(data):
-    return len(data)
+def code_size(panos_pcc, name, work_dirpath):
+    """The bytes of the program's own code and constants, from the map of a link by panlink, for Acorn's compiler too"""
+    map_filepath = work_dirpath / f"{name}.map"
+    if not map_filepath.exists():
+        options = [argument for path in libraries(panos_pcc) for argument in ("-l", path)]
+        subprocess.run([panos_pcc.parent.parent / "libexec" / "panlink", "-o", work_dirpath / "size.rif", "-m", map_filepath,
+                        work_dirpath / f"{name}.aof", work_dirpath / "ticks.aof", *options], check=True, stderr=subprocess.DEVNULL)
+    own = map_filepath.read_text(errors="replace").split("\n\n")
+    module = next(part for part in own if re.match(rf"{name}, in ", part, re.I))
+    return int(re.search(r"^pure\s+\S+\s+size (\w+)", module, re.M)[1], 16)
 
 
 def table(results, baseline):
@@ -142,8 +149,9 @@ def table(results, baseline):
         row = [figure(baseline["pcc"]["times"], case)] if baseline else []
         lines.append(f"| {case} | " + " | ".join(row + [figure(results[variant]["times"], case) for variant in columns]) + " |")
     for name in dict.fromkeys(name for variant in columns for name in results[variant]["sizes"]):
-        row = [str(baseline["pcc"]["sizes"].get(name, ["-"])[0])] if baseline else []
-        lines.append(f"| {name}, bytes | " + " | ".join(row + [str(results[v]["sizes"].get(name, ["-"])[0]) for v in columns]) + " |")
+        for i, what in enumerate(("program", "its own code")):
+            sizes = ([baseline["pcc"]] if baseline else []) + [results[variant] for variant in columns]
+            lines.append(f"| {name}, bytes of {what} | " + " | ".join(f"{size['sizes'][name][i]:,}" if name in size["sizes"] else "-" for size in sizes) + " |")
     return "\n".join(lines) + "\n"
 
 
