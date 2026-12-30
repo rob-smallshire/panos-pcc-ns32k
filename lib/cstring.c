@@ -1,11 +1,9 @@
-/* What Acorn's C library lacks of <string.h> and <ctype.h>. It has strcat, strncat, strncmp,
- * strncpy, tolower and toupper. Its strcmp, strcpy and strlen are slower. */
-#include <ctype.h>
+/* <string.h>. Acorn's library has eight of these functions, which are slower. */
 #include <stdlib.h>
 #include <string.h>
 
 /*
- * The next eight, but for memset, use the 32016's string instructions, which take R0 to R2 for the count and the two addresses. Each argument is taken from
+ * These, but for memset, strchr and those after it, use the 32016's string instructions, which take R0 to R2 for the count and the two addresses. Each argument is taken from
  * its place on the stack, as PCC may already have put the operands of an asm into those registers. A double word takes 30 cycles, and
  * so does a byte; the best loop in C takes about 100 for either. An odd address costs little more.
  */
@@ -164,25 +162,115 @@ int strcmp(const char *a, const char *b)
 	return order;
 }
 
+/* R0 is as many as were left, with the pair among them that ended it, or 0 */
+int strncmp(const char *a, const char *b, size_t n)
+{
+	int order;
+
+	__asm__("movd 20(fp),r0\n"
+	    "	cmpqd 0,r0\n"
+	    "	beq .Lncmp1\n"
+	    "	movd r4,tos\n"
+	    "	movqd 0,r4\n"
+	    "	movd 12(fp),r1\n"
+	    "	movd 16(fp),r2\n"
+	    "	cmpsb u\n"
+	    "	movd tos,r4\n"
+	    "	cmpqd 0,r0\n"
+	    "	beq .Lncmp1\n"
+	    "	movzbd 0(r1),r0\n"
+	    "	movzbd 0(r2),r1\n"
+	    "	subd r1,r0\n"
+	    ".Lncmp1:\n"
+	    "	movd r0,%0" : "=r" (order) : : "r0", "r1", "r2");
+	return order;
+}
+
+char *strncpy(char *to, const char *from, size_t n)
+{
+	size_t left;
+	char *end;
+
+	__asm__("movd r4,tos\n"
+	    "	movqd 0,r4\n"
+	    "	movd 20(fp),r0\n"
+	    "	movd 16(fp),r1\n"
+	    "	movd 12(fp),r2\n"
+	    "	movsb u\n"
+	    "	movd tos,r4\n"
+	    "	movd r0,%0\n"
+	    "	movd r2,%1" : "=m" (left), "=m" (end) : : "r0", "r1", "r2");
+	if (left)
+		memset(end, 0, left);
+	return to;
+}
+
+char *strcat(char *to, const char *from)
+{
+	__asm__("movd r4,tos\n"
+	    "	movqd 0,r4\n"
+	    "	movqd -1,r0\n"
+	    "	movd 12(fp),r1\n"
+	    "	skpsb u\n"
+	    "	movd r1,r2\n"
+	    "	movqd -1,r0\n"
+	    "	movd 16(fp),r1\n"
+	    "	movsb u\n"
+	    "	movqb 0,0(r2)\n"
+	    "	movd tos,r4" : : : "r0", "r1", "r2");
+	return to;
+}
+
+char *strncat(char *to, const char *from, size_t n)
+{
+	__asm__("movd r4,tos\n"
+	    "	movqd 0,r4\n"
+	    "	movqd -1,r0\n"
+	    "	movd 12(fp),r1\n"
+	    "	skpsb u\n"
+	    "	movd r1,r2\n"
+	    "	movd 20(fp),r0\n"
+	    "	movd 16(fp),r1\n"
+	    "	movsb u\n"
+	    "	movqb 0,0(r2)\n"
+	    "	movd tos,r4" : : : "r0", "r1", "r2");
+	return to;
+}
+
+/* The string instructions stop at one value, not two, and take 30 cycles for each byte: this takes about 40 */
 char *strchr(const char *s, int c)
 {
-	for (;; s++) {
-		if (*s == (char)c)
+	char want = (char)c;
+
+	for (;; s += 4) {
+		if (s[0] == want)
 			return (char *)s;
-		if (*s == 0)
+		if (s[0] == 0)
+			return NULL;
+		if (s[1] == want)
+			return (char *)s + 1;
+		if (s[1] == 0)
+			return NULL;
+		if (s[2] == want)
+			return (char *)s + 2;
+		if (s[2] == 0)
+			return NULL;
+		if (s[3] == want)
+			return (char *)s + 3;
+		if (s[3] == 0)
 			return NULL;
 	}
 }
 
 char *strrchr(const char *s, int c)
 {
+	char want = (char)c;
 	const char *found = NULL;
 
-	do {
-		if (*s == (char)c)
+	for (; *s; s++)
+		if (*s == want)
 			found = s;
-	} while (*s++);
-	return (char *)found;
+	return (char *)(want ? found : s);
 }
 
 char *strdup(const char *s)
@@ -219,29 +307,22 @@ char *strpbrk(const char *s, const char *set)
 
 char *strstr(const char *s, const char *want)
 {
-	size_t n = strlen(want);
+	char first = *want++;
+	const char *a, *b;
 
-	for (;; s++) {
-		if (strncmp(s, want, n) == 0)
-			return (char *)s;
-		if (*s == 0)
-			return NULL;
+	if (first == 0)
+		return (char *)s;
+	while ((s = strchr(s, first)) != NULL) {
+		s++;
+		for (a = s, b = want; *b && *a == *b; a++, b++)
+			;
+		if (*b == 0)
+			return (char *)s - 1;
 	}
+	return NULL;
 }
 
 char *strerror(int number)
 {
 	return number ? "input or output error" : "no error";
 }
-
-int isupper(int c) { return c >= 'A' && c <= 'Z'; }
-int islower(int c) { return c >= 'a' && c <= 'z'; }
-int isalpha(int c) { return isupper(c) || islower(c); }
-int isdigit(int c) { return c >= '0' && c <= '9'; }
-int isalnum(int c) { return isalpha(c) || isdigit(c); }
-int isxdigit(int c) { return isdigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'); }
-int isspace(int c) { return c == ' ' || (c >= 9 && c <= 13); }
-int iscntrl(int c) { return (c >= 0 && c < 32) || c == 127; }
-int isprint(int c) { return c >= 32 && c < 127; }
-int isgraph(int c) { return c > 32 && c < 127; }
-int ispunct(int c) { return isgraph(c) && !isalnum(c); }

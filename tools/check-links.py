@@ -23,7 +23,7 @@ for s_filepath in map(Path, sys.argv[1:]):
         # the linker ignores case when it compares with Panos's libraries, but not among our own names
         if name in defined:
             problems.append(f"{name}: defined in {defined[name]} and {s_filepath.stem}")
-        elif name in LIBRARY:
+        elif name in LIBRARY and not s_filepath.stem.startswith("C_"):  # such a module takes the place of Acorn's
             problems.append(f"{name}: defined in {s_filepath.stem} and Acorn's library")
         defined[name] = s_filepath.stem
     for name in re.findall(r"^\t\.importp? \S+ = '(\S+)'", text, re.M):

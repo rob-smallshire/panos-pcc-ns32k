@@ -1,5 +1,6 @@
 /* Formatted input. Acorn's knows neither our streams nor %lld. */
 #include <ctype.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,13 +31,13 @@ static void back(struct in *in, int c)
 		in->next--;
 }
 
+/* The next character that isn't a space */
 static int skip(struct in *in)
 {
 	int c;
 
 	while (isspace(c = get(in)))
 		;
-	back(in, c);
 	return c;
 }
 
@@ -44,6 +45,8 @@ static int skip(struct in *in)
 struct number {
 	char text[400];
 	int length, width;
+	unsigned long value;	/* of a whole number, if that is enough */
+	int over;
 };
 
 static int take(struct in *in, struct number *n, int c)
@@ -53,9 +56,11 @@ static int take(struct in *in, struct number *n, int c)
 	return --n->width > 0 ? get(in) : EOF - 1;	/* EOF - 1: no more wanted */
 }
 
-static int integer(struct in *in, struct number *n, int *base)
+static int integer(struct in *in, struct number *n, int *base, int c)
 {
-	int c = get(in), any = 0, digit;
+	int any = 0;
+	unsigned int digit;
+	unsigned long v = 0, most;
 
 	if (c == '-' || c == '+')
 		c = take(in, n, c);
@@ -71,11 +76,19 @@ static int integer(struct in *in, struct number *n, int *base)
 	}
 	if (*base == 0)
 		*base = 10;
+	most = ULONG_MAX / *base;
+	n->over = 0;
 	for (; c >= 0; c = take(in, n, c), any = 1) {
-		digit = isdigit(c) ? c - '0' : isalpha(c) ? (c | 32) - 'a' + 10 : 99;
+		digit = c - '0';
+		if (digit > 9 && (digit = (c | 32) - 'a' + 10) < 10)
+			break;
 		if (digit >= *base)
 			break;
+		if (v >= most && (v > most || v * *base > ULONG_MAX - digit))
+			n->over = 1;
+		v = v * *base + digit;
 	}
+	n->value = v;
 	if (c >= 0)
 		back(in, c);
 	n->text[n->length] = 0;
@@ -83,9 +96,9 @@ static int integer(struct in *in, struct number *n, int *base)
 }
 
 #ifndef NO_FLOAT
-static int real(struct in *in, struct number *n)
+static int real(struct in *in, struct number *n, int c)
 {
-	int c = get(in), any = 0, point = 0;
+	int any = 0, point = 0;
 
 	if (c == '-' || c == '+')
 		c = take(in, n, c);
@@ -115,19 +128,20 @@ static int scan(struct in *in, const char *f, va_list ap)
 	struct number n;
 	char set[256], *to;
 	int done = 0, c, quiet, width, size, base, i, no, kind;
-	unsigned long long v;
+	unsigned long v;
 
 	for (; *f; f++) {
 		if (isspace((unsigned char)*f)) {
-			skip(in);
+			back(in, skip(in));
 			continue;
 		}
 		if (*f != '%' || f[1] == '%') {
 			if (*f == '%') {
 				f++;
-				skip(in);
-			}
-			if ((c = get(in)) != (unsigned char)*f) {
+				c = skip(in);
+			} else
+				c = get(in);
+			if (c != (unsigned char)*f) {
 				back(in, c);
 				return c == EOF && !done ? EOF : done;
 			}
@@ -158,11 +172,9 @@ static int scan(struct in *in, const char *f, va_list ap)
 				*va_arg(ap, int *) = in->count;
 			continue;
 		}
-		if (kind != 'c' && kind != '[')
-			skip(in);
-		if ((c = get(in)) == EOF)
+		c = kind != 'c' && kind != '[' ? skip(in) : get(in);
+		if (c == EOF)
 			return done ? done : EOF;
-		back(in, c);
 		base = 10;
 		switch (kind) {
 		case 'i':
@@ -180,15 +192,25 @@ static int scan(struct in *in, const char *f, va_list ap)
 		whole:
 			n.length = 0;
 			n.width = width ? width : 0x7fffffff;
-			if (!integer(in, &n, &base))
+			if (!integer(in, &n, &base, c))
 				return done;
 			if (quiet)
 				break;
-			v = size == 8 ? strtoull(n.text, NULL, base) : kind == 'd' || kind == 'i' ?
-			    (unsigned long long)strtol(n.text, NULL, base) : strtoul(n.text, NULL, base);
-			if (size == 8)
-				*va_arg(ap, unsigned long long *) = v;
-			else if (size == 2)
+			if (size == 8) {
+				*va_arg(ap, unsigned long long *) = strtoull(n.text, NULL, base);
+				done++;
+				break;
+			}
+			/* too large a number gives the limit */
+			v = n.value;
+			if (kind == 'd' || kind == 'i') {
+				if (n.over || v > (unsigned long)LONG_MAX + (*n.text == '-'))
+					v = (unsigned long)LONG_MAX + (*n.text == '-');
+			} else if (n.over)
+				v = ULONG_MAX;
+			if (*n.text == '-' && !(n.over && kind != 'd' && kind != 'i'))
+				v = -v;
+			if (size == 2)
 				*va_arg(ap, unsigned short *) = (unsigned short)v;
 			else if (size == 1)
 				*va_arg(ap, unsigned char *) = (unsigned char)v;
@@ -202,7 +224,7 @@ static int scan(struct in *in, const char *f, va_list ap)
 
 			n.length = 0;
 			n.width = width ? width : 0x7fffffff;
-			if (!real(in, &n))
+			if (!real(in, &n, c))
 				return done;
 			if (quiet)
 				break;
@@ -240,6 +262,7 @@ static int scan(struct in *in, const char *f, va_list ap)
 					}
 				} while (*++f != ']');
 			}
+			back(in, c);
 			if (width == 0)
 				width = kind == 'c' ? 1 : 0x7fffffff;
 			to = quiet ? NULL : va_arg(ap, char *);
