@@ -22,13 +22,13 @@ PCC's code with Acorn's library, without that option, as Acorn's functions don't
 | `sieve` | 334,000 | 332,000 | 676,000 |
 | `queens` | 470,000 | 660,000 | 720,000 |
 | `fib` | 420,000 | 390,000 | 430,000 |
-| `matrix` | 365,000 | 365,000 | 765,000 |
-| `crc` | 310,000 | 310,000 | 670,000 |
+| `matrix` | 370,000 | 365,000 | 765,000 |
+| `crc` | 310,000 | 320,000 | 670,000 |
 | `shellsort` | 460,000 | 460,000 | 820,000 |
-| `words` | 710 | 850 | 990 |
-| `tree` | 940 | 920 | 940 |
+| `words` | 700 | 850 | 990 |
+| `tree` | 960 | 920 | 940 |
 | `interpreter` | 250,000 | 250,000 | 710,000 |
-| `mandelbrot` | 450,000 | 460,000 | 610,000 |
+| `mandelbrot` | 460,000 | 460,000 | 610,000 |
 | `planets` | 9,000 | 11,000 | 9,500 |
 | `functions` | 1,133 | 1,600 | 1,567 |
 
@@ -37,11 +37,11 @@ PCC's library makes a program larger: the mathematical functions have tables, `p
 
 | | PCC | PCC, Acorn's library | Acorn's cc 1.6 |
 |---|--:|--:|--:|
-| `integer`, program | 54,256 | 47,124 | 47,992 |
+| `integer`, program | 54,368 | 47,124 | 47,992 |
 | `integer`, its own code | 1,022 | 1,063 | 1,893 |
-| `structs`, program | 37,252 | 30,316 | 31,104 |
+| `structs`, program | 37,364 | 30,316 | 31,104 |
 | `structs`, its own code | 767 | 834 | 1,614 |
-| `floats`, program | 60,972 | 40,444 | 40,496 |
+| `floats`, program | 61,020 | 40,444 | 40,496 |
 | `floats`, its own code | 1,269 | 1,413 | 1,609 |
 
 ## The library
@@ -60,41 +60,41 @@ that Acorn's library doesn't have the function. The sources are in [library](lib
 | `strncmp-0` | 90 | 70 |
 | `strncpy-0` | 240 | 1,940 |
 | `strcat-0` | 90 | 70 |
-| `strlen-8` | 110 | 160 |
-| `strcpy-8` | 120 | 250 |
-| `strcmp-8` | 130 | 300 |
+| `strlen-8` | 100 | 160 |
+| `strcpy-8` | 110 | 250 |
+| `strcmp-8` | 140 | 300 |
 | `strncmp-8` | 140 | 390 |
 | `strncpy-8` | 310 | 1,940 |
 | `strcat-8` | 130 | 260 |
 | `strlen-64` | 400 | 890 |
 | `strcpy-64` | 400 | 1,540 |
-| `strcmp-64` | 540 | 2,000 |
-| `strncmp-64` | 550 | 2,680 |
+| `strcmp-64` | 540 | 2,010 |
+| `strncmp-64` | 550 | 2,670 |
 | `strncpy-64` | 410 | 1,970 |
 | `strcat-64` | 410 | 1,550 |
-| `isalpha-toupper` | 64 | 96 |
-| `atoi` | 180 | 320 |
+| `isalpha-toupper` | 66 | 98 |
+| `atoi` | 170 | 320 |
 | `atof` | 1,400 | 1,400 |
-| `sprintf-d` | 600 | 1,100 |
+| `sprintf-d` | 600 | 1,150 |
 | `sprintf-s` | 1,200 | 2,100 |
-| `sprintf-x` | 2,100 | 2,450 |
-| `sprintf-f` | 2,300 | 4,200 |
+| `sprintf-x` | 2,050 | 2,450 |
+| `sprintf-f` | 2,400 | 4,200 |
 | `sprintf-e` | 2,500 | 4,600 |
-| `sscanf-d` | 2,750 | 2,800 |
-| `qsort-500` | 370,000 | - |
-| `qsort-sorted` | 220,000 | - |
+| `sscanf-d` | 2,650 | 2,800 |
+| `qsort-500` | 360,000 | - |
+| `qsort-sorted` | 210,000 | - |
 | `memcpy-8` | 80 | - |
 | `memcpy-256` | 390 | - |
 | `memcpy-odd-256` | 440 | - |
-| `memset-8` | 110 | - |
-| `memset-256` | 350 | - |
-| `memcmp-64` | 230 | - |
+| `memset-8` | 120 | - |
+| `memset-256` | 360 | - |
+| `memcmp-64` | 220 | - |
 | `memchr-64` | 410 | - |
 | `strchr-64` | 620 | - |
-| `strrchr-64` | 770 | - |
+| `strrchr-64` | 760 | - |
 | `strstr-64` | 950 | - |
-| `bsearch-500` | 950 | - |
-| `strtol` | 400 | - |
+| `bsearch-500` | 900 | - |
+| `strtol` | 380 | - |
 | `rand` | 60 | - |
 
 ### The heap
@@ -106,15 +106,15 @@ clearing and copying.
 | | PCC | PCC, Acorn's library |
 |---|--:|--:|
 | `same-size` | 120 | 315 |
-| `fill` | 375 | 350 |
-| `replace-random` | 495 | 3,405 |
+| `fill` | 350 | 300 |
+| `replace-random` | 450 | 3,355 |
 | `heap-span-percent` | 259 | 282 |
-| `free-all` | 125 | 2,025 |
-| `stack-order` | 415 | 525 |
-| `queue-order` | 410 | 515 |
+| `free-all` | 150 | 2,025 |
+| `stack-order` | 380 | 490 |
+| `queue-order` | 380 | 480 |
 | `realloc-doubling` | 1,438 | 27,875 |
 | `calloc-4000` | 5,000 | 77,500 |
-| `large` | 2,000 | 1,000 |
+| `large` | 700 | 850 |
 
 ### Files
 
@@ -122,29 +122,29 @@ A character with `putc` and `getc`, a line with the next three, and 20,000 bytes
 
 | | PCC | PCC, Acorn's library |
 |---|--:|--:|
-| `putc` | 86 | 108 |
+| `putc` | 85 | 108 |
 | `getc` | 76 | 88 |
-| `fgets` | 3,700 | 5,675 |
+| `fgets` | 3,675 | 5,675 |
 | `fputs` | 2,900 | 5,750 |
 | `fprintf` | 1,767 | 2,467 |
 | `fwrite-large` | 510,000 | 2,530,000 |
-| `fread-large` | 500,000 | 2,530,000 |
+| `fread-large` | 500,000 | 2,540,000 |
 
 ### Mathematics
 
 | | PCC | PCC, Acorn's library |
 |---|--:|--:|
 | `none` | 100 | 133 |
-| `sqrt` | 500 | 767 |
-| `sin` | 600 | 833 |
-| `cos` | 600 | 867 |
+| `sqrt` | 467 | 767 |
+| `sin` | 633 | 833 |
+| `cos` | 633 | 867 |
 | `tan` | 700 | 933 |
-| `asin` | 1,033 | 1,200 |
+| `asin` | 1,000 | 1,200 |
 | `acos` | 900 | 1,200 |
-| `atan` | 633 | 833 |
-| `sinh` | 667 | 967 |
+| `atan` | 667 | 833 |
+| `sinh` | 667 | 933 |
 | `cosh` | 700 | 1,000 |
-| `tanh` | 767 | 900 |
+| `tanh` | 800 | 900 |
 
 ## MicroPython
 
@@ -153,15 +153,15 @@ of its own benchmarks. Acorn's compiler is too old for its sources, so this comp
 
 | | PCC 0.9.2 | this version |
 |---|--:|--:|
-| misc_pystone, seconds | 43.76 | 32.51 |
-| bm_float, seconds | 15.45 | 11.67 |
-| bm_nqueens, seconds | 23.49 | 18.73 |
-| bm_fannkuch, seconds | 13.90 | 10.48 |
-| bm_pidigits, seconds | 20.76 | 16.27 |
-| bm_wordcount, seconds | 13.37 | 10.24 |
-| core_str, seconds | 18.56 | 14.47 |
-| program, bytes | 350,844 | 315,272 |
-| objects, bytes | 368,296 | 332,724 |
+| misc_pystone, seconds | 43.66 | 29.62 |
+| bm_float, seconds | 15.48 | 10.78 |
+| bm_nqueens, seconds | 23.48 | 17.95 |
+| bm_fannkuch, seconds | 13.84 | 9.42 |
+| bm_pidigits, seconds | 20.73 | 15.40 |
+| bm_wordcount, seconds | 13.29 | 9.85 |
+| core_str, seconds | 18.56 | 13.53 |
+| program, bytes | 351,244 | 316,600 |
+| objects, bytes | 369,072 | 334,171 |
 
 ## PCC itself
 
@@ -170,20 +170,20 @@ of PCC's own files on Panos, of 8 KB to 27 KB with their headers. The times are 
 
 | | PCC 0.9.2 | this version |
 |---|--:|--:|
-| `order.c`, `pcpp`, seconds | 11.8 | 10.9 |
-| `order.c`, `pcc0`, seconds | 57.4 | 48.4 |
-| `order.c`, `pcc1`, seconds | 48.6 | 36.4 |
-| `order.c`, `panasm`, seconds | 28.6 | 25.0 |
+| `order.c`, `pcpp`, seconds | 11.7 | 11.0 |
+| `order.c`, `pcc0`, seconds | 62.6 | 52.5 |
+| `order.c`, `pcc1`, seconds | 50.7 | 37.1 |
+| `order.c`, `panasm`, seconds | 29.3 | 25.1 |
 | `tempfile.c`, `pcpp`, seconds | 8.5 | 7.9 |
-| `tempfile.c`, `pcc0`, seconds | 27.9 | 24.9 |
-| `tempfile.c`, `pcc1`, seconds | 19.6 | 16.9 |
-| `tempfile.c`, `panasm`, seconds | 12.0 | 11.1 |
-| `match.c`, `pcpp`, seconds | 15.1 | 14.1 |
-| `match.c`, `pcc0`, seconds | 104.4 | 84.8 |
-| `match.c`, `pcc1`, seconds | 140.9 | 102.2 |
-| `match.c`, `panasm`, seconds | 74.6 | 63.8 |
-| all of it, seconds | 549.4 | 446.3 |
-| `pcpp`, bytes | 79,256 | 75,476 |
-| `pcc0`, bytes | 214,192 | 197,584 |
-| `pcc1`, bytes | 148,296 | 139,564 |
-| `panasm`, bytes | 140,204 | 129,164 |
+| `tempfile.c`, `pcc0`, seconds | 29.7 | 26.4 |
+| `tempfile.c`, `pcc1`, seconds | 19.6 | 16.7 |
+| `tempfile.c`, `panasm`, seconds | 12.1 | 11.0 |
+| `match.c`, `pcpp`, seconds | 15.0 | 14.1 |
+| `match.c`, `pcc0`, seconds | 110.9 | 90.0 |
+| `match.c`, `pcc1`, seconds | 141.1 | 99.5 |
+| `match.c`, `panasm`, seconds | 74.5 | 62.3 |
+| all of it, seconds | 565.8 | 453.6 |
+| `pcpp`, bytes | 79,256 | 75,852 |
+| `pcc0`, bytes | 215,852 | 199,368 |
+| `pcc1`, bytes | 148,376 | 139,912 |
+| `panasm`, bytes | 140,204 | 131,784 |

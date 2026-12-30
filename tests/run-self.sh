@@ -51,7 +51,7 @@ cp "${SELF_DIRPATH:-build/self}/panos.dat" "$work_dirpath/disc.dat"
 cp "${SELF_DIRPATH:-build/self}/panos.dsc" "$work_dirpath/disc.dsc"
 tools/adfs-file.sh put "$work_dirpath/disc.dat" "$work_dirpath/$name-c" "work.$name-c"
 console launch --preset "${PRESET:-model-b-plus-32016-copro}" -- --speed 50 \
-    --scsi-hdd "id=disc:image=$work_dirpath/disc.dat" >> "$log_filepath" 2>&1
+    --scsi-hdd "id=disc:image=$work_dirpath/disc.dat" >> "$log_filepath" 2>&1 || { echo "$name: the emulator didn't start: see $log_filepath"; exit 1; }
 console run "*Panos" --prompt "->" --timeout 120 >/dev/null
 panos "set dir adfs::0.\$.work"
 # Panos would take the -c in "name-c" for an option of its own, if the arguments weren't in quotes

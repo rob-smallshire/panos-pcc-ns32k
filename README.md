@@ -323,6 +323,16 @@ Acorn's `setjmp` doesn't put R4 to R7 in its `jmp_buf`. `longjmp` is still right
 But a garbage collector that looks for pointers in a `jmp_buf` misses those registers. Call `setjmp` in one function, and scan the
 stack from another that it calls: the registers are then in the frame of the first.
 
+### Functions put in the place of their calls
+
+PCC treats a small `static` function as if it were declared `inline`, and so a larger one that is called at one place only: a call takes
+about as long as 15 other instructions. A function with a `switch`, a `goto`, `volatile` or `static` variables, or assembler in it is left
+as it is, and so is one with an attribute. This keeps a function apart, for example if it looks at its own stack frame:
+
+```c
+static int __attribute__((noinline)) depth(void) { ... }
+```
+
 ### Mathematical functions
 
 `math.h` and `tgmath.h` have all the functions and macros of C99, for `double`, `float` and `long double`, which is the same as
