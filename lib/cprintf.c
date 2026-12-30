@@ -445,6 +445,32 @@ static int format(struct out *o, const char *f, va_list ap)
 		if (c == 0)
 			break;
 		f++;
+		/* Most are the plain ones, which need nothing of what follows */
+		if (*f == 'd') {
+			int i = va_arg(ap, int);
+
+			s = _decimal(text + sizeof(text), i < 0 ? -(unsigned int)i : i);
+			if (i == 0)
+				*--s = '0';
+			else if (i < 0)
+				*--s = '-';
+			f++;
+			write(o, s, text + sizeof(text) - s);
+			continue;
+		}
+		if (*f == 's') {
+			if ((s = va_arg(ap, char *)) == NULL)
+				s = "(null)";
+			f++;
+			write(o, s, strlen(s));
+			continue;
+		}
+		if (*f == 'c') {
+			text[0] = (char)va_arg(ap, int);
+			f++;
+			write(o, text, 1);
+			continue;
+		}
 		left = zero = plus = space = alternative = width = size = 0;
 		precision = -1;
 		if (*f < 'A') {
