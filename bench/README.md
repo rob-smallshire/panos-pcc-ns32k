@@ -7,6 +7,7 @@ and the last digit or two of the longer times mean nothing.
 ```sh
 uv run --locked python bench/run.py ../panos-pcc/bin/panos-pcc build/bench
 uv run --locked python bench/micropython.py ../panos-micropython build/bench-mp NAME=../panos-pcc/bin/panos-pcc
+uv run --locked python bench/pcc.py build/bench-pcc NAME=../panos-pcc/bin/panos-pcc
 ```
 
 `--baseline build/old/results.json` puts an earlier run beside it, and `--only heap strings` runs only some.
@@ -21,13 +22,13 @@ PCC's code with Acorn's library, without that option, as Acorn's functions don't
 | `sieve` | 334,000 | 332,000 | 676,000 |
 | `queens` | 470,000 | 660,000 | 720,000 |
 | `fib` | 420,000 | 390,000 | 430,000 |
-| `matrix` | 370,000 | 365,000 | 765,000 |
-| `crc` | 310,000 | 320,000 | 670,000 |
+| `matrix` | 365,000 | 365,000 | 765,000 |
+| `crc` | 310,000 | 310,000 | 670,000 |
 | `shellsort` | 460,000 | 460,000 | 820,000 |
-| `words` | 710 | 840 | 1,000 |
+| `words` | 710 | 850 | 990 |
 | `tree` | 940 | 920 | 940 |
 | `interpreter` | 250,000 | 250,000 | 710,000 |
-| `mandelbrot` | 460,000 | 460,000 | 610,000 |
+| `mandelbrot` | 450,000 | 460,000 | 610,000 |
 | `planets` | 9,000 | 11,000 | 9,500 |
 | `functions` | 1,133 | 1,600 | 1,567 |
 
@@ -36,11 +37,11 @@ PCC's library makes a program larger: the mathematical functions have tables, `p
 
 | | PCC | PCC, Acorn's library | Acorn's cc 1.6 |
 |---|--:|--:|--:|
-| `integer`, program | 53,904 | 47,124 | 47,992 |
+| `integer`, program | 54,256 | 47,124 | 47,992 |
 | `integer`, its own code | 1,022 | 1,063 | 1,893 |
-| `structs`, program | 36,900 | 30,316 | 31,104 |
+| `structs`, program | 37,252 | 30,316 | 31,104 |
 | `structs`, its own code | 767 | 834 | 1,614 |
-| `floats`, program | 60,620 | 40,444 | 40,496 |
+| `floats`, program | 60,972 | 40,444 | 40,496 |
 | `floats`, its own code | 1,269 | 1,413 | 1,609 |
 
 ## The library
@@ -54,40 +55,40 @@ that Acorn's library doesn't have the function. The sources are in [library](lib
 |---|--:|--:|
 | `empty-loop` | 10 | 10 |
 | `strlen-0` | 70 | 60 |
-| `strcpy-0` | 70 | 60 |
+| `strcpy-0` | 70 | 70 |
 | `strcmp-0` | 80 | 70 |
 | `strncmp-0` | 90 | 70 |
 | `strncpy-0` | 240 | 1,940 |
 | `strcat-0` | 90 | 70 |
 | `strlen-8` | 110 | 160 |
-| `strcpy-8` | 120 | 240 |
+| `strcpy-8` | 120 | 250 |
 | `strcmp-8` | 130 | 300 |
 | `strncmp-8` | 140 | 390 |
 | `strncpy-8` | 310 | 1,940 |
 | `strcat-8` | 130 | 260 |
 | `strlen-64` | 400 | 890 |
 | `strcpy-64` | 400 | 1,540 |
-| `strcmp-64` | 530 | 2,000 |
-| `strncmp-64` | 540 | 2,680 |
+| `strcmp-64` | 540 | 2,000 |
+| `strncmp-64` | 550 | 2,680 |
 | `strncpy-64` | 410 | 1,970 |
 | `strcat-64` | 410 | 1,550 |
-| `isalpha-toupper` | 66 | 96 |
-| `atoi` | 170 | 320 |
+| `isalpha-toupper` | 64 | 96 |
+| `atoi` | 180 | 320 |
 | `atof` | 1,400 | 1,400 |
-| `sprintf-d` | 900 | 1,100 |
-| `sprintf-s` | 1,450 | 2,100 |
-| `sprintf-x` | 2,050 | 2,450 |
+| `sprintf-d` | 600 | 1,100 |
+| `sprintf-s` | 1,200 | 2,100 |
+| `sprintf-x` | 2,100 | 2,450 |
 | `sprintf-f` | 2,300 | 4,200 |
 | `sprintf-e` | 2,500 | 4,600 |
-| `sscanf-d` | 2,700 | 2,800 |
+| `sscanf-d` | 2,750 | 2,800 |
 | `qsort-500` | 370,000 | - |
 | `qsort-sorted` | 220,000 | - |
-| `memcpy-8` | 90 | - |
+| `memcpy-8` | 80 | - |
 | `memcpy-256` | 390 | - |
 | `memcpy-odd-256` | 440 | - |
-| `memset-8` | 120 | - |
+| `memset-8` | 110 | - |
 | `memset-256` | 350 | - |
-| `memcmp-64` | 220 | - |
+| `memcmp-64` | 230 | - |
 | `memchr-64` | 410 | - |
 | `strchr-64` | 620 | - |
 | `strrchr-64` | 770 | - |
@@ -125,8 +126,8 @@ A character with `putc` and `getc`, a line with the next three, and 20,000 bytes
 | `getc` | 76 | 88 |
 | `fgets` | 3,700 | 5,675 |
 | `fputs` | 2,900 | 5,750 |
-| `fprintf` | 2,200 | 2,467 |
-| `fwrite-large` | 520,000 | 2,530,000 |
+| `fprintf` | 1,767 | 2,467 |
+| `fwrite-large` | 510,000 | 2,530,000 |
 | `fread-large` | 500,000 | 2,530,000 |
 
 ### Mathematics
@@ -141,7 +142,7 @@ A character with `putc` and `getc`, a line with the next three, and 20,000 bytes
 | `asin` | 1,033 | 1,200 |
 | `acos` | 900 | 1,200 |
 | `atan` | 633 | 833 |
-| `sinh` | 667 | 933 |
+| `sinh` | 667 | 967 |
 | `cosh` | 700 | 1,000 |
 | `tanh` | 767 | 900 |
 
@@ -152,12 +153,37 @@ of its own benchmarks. Acorn's compiler is too old for its sources, so this comp
 
 | | PCC 0.9.2 | this version |
 |---|--:|--:|
-| misc_pystone, seconds | 43.85 | 32.58 |
-| bm_float, seconds | 15.35 | 11.66 |
-| bm_nqueens, seconds | 23.35 | 18.76 |
-| bm_fannkuch, seconds | 13.93 | 10.51 |
-| bm_pidigits, seconds | 20.75 | 16.31 |
-| bm_wordcount, seconds | 13.11 | 10.23 |
-| core_str, seconds | 18.60 | 14.41 |
-| program, bytes | 350,844 | 314,504 |
-| objects, bytes | 368,296 | 331,948 |
+| misc_pystone, seconds | 43.76 | 32.51 |
+| bm_float, seconds | 15.45 | 11.67 |
+| bm_nqueens, seconds | 23.49 | 18.73 |
+| bm_fannkuch, seconds | 13.90 | 10.48 |
+| bm_pidigits, seconds | 20.76 | 16.27 |
+| bm_wordcount, seconds | 13.37 | 10.24 |
+| core_str, seconds | 18.56 | 14.47 |
+| program, bytes | 350,844 | 315,272 |
+| objects, bytes | 368,296 | 332,724 |
+
+## PCC itself
+
+Here each version of PCC has built the same sources, which are PCC and the assembler for Panos. The programs that it made then compile three
+of PCC's own files on Panos, of 8 KB to 27 KB with their headers. The times are for each pass, and include loading the program from the disc.
+
+| | PCC 0.9.2 | this version |
+|---|--:|--:|
+| `order.c`, `pcpp`, seconds | 11.8 | 10.9 |
+| `order.c`, `pcc0`, seconds | 57.4 | 48.4 |
+| `order.c`, `pcc1`, seconds | 48.6 | 36.4 |
+| `order.c`, `panasm`, seconds | 28.6 | 25.0 |
+| `tempfile.c`, `pcpp`, seconds | 8.5 | 7.9 |
+| `tempfile.c`, `pcc0`, seconds | 27.9 | 24.9 |
+| `tempfile.c`, `pcc1`, seconds | 19.6 | 16.9 |
+| `tempfile.c`, `panasm`, seconds | 12.0 | 11.1 |
+| `match.c`, `pcpp`, seconds | 15.1 | 14.1 |
+| `match.c`, `pcc0`, seconds | 104.4 | 84.8 |
+| `match.c`, `pcc1`, seconds | 140.9 | 102.2 |
+| `match.c`, `panasm`, seconds | 74.6 | 63.8 |
+| all of it, seconds | 549.4 | 446.3 |
+| `pcpp`, bytes | 79,256 | 75,476 |
+| `pcc0`, bytes | 214,192 | 197,584 |
+| `pcc1`, bytes | 148,296 | 139,564 |
+| `panasm`, bytes | 140,204 | 129,164 |
