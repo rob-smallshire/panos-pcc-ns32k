@@ -9,8 +9,8 @@
 static unsigned long long parsell(const char **ps, int base, int *negative, int *over)
 {
 	const char *s = *ps;
-	unsigned long long v = 0, most;
-	unsigned int digit;
+	unsigned long long v = 0, most = 0;
+	unsigned int digit, low = 0;		/* most numbers need only 32 bits: v isn't used until they don't */
 	int any = 0;
 
 	while (isspace((unsigned char)*s))
@@ -22,7 +22,6 @@ static unsigned long long parsell(const char **ps, int base, int *negative, int 
 		s += 2, base = 16;
 	else if (base == 0)
 		base = *s == '0' ? 8 : 10;
-	most = ULLONG_MAX / base;
 	*over = 0;
 	for (;; s++, any = 1) {
 		digit = (unsigned char)*s - '0';
@@ -34,12 +33,20 @@ static unsigned long long parsell(const char **ps, int base, int *negative, int 
 		}
 		if (digit >= base)
 			break;
+		if (most == 0) {
+			if (low <= (UINT_MAX - 35) / 36) {
+				low = low * base + digit;
+				continue;
+			}
+			v = low;
+			most = ULLONG_MAX / base;
+		}
 		if (v >= most && (v > most || v * base > ULLONG_MAX - digit))
 			*over = 1;
 		v = v * base + digit;
 	}
 	*ps = any ? s : NULL;
-	return *over ? ULLONG_MAX : v;
+	return most == 0 ? low : *over ? ULLONG_MAX : v;
 }
 
 unsigned long long strtoull(const char *s, char **end, int base)
