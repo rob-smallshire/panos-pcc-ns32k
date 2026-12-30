@@ -28,7 +28,8 @@ double atof(const char *) _ACORN, strtod(const char *, char **);
 #define strtold strtod
 void abort(void);
 void *bsearch(const void *, const void *, size_t, size_t, int (*)(const void *, const void *));
-void *calloc(size_t, size_t) _ACORN;
+/* Acorn's own calloc is slow */
+void *calloc(size_t, size_t) _RENAMED("calloc");
 void exit(int) _RENAMED("exit");
 /* Acorn's own free and realloc damage the heap when they are given NULL */
 void free(void *) _RENAMED("free");

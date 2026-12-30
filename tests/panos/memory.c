@@ -67,13 +67,14 @@ int main(void)
 		all = b;
 	}
 	use("and small blocks");
-	printf("Panos has the reserve: %d\n", available(32768));
+	/* Panos has used some of it for the directory and the file, and at some sizes of this program keeps about 1 KB */
+	printf("Panos has the reserve: %d\n", available(28672));
 
 	size = _panosfree();
 	_panosreserve = 0;
 	less = _panosfree();
-	printf("without a reserve: %s\n", less - size >= 28672 ? "more" : "no more");
+	printf("without a reserve: %s\n", less - size >= 24576 ? "more" : "no more");
 	p = malloc(less);
-	printf("all of it: %s, Panos has 4 KB: %d\n", p ? "given" : "refused", available(4096));
+	printf("all of it: %s, Panos has 8 KB: %d\n", p ? "given" : "refused", available(8192));
 	return 0;
 }

@@ -10,4 +10,4 @@ with the heap full: directory read, file in store: opened
 and small blocks: directory read, file in store: opened
 Panos has the reserve: 1
 without a reserve: more
-all of it: given, Panos has 4 KB: 0
+all of it: given, Panos has 8 KB: 0

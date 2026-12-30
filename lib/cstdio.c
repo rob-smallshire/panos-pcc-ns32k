@@ -331,6 +331,12 @@ int ungetc(int c, FILE *f)
 	return c;
 }
 
+/* Whether a large piece can go straight between a file and the program, which takes little more than half the time of 1 KB after another */
+static int direct(FILE *f, int way)
+{
+	return !(f->_flag & MEMORY) && (f->_flag & way) && f != stdin && f != stdout && settle(f) == 0;
+}
+
 size_t fread(void *to, size_t size, size_t n, FILE *f)
 {
 	unsigned char *t = to;
@@ -338,7 +344,14 @@ size_t fread(void *to, size_t size, size_t n, FILE *f)
 	int c;
 
 	while (left > 0) {
-		if (f->_rd > 0) {
+		if (f->_rd <= 0 && left >= BUFSIZ && direct(f, READ)) {
+			if ((c = read(f->_file, t, left)) <= 0) {
+				f->_flag |= c < 0 ? _ERR : _EOF;
+				break;
+			}
+			t += c;
+			left -= c;
+		} else if (f->_rd > 0) {
 			some = (size_t)f->_rd < left ? (size_t)f->_rd : left;
 			memcpy(t, f->_ptr, some);
 			t += some;
@@ -361,7 +374,13 @@ size_t fwrite(const void *from, size_t size, size_t n, FILE *f)
 	size_t left = size * n, some;
 
 	while (left > 0) {
-		if (f->_wr > 0) {
+		if (f->_wr <= 0 && left >= BUFSIZ && !(f->_flag & (LINE|NONE|APPEND)) && direct(f, WRITE)) {
+			if (write(f->_file, p, left) != (int)left) {
+				f->_flag |= _ERR;
+				break;
+			}
+			left = 0;
+		} else if (f->_wr > 0) {
 			some = (size_t)f->_wr < left ? (size_t)f->_wr : left;
 			memcpy(f->_ptr, p, some);
 			p += some;

@@ -1,0 +1,10 @@
+blocks: 0 wrong
+compare: 0 wrong
+strings: 0 wrong
+calloc: 0 not zero, too much: refused
+written 8126: 0
+ 2048 5 3000 1025 1024 1023 1
+read 8126, eof 1, error 0, same 1
+seek 0 1 500 1 tell 2101 beyond 6025 eof 1
+update 1 5000 1 1 1 1
+append 1 2000 1 write to a reader: 0
