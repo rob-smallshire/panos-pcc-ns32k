@@ -28,7 +28,7 @@ target, at the commit in `pcc-commit.txt`, the assembler [panasm](https://github
 ```sh
 git clone -b ns32k https://github.com/rob-smallshire/pcc.git
 git clone -b v0.7.0 https://github.com/rob-smallshire/panasm.git
-git clone -b v0.1.0 https://github.com/rob-smallshire/panlink.git
+git clone -b v0.2.0 https://github.com/rob-smallshire/panlink.git
 git clone https://github.com/rob-smallshire/panos-pcc-ns32k.git
 cd panos-pcc-ns32k
 git -C ../pcc checkout $(cat pcc-commit.txt)

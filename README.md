@@ -238,7 +238,7 @@ makes `hello.rif`, the same as Acorn's linker would. Copy it to Panos under the 
 `r.hello`, and on ADFS `hello` in a directory `_rif`. There, `hello` runs it. The linker is
 [panlink](https://github.com/rob-smallshire/panlink), which tells how it differs from Acorn's.
 
-You can also link on Panos, with Acorn's linker: copy the object there as `hello-aof`, which is `o.hello` on DFS and `hello` in `_aof` on
+You can also link on Panos, with Acorn's linker or with panlink, which has downloads for Panos too: copy the object there as `hello-aof`, which is `o.hello` on DFS and `hello` in `_aof` on
 ADFS. PCC's library is [installed with PCC](#getting-started), or is in the package, `lib/pcc.lib`, to copy to `PanosLib:pcc-lib`:
 
 ```
@@ -264,6 +264,8 @@ All the functions of ANSI C are there, but for those on multibyte characters and
 It also replaces the start of a program, Acorn's module `C_INIT`, which can overwrite a byte of Panos when a program is run
 from a command file with a `.key` line
 ([issue 31](https://github.com/rob-smallshire/acorn-32016-notes/issues/31)). A program linked without this library still has that fault.
+
+Compile all of a program, and link it, with the same release of PCC: the names and the library can differ between releases.
 
 ### Memory
 
