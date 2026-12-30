@@ -21,7 +21,7 @@ build() {
     mkdir -p "$work_dirpath"
     cd "$work_dirpath"
     if [ ! -f config.status ] || [ "$PCC_DIRPATH/configure" -nt config.status ]; then
-        CFLAGS="${CFLAGS:--g -O1 -w -Wno-implicit-int}" "$PCC_DIRPATH/configure" \
+        CFLAGS="${CFLAGS:--g -O1 -Wno-everything -Wno-implicit-int -Werror=incompatible-pointer-types}" "$PCC_DIRPATH/configure" \
             --target=ns32k-acorn-panos "$@" >configure.log 2>&1
     fi
     make -j4 >make.log 2>&1 || { grep -E 'error|ndefined' make.log; exit 1; }
