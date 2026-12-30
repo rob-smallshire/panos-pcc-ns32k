@@ -9,8 +9,11 @@ set -eu
 cd "$(dirname "$0")/.."
 work_dirpath=build/panos
 
+# Code by cc 1.6 changes any register
+export KEEP=0
 MAIN= tools/panos-compile.sh $work_dirpath tests/panos/floats.c tests/panos/abi-main.c lib/longlong.c
 MAIN= tools/panos-compile.sh $work_dirpath -DPCCHALF tests/panos/abi-half.c
+unset KEEP
 
 tools/panos-compile.sh $work_dirpath/lib tests/panos/files.c tests/panos/dirs.c tests/panos/memory.c tests/panos/panosapi.c tests/panos/ansi.c tests/panos/maths.c tests/panos/names.c tests/panos/blocks.c tests/panos/strings.c tests/panos/formats.c tests/panos/scans.c lib/*.c > $work_dirpath/lib.txt 2>&1 || { cat $work_dirpath/lib.txt; exit 1; }
 
@@ -20,8 +23,8 @@ IEEE=1 tools/panos-compile.sh $work_dirpath/lib tests/panos/ieee.c $work_dirpath
 
 # Registers kept during calls: a program that relies on that, and one that doesn't, with the same library
 cp tests/panos/keep.c $work_dirpath/keepoff.c
-KEEP=1 tools/panos-compile.sh $work_dirpath/lib tests/panos/keep.c
-tools/panos-compile.sh $work_dirpath/lib $work_dirpath/keepoff.c
+tools/panos-compile.sh $work_dirpath/lib tests/panos/keep.c
+KEEP=0 tools/panos-compile.sh $work_dirpath/lib $work_dirpath/keepoff.c
 
 library=$(sed -n 's/^library="\(.*\)"/\1/p' tools/build-self.sh)
 for module in $library; do cat "$work_dirpath/lib/$module.aof"; done > $work_dirpath/pcc.lib

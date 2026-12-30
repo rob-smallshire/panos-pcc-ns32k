@@ -14,10 +14,10 @@ TO COMPILE A PROGRAM, such as the example:
 makes hello.aof, an Acorn object. bin/panos-pcc --help lists the options.
 If the program needs infinities and NaNs, compile all of it with --ieee.
 
-With --keep-registers a program is smaller and faster. Compile all of it so,
-and link it with the library of this version of PCC or a later one. Functions
-from another compiler must then be declared with
-__attribute__((no_callee_saved_registers)), and not be called through pointers.
+Functions keep the registers R4 to R7, and rely on others to do so. Declare
+functions from another compiler with
+__attribute__((no_callee_saved_registers)), and don't call them through
+pointers. Or compile all of the program with --no-keep-registers.
 
 TO MAKE A PROGRAM, you need three of Acorn's libraries. They are not here, as
 they are Acorn's: C-lib, Pas-lib and Panos-lib, in the directory PanosLib of a

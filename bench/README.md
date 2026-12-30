@@ -13,7 +13,7 @@ uv run --locked python bench/micropython.py ../panos-micropython build/bench-mp 
 
 ## Programs
 
-Microseconds for one run of each. The first column is what `panos-pcc --keep-registers` makes with PCC's library. The second is
+Microseconds for one run of each. The first column is what `panos-pcc` makes with PCC's library. The second is
 PCC's code with Acorn's library, without that option, as Acorn's functions don't keep registers. The sources are in [programs](programs).
 
 | | PCC | PCC, Acorn's library | Acorn's cc 1.6 |
@@ -147,7 +147,7 @@ A character with `putc` and `getc`, a line with the next three, and 20,000 bytes
 
 ## MicroPython
 
-[MicroPython for Panos](https://github.com/rob-smallshire/panos-micropython), built with floating point and `--keep-registers`, runs some
+[MicroPython for Panos](https://github.com/rob-smallshire/panos-micropython), built with floating point, runs some
 of its own benchmarks. Acorn's compiler is too old for its sources, so this compares versions of PCC.
 
 | | PCC 0.9.2 | this version |

@@ -49,7 +49,7 @@ panos "pcc inf -float ieee" 400 >/dev/null
 panos "link inf PanosLib:pcc,c,pas" 200 >/dev/null
 panos "inf" > "$work_dirpath/out.txt"
 check "infinities and NaNs" contains "$work_dirpath/out.txt" "inf -inf nan 11 inf"
-panos "pcc keepregs -registers keep" 600 >/dev/null
+panos "pcc keepregs" 600 >/dev/null
 panos "cat" > "$work_dirpath/cat.txt"
 check "no files left over" sh -c "! grep -E '(hello|inf|keepregs)-[ims]' '$work_dirpath/cat.txt'"
 console stop >/dev/null
@@ -62,7 +62,7 @@ cc -std=c89 -O1 -o "$work_dirpath/panasm" "${PANASM_DIRPATH:-../panasm}"/core/*.
 "$work_dirpath/panasm" -aof -o "$work_dirpath/cross/hello.aof" "$work_dirpath/cross/hello.s"
 tools/adfs-file.sh get "$disc_filepath" work.hello-aof "$work_dirpath/hello.aof"
 check "same object as the cross-compiler" cmp "$work_dirpath/hello.aof" "$work_dirpath/cross/hello.aof"
-KEEP=1 BUILD=two tools/panos-compile.sh "$work_dirpath/cross" tests/pandora/keepregs.c >/dev/null
+BUILD=two tools/panos-compile.sh "$work_dirpath/cross" tests/pandora/keepregs.c >/dev/null
 "$work_dirpath/panasm" -aof -o "$work_dirpath/cross/keepregs.aof" "$work_dirpath/cross/keepregs.s"
 grep -q "enter \[r4" "$work_dirpath/cross/keepregs.s"
 tools/adfs-file.sh get "$disc_filepath" work.keepregs-aof "$work_dirpath/keepregs.aof"

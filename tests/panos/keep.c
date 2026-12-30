@@ -1,6 +1,6 @@
 /*
  * Variables in registers during calls: of Acorn's library, of Panos, and back from them and from PCC's library to the
- * program; and setjmp. Compiled with --keep-registers and without, as the library must do for both.
+ * program; and setjmp. Compiled with --no-keep-registers too, as the library must do for both.
  */
 #include <setjmp.h>
 #include <stdio.h>

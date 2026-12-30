@@ -303,27 +303,25 @@ Acorn's own `malloc` takes memory from Panos until there is none, though Panos n
 
 ### Variables in registers
 
-In Acorn's convention a function may change every register, so a variable that is needed after a call has to be in memory. With an
-option, `--keep-registers` for `panos-pcc` or `-registers keep` for `pcc` on Panos, functions keep R4 to R7, and rely on the
-functions that they call to do so. PCC itself, compiled in this way, is 3 to 6% smaller and 4% faster on the emulated machine.
-
-Use it for all the files of a program, and link with the library of the same version of PCC, or a later one. That library works for
-programs with and without the option. PCC's headers mark the functions of Acorn's library, and `panos.h` Panos's procedures. Others
-that were not compiled with the option, by Acorn's compilers for example, need a mark in their declarations. A function that is
-called without a prototype, and isn't defined in the same file, is taken to have it.
+In Acorn's convention a function may change every register, so a variable that is needed after a call has to be in memory. Functions
+that PCC compiles keep R4 to R7, and rely on the functions that they call to do so. PCC's headers mark the functions of Acorn's
+library, which don't, and `panos.h` Panos's procedures. A function that is called without a prototype, and isn't defined in the same
+file, is taken for one of those. Others by Acorn's compilers, and those in assembler that change R4 to R7, need a mark in their
+declarations:
 
 ```c
 int sum(int, int) __attribute__((no_callee_saved_registers));
 ```
 
-The mark works only in calls by name. Don't call such a function through a pointer from a file compiled with the option, not even
-`strcmp`: write a function that calls it, and use a pointer to that. Functions compiled with the option may be called from anywhere.
+The mark works only in calls by name, and PCC warns if the address of such a function is used: write a function that calls it, and use a
+pointer to that. PCC's functions may be called from anywhere.
+
+With the option `--no-keep-registers` for `panos-pcc`, or `-registers acorn` for `pcc` on Panos, functions don't rely on others. A
+program that calls much code by other compilers can be compiled in that way, and is then larger and slower. PCC's library works for both.
 
 Acorn's `setjmp` doesn't put R4 to R7 in its `jmp_buf`. `longjmp` is still right, as a function that calls `setjmp` saves them itself.
 But a garbage collector that looks for pointers in a `jmp_buf` misses those registers. Call `setjmp` in one function, and scan the
 stack from another that it calls: the registers are then in the frame of the first.
-
-In MicroPython this option made a benchmark 7% faster, and the program 4% smaller.
 
 ### Mathematical functions
 

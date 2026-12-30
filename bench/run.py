@@ -4,7 +4,7 @@
 
 PANOS_PCC is a cross-compiler's bin/panos-pcc, whose lib/acorn (or PANOS_LIBRARIES_DIRPATH) has Acorn's libraries. The variants are
 
-    pcc      compiled by PCC with --keep-registers, and linked with its library
+    pcc      compiled by PCC, and linked with its library
     acornlib the same, linked with Acorn's library
     acorn    compiled by Acorn's compiler on Panos, and linked with Acorn's library: only bench/programs, whose C is old enough
 
@@ -48,7 +48,7 @@ def build(panos_pcc, name, variant, work_dirpath):
     source_filepath = next(BENCH_DIRPATH.glob(f"*/{name}.c"))
     object_filepath, program_filepath = work_dirpath / f"{name}.aof", work_dirpath / f"{name}.rif"
     # Acorn's functions don't keep registers
-    options = ["-I", BENCH_DIRPATH] + ([] if variant == "acornlib" else ["--keep-registers"])
+    options = ["-I", BENCH_DIRPATH] + (["--no-keep-registers"] if variant == "acornlib" else [])
     if variant == "acornlib":       # the names of Acorn's functions, and its start-up, which calls main
         header_dirpath = work_dirpath / "include"
         header_dirpath.mkdir(exist_ok=True)
