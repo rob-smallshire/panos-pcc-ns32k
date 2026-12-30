@@ -66,7 +66,7 @@ run_group() {   # GROUP PROGRAM ...
     trap 'console stop >/dev/null 2>&1 || true; rm -f "$group_dirpath"/disc.d*' EXIT
     cp $blank_filepath "$group_dirpath/disc.dat"
     cp ${blank_filepath%.dat}.dsc "$group_dirpath/disc.dsc"
-    console launch --preset model-b-plus-32016-copro -- --speed 50 --scsi-hdd "id=disc:image=$group_dirpath/disc.dat" >/dev/null 2>&1
+    console launch --preset model-b-plus-32016-copro -- --speed 50 --scsi-hdd "id=disc:image=$group_dirpath/disc.dat" >/dev/null
     console run "*Panos" --prompt "->" --timeout 120 >/dev/null
     if [ $group = abi ]; then
         prepare_abi > "$build_filepath"

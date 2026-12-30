@@ -34,7 +34,7 @@ cp build/self/panos.dsc "$work_dirpath/disc.dsc"
 tools/adfs-file.sh put "$disc_filepath" $source_dirpath/hello.c work.hello-c $source_dirpath/inf.c work.inf-c $source_dirpath/wrong.c work.wrong-c \
     $source_dirpath/nohead.c work.nohead-c $source_dirpath/greet.h work.greet-h $source_dirpath/depth.h work.sub.depth-h \
     $source_dirpath/far.h far.far-h tests/pandora/keepregs.c work.keepregs-c tests/pandora/testio.h work.testio-h
-console launch --preset model-b-plus-32016-copro -- --speed 50 --scsi-hdd "id=disc:image=$disc_filepath" >/dev/null 2>&1
+console launch --preset model-b-plus-32016-copro -- --speed 50 --scsi-hdd "id=disc:image=$disc_filepath" >/dev/null
 console run "*Panos" --prompt "->" --timeout 120 >/dev/null
 panos "set dir adfs::0.\$.work" >/dev/null
 check "missing header" stopped "pcc nohead" "cannot find 'nosuch.h'" "pcc0 +"

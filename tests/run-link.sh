@@ -61,7 +61,7 @@ trap 'console stop >/dev/null 2>&1 || true; rm -f "$work_dirpath"/disc.d*' EXIT
 w=$work_dirpath
 tools/adfs-file.sh put "$w/disc.dat" "$w/package/lib/pcc.lib" PanosLib.pcc-lib "$w/hello.aof" t.hello-aof "$w/panosapi.aof" t.api-aof \
     "$w/hello.rif" u.hello-rif "$w/main.rif" u.main-rif
-console launch --preset model-b-plus-32016-copro -- --speed 50 --scsi-hdd "id=disc:image=$w/disc.dat" >/dev/null 2>&1
+console launch --preset model-b-plus-32016-copro -- --speed 50 --scsi-hdd "id=disc:image=$w/disc.dat" >/dev/null
 console run "*Panos" --prompt "->" --timeout 120 >/dev/null
 { panos "set dir adfs::0.\$.t"; for name in hello api; do panos "link $name PanosLib:pcc,panos,c,pas" 300; done; } > "$w/link.txt"
 for name in hello api; do
