@@ -1,0 +1,6 @@
+/* What sscanf makes of good and bad input. Numbers that are too large give the limit. */
+#include <stdio.h>
+#include <string.h>
+int main(void) { static const char *in[] = { "12345 678", " -7,+9", "0x1f 010", "99999999999 -99999999999", "4294967295 -1", "4294967296 -4294967297", "", "   ", "abc", "-", "+x", "0x", "0xg", "08 9", "3.5e2 1e", "12abc34", "a b c", "%5 6", "2147483648 -2147483648" };
+ static const char *f[] = { "%d %d", "%i %i", "%u %u", "%x %x", "%2d%3d", "%*d %d", "%o,%o", "%d,%d", "%%%d %d", " %3x%n" }; int i, j; for (i = 0; i < 19; i++) for (j = 0; j < 10; j++) { int a = -77, b = -88, n = sscanf(in[i], f[j], &a, &b); printf("%d/%d %d %d %d\n", i, j, n, a, b); }
+ for (i = 0; i < 19; i++) { char s[40] = "?", t[40] = "?", c = '?', d = '?'; float x = -1; double y = -2; short h = -3; long long l = -4; int k, n = 0; k = sscanf(in[i], "%s %3s", s, t); printf("%d '%s' '%s'", k, s, t); k = sscanf(in[i], "%c%c%n", &c, &d, &n); printf(" %d %c%c %d", k, c, d, n); k = sscanf(in[i], "%f%lf", &x, &y); printf(" %d %g %g", k, x, y); k = sscanf(in[i], "%hd %lld", &h, &l); printf(" %d %d %lld", k, h, l); strcpy(s, "?"); k = sscanf(in[i], " %[0-9x-]%[^3]", s, t); printf(" %d '%s' '%s'\n", k, s, t); } return 0; }

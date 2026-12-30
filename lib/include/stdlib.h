@@ -22,26 +22,24 @@ div_t div(int, int);
 ldiv_t ldiv(long, long);
 int atexit(void (*)(void));
 extern void (*_atexit)(void);
-int atoi(const char *) _ACORN;
-long atol(const char *) _ACORN;
+int atoi(const char *) _RENAMED("atoi");
+long atol(const char *) _RENAMED("atol");
 double atof(const char *) _ACORN, strtod(const char *, char **);
 #define strtold strtod
 void abort(void);
 void *bsearch(const void *, const void *, size_t, size_t, int (*)(const void *, const void *));
-/* Acorn's own calloc is slow */
-void *calloc(size_t, size_t) _RENAMED("calloc");
+void *calloc(size_t, size_t);
 void exit(int) _RENAMED("exit");
-/* Acorn's own free and realloc damage the heap when they are given NULL */
-void free(void *) _RENAMED("free");
+void free(void *);
 char *getenv(const char *) _ACORN;
-void *malloc(size_t) _ACORN;
+void *malloc(size_t);
 /* What malloc leaves to Panos, which can be changed at any time, and the largest block that it could get from Panos now */
 extern long _panosreserve;
 long _panosfree(void);
 void qsort(void *, size_t, size_t, int (*)(const void *, const void *));
 /* Acorn's own rand gives less than 16384, and ANSI C promises more */
 int rand(void) _RENAMED("rand");
-void *realloc(void *, size_t) _RENAMED("realloc");
+void *realloc(void *, size_t);
 void srand(unsigned int) _RENAMED("srand");
 long strtol(const char *, char **, int);
 unsigned long strtoul(const char *, char **, int);

@@ -75,6 +75,7 @@ int main(void)
 	less = _panosfree();
 	printf("without a reserve: %s\n", less - size >= 24576 ? "more" : "no more");
 	p = malloc(less);
-	printf("all of it: %s, Panos has 8 KB: %d\n", p ? "given" : "refused", available(8192));
+	/* free has given some back to Panos, which may still have that, but in smaller blocks */
+	printf("all of it: %s\n", p ? "given" : "refused");
 	return 0;
 }
