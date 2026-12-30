@@ -53,13 +53,13 @@ def build(panos_pcc, name, variant, work_dirpath):
         header_dirpath = work_dirpath / "include"
         header_dirpath.mkdir(exist_ok=True)
         with ADFS.from_file(ROOT_DIRPATH / "build" / "blank" / "panos.dat", read_only=True) as disc:
-            text = (disc.root / "PanosLib" / "_h" / "STDIO").read_bytes()
-        (header_dirpath / "stdio.h").write_bytes(text)
+            for header in ("STDIO", "CTYPE"):
+                (header_dirpath / f"{header.lower()}.h").write_bytes((disc.root / "PanosLib" / "_h" / header).read_bytes())
         options += ["--acorn-main", "-DACORN=1", '-D_RENAMED(name)=__asm__("_" name) __attribute__((no_callee_saved_registers))', "-I", header_dirpath]
     subprocess.run([panos_pcc, *options, "-o", object_filepath, source_filepath], check=True)
     ticks_filepath = compile_ticks(panos_pcc, work_dirpath)
     ours, acorns = panos_pcc.parent.parent / "lib" / "pcc.lib", libraries(panos_pcc)
-    order = [ours, *acorns] if variant == "pcc" else [acorns[0], ours, *acorns[1:]]
+    order = [ours, *acorns] if variant == "pcc" else acorns     # not ours after Acorn's: it would be measured without a word
     subprocess.run([panos_pcc.parent.parent / "libexec" / "panlink", "-o", program_filepath, "-m", work_dirpath / f"{name}.map",
                     object_filepath, ticks_filepath, *(argument for path in order for argument in ("-l", path))], check=True)
     return program_filepath

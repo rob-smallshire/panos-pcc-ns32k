@@ -42,6 +42,7 @@ int main(void)
 	TIMES("sprintf-f", 100, sprintf(text, "%.3f", 3.14159))
 	TIMES("sprintf-e", 100, sprintf(text, "%e", 3.14159e10))
 	TIMES("sscanf-d", 200, sscanf("12345 678", "%d %d", &n, &k))
+#ifndef ACORN	/* Acorn's library doesn't have these */
 	for (n = 0; n < 500; n++) {
 		seed = seed * 1103515245 + 12345;
 		numbers[n] = seed >> 16 & 0x7fff;
@@ -51,7 +52,6 @@ int main(void)
 		if (numbers[n - 1] > numbers[n])
 			printf("not sorted\n");
 	TIMES("qsort-sorted", 1, qsort(numbers, 500, sizeof(int), compare))
-#ifndef ACORN
 	TIMES("memcpy-8", 1000, memcpy(text, a, 8))
 	TIMES("memcpy-256", 1000, memcpy(text, a, 256))
 	TIMES("memcpy-odd-256", 1000, memcpy(text + 1, a, 256))
