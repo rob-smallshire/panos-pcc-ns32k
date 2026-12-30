@@ -70,6 +70,8 @@ jobs:
 
           ## Notes
 
+          Compile all of a program again with this release, as its library may have other names for some functions.
+
           All of it is tested in emulation only, with Beebium: the zip on a hard disc, not on a file server. If you try it on
           a real machine, please open an issue to say how it went.
 

@@ -175,7 +175,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: rob-smallshire/panlink
-          ref: v0.1.0
+          ref: v0.2.0
           path: panlink
 
       - name: Build it for Linux
